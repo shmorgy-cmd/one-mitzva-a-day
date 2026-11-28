@@ -84,20 +84,27 @@ function sdDefaultNusach() {
 // In a language Sefaria has no siddur in (Spanish), the Hebrew names and text only.
 const SD_HEBREW_ONLY = typeof LANG !== "undefined" && LANG !== "en";
 
+/** The English name: Sefaria's addresses (refs) and our matching use it. */
 function sdNodeTitle(n) {
-  const want = SD_HEBREW_ONLY ? "he" : "en";
-  let t = (n.titles || []).filter(x => x.lang === want);
-  if (!t.length) t = (n.titles || []).filter(x => x.lang === "en");
+  const t = (n.titles || []).filter(x => x.lang === "en");
   return ((t.find(x => x.primary) || t[0] || {}).text || n.title || n.key || "").trim();
+}
+
+/** The name shown: the Hebrew one where the reader's language has no siddur. */
+function sdNodeLabel(n, english) {
+  if (!SD_HEBREW_ONLY) return english;
+  const t = (n.titles || []).filter(x => x.lang === "he");
+  return ((t.find(x => x.primary) || t[0] || {}).text || english).trim();
 }
 
 /** Sefaria's schema → { title, ref?, children[] }. Leaves have a ref; a "default"
  *  child is its parent's own text. */
 function sdBuildTree(node, book, path) {
   const title = sdNodeTitle(node);
+  const label = sdNodeLabel(node, title);
   const here = node.default ? path : (title ? [...path, title] : path);
-  if (!node.nodes || !node.nodes.length) return { title, ref: [book, ...here].join(", "), children: [] };
-  return { title, children: node.nodes.map(c => sdBuildTree(c, book, here)).filter(c => c.ref || c.children.length) };
+  if (!node.nodes || !node.nodes.length) return { title, label, ref: [book, ...here].join(", "), children: [] };
+  return { title, label, children: node.nodes.map(c => sdBuildTree(c, book, here)).filter(c => c.ref || c.children.length) };
 }
 
 async function sdLoadBook(book, from) {
@@ -136,8 +143,8 @@ async function sdLoadTree(nusach) {
 function sdFlatten(groups) {
   const out = [];
   const walk = (n, trail) => {
-    if (n.ref) out.push({ ref: n.ref, title: n.title, trail, from: n.from });
-    n.children.forEach(c => walk(c, [...trail, n.title]));
+    if (n.ref) out.push({ ref: n.ref, title: n.title, label: n.label, trail, from: n.from });
+    n.children.forEach(c => walk(c, [...trail, n.label || n.title]));
   };
   groups.forEach(g => g.sections.forEach(s => walk(Object.assign(s, { from: s.from }), [g.title])));
   return out;
@@ -509,19 +516,19 @@ function sdRenderToc(toc, groups, reader) {
 function sdTocNode(node, reader, depth) {
   if (node.ref) {
     const a = el("button", "sd-leaf");
-    a.appendChild(el("span", null, node.title || "…"));
+    a.appendChild(el("span", null, node.label || node.title || "…"));
     a.type = "button";
     a.dataset.ref = node.ref;
     a.dataset.title = node.title || "";
     a.addEventListener("click", () => {
-      const leaf = sdState.flat.find(l => l.ref === node.ref) || { ref: node.ref, title: node.title, trail: [] };
+      const leaf = sdState.flat.find(l => l.ref === node.ref) || { ref: node.ref, title: node.title, label: node.label, trail: [] };
       sdOpen(reader, leaf);
     });
     return a;
   }
   const d = el("details", "sd-node");
   d.style.setProperty("--depth", depth);
-  const s = el("summary", null, node.title + (node.from ? " ·" : ""));
+  const s = el("summary", null, (node.label || node.title) + (node.from ? " ·" : ""));
   if (node.from) s.appendChild(el("small", "sd-from", ` from ${node.from}`));
   d.appendChild(s);
   node.children.forEach(c => d.appendChild(sdTocNode(c, reader, depth + 1)));
@@ -573,7 +580,7 @@ async function sdOpen(reader, leaf) {
   back.addEventListener("click", () => { document.body.classList.remove("sd-reading"); sdSetHash(null); window.scrollTo(0, 0); });
   reader.appendChild(back);
   if (leaf.trail && leaf.trail.length) reader.appendChild(el("p", "sd-trail", leaf.trail.filter(Boolean).join(" › ")));
-  reader.appendChild(el("h2", "sd-title", leaf.title));
+  reader.appendChild(el("h2", "sd-title", leaf.label || leaf.title));
   if (leaf.from) reader.appendChild(el("p", "dg-convert", `From ${leaf.from} — the closest siddur on Sefaria for Shabbat and festivals; Siddur Tehillat Hashem differs in places.`));
 
   // For today: what to skip, add or say in this section.
@@ -655,7 +662,7 @@ async function sdOpen(reader, leaf) {
   [[i - 1, "← "], [i + 1, ""]].forEach(([j, pre], k) => {
     const l = sdState.flat[j];
     if (!l) { nav.appendChild(el("span")); return; }
-    const b = el("button", "sd-page-btn", k === 0 ? `${pre}${l.title}` : `${l.title} →`);
+    const b = el("button", "sd-page-btn", k === 0 ? `${pre}${l.label || l.title}` : `${l.label || l.title} →`);
     b.type = "button";
     b.addEventListener("click", () => sdOpen(reader, l));
     nav.appendChild(b);

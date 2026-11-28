@@ -175,3 +175,13 @@ Every Jewish word the app uses (521 entries) is in [`js/glossary-data.js`](js/gl
 [`glossary.html`](glossary.html) ([`js/glossary-page.js`](js/glossary-page.js)) lists every word with search (all spellings, Hebrew and definitions), category pills, an A–Z bar and **Words in today's view** — the words on the Today page today, remembered when you open it. Each word has its own link, e.g. `glossary.html#tachanun`.
 
 The definitions should be reviewed by a rabbi, like the rest of the halachic content.
+
+## Languages
+
+English is the source; Spanish is the first translation ([`js/i18n.js`](js/i18n.js), [`js/i18n-es.js`](js/i18n-es.js)).
+
+- **Which language:** `?lang=es` in the address (a preview, kept for that tab) → the language chosen in Settings → the phone's language, if released (`I18N_RELEASED`) → English. Settings has **Idioma / Language** at the top, and the welcome wizard asks it first, once a second language is released.
+- **No mixing:** a reader sees only their language (and Hebrew). Page text is translated as it appears, by exact match; text built around times, numbers and names goes through `__patterns`, whose parts are translated in turn; Jewish names, months, Bible books and parashiot through `__names` (Shabbat → Shabat, Chanukah → Janucá). Sections that aren't translated yet are hidden in that language (`I18N_SECTIONS`, unlocked by the dictionary's `__sections`): the thought for today, the mitzvah of the day, the quiz, "How to do it", get-ready guides, print, newsletter, the family corner, the glossary; Everyday Mitzvot and the Glossary page show "coming soon".
+- **Checking:** in a translated language, any English still showing — even inside a longer text — is recorded in `window.I18N_MISSING` (with where it is). Sweep many days and profiles in `?lang=es` and the list should be empty.
+- **Torah in Spanish:** Rav Yehuda Ribco's *Tanaj Español* (2026) from Sefaria, CC BY-NC-ND — shown unchanged, with credit, in a free app. **Siddur in Spanish:** Sefaria has no Spanish siddur, so it's Hebrew only, with Hebrew section names.
+- Dates and times follow the language (`LOCALE`). The translations should be reviewed by a Spanish-speaking rabbi, like the English.

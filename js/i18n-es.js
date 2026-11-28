@@ -217,6 +217,9 @@ I18N.es = {
     [/^Automatic \(Israel\)$/, "Automático (Israel)"],
     [/^Automatic \(outside Israel\)$/, "Automático (fuera de Israel)"],
     [/^📍 (.+)$/, "📍 $1"],
+    // Siddur: the trail of sections, and the edition's credit (its name stays as published)
+    [/^(.+ › .+)$/, (m, p, strict) => { const parts = m[1].split(" › ").map(x => strict(x)); return parts.some(x => x == null) ? null : parts.join(" › "); }],
+    [/^Hebreo: (.+)$/, (m) => m[0]],
     // Messages and notifications
     [/^← Back to (.+)$/, (m, p) => `← Volver a ${p(m[1])}`],
     [/^You're in (.+), but chose Israel customs\.$/, "Estás en $1, pero elegiste las costumbres de Israel."],
@@ -731,6 +734,10 @@ I18N.es = {
   "Contents": "Contenido",
   "Loading the contents…": "Cargando el contenido…",
   "Open it →": "Ábrelo →",
+  "← Contents": "← Contenido",
+  "Open on Sefaria": "Abrir en Sefaria",
+  "Open on Sefaria →": "Abrir en Sefaria →",
+  "Prayers": "Rezos",
   "Or pick any prayer from the contents.": "O elige cualquier rezo del contenido.",
   "skip today": "hoy no",
   "+ today": "+ hoy",
