@@ -46,6 +46,7 @@ if (LANG !== "en") {
   document.write(`<script src="js/i18n-${LANG}.js"><\/script>`);
   document.write(`<script src="js/glossary-${LANG}.js"><\/script>`); // the glossary's words in LANG
   document.write(`<script src="js/mitzvot-${LANG}.js"><\/script>`);  // the everyday mitzvot in LANG
+  document.write(`<script src="js/content-${LANG}.js"><\/script>`);  // the day's content (occasions) in LANG
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG
@@ -59,6 +60,13 @@ function i18nMark(v) {
   if (typeof v === "string") I18N_DONE.add(i18nNorm(v));
   else if (Array.isArray(v)) v.forEach(i18nMark);
   else if (v && typeof v === "object") Object.values(v).forEach(i18nMark);
+}
+
+/** A translated field that may be a function of the day (ctx => text): what it
+ *  returns is marked as already in LANG too. */
+function i18nKeep(v) {
+  if (typeof v !== "function") { i18nMark(v); return v; }
+  return function (...args) { const r = v.apply(this, args); i18nMark(r); return r; };
 }
 
 /** A list (e.g. sources) with each item translated, joined: t() for each, and the whole marked as done. */

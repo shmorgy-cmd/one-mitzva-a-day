@@ -238,7 +238,10 @@ function sourcesEl(sources) {
 
 /** An occasion's intro, with the Omer day filled in. */
 function occasionIntro(occ, ctx) {
-  return resolve(occ.content.intro, ctx).replace("{{OMER_DAY}}", ctx.omerDay > 0 ? ctx.omerDay : "");
+  const text = resolve(occ.content.intro, ctx);
+  const out = text.replace("{{OMER_DAY}}", ctx.omerDay > 0 ? ctx.omerDay : "");
+  if (out !== text && typeof i18nMark === "function" && LANG !== "en" && i18nHas("today-more")) i18nMark(out); // the day filled in
+  return out;
 }
 
 /**
@@ -259,16 +262,18 @@ function renderTodayContext(occasions, ctx) {
   // 1. What today is
   const line = el("div", "today-line");
   line.appendChild(iconBadge(top.icon, "icon-badge--sm"));
-  const omer = (o) => o.id === "sefirat-haomer" && ctx.omerDay > 0 ? ` · day ${ctx.omerDay}` : "";
-  const names = special.map(o => o.title + omer(o));
+  const omer = (o) => o.id === "sefirat-haomer" && ctx.omerDay > 0 ? ` · ${t("day {n}", { n: ctx.omerDay })}` : "";
+  const names = special.map(o => t(o.title) + omer(o));
   // A holiday can also be Shabbat or Rosh Chodesh — say so on the same line.
   if (names.length) {
     const rc = ctx.findEvent(e => e.category === "roshchodesh" && ctx.isToday(e.date));
-    if (rc && !special.some(o => o.id === "rosh-chodesh")) names.push(rc.title);
-    if (ctx.today.getDay() === 6 && !special.some(o => o.id === "shabbat")) names.unshift("Shabbat");
+    if (rc && !special.some(o => o.id === "rosh-chodesh")) names.push(t(rc.title));
+    if (ctx.today.getDay() === 6 && !special.some(o => o.id === "shabbat")) names.unshift(t("Shabbat"));
   }
+  const lineText = names.join(" · ");
+  if (names.length && LANG !== "en") i18nMark(lineText); // each name went through t()
   line.appendChild(el("p", "today-line-text", names.length
-    ? names.join(" · ")
+    ? lineText
     : (isToday ? "An ordinary weekday — where most of Jewish life happens" : "An ordinary weekday")));
   lineBox.appendChild(line);
 

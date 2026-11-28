@@ -793,3 +793,17 @@ const OCCASION_SOURCES = {
 };
 
 OCCASIONS.forEach(o => { o.sources = OCCASION_SOURCES[o.id] || []; });
+
+// In another language, each occasion's words come from content-<lang>.js (loaded by
+// i18n.js); ids, icons, matching, blessings and order stay as they are here.
+(function occLocalize() {
+  const tr = typeof i18nTable === "function" ? i18nTable("OCCASIONS") : null;
+  if (!tr) return;
+  OCCASIONS.forEach(o => {
+    const x = tr[o.id];
+    if (!x) return;
+    ["intro", "halacha", "customs", "inspiration", "beginnerNote"].forEach(f => {
+      if (x[f] !== undefined) o.content[f] = i18nKeep(x[f]);
+    });
+  });
+})();

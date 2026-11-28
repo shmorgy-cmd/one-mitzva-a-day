@@ -40,6 +40,8 @@
 <script src="js/timeline.js"></script>
 <script src="js/mitzvot-es.js"></script>
 <script src="js/mitzvot.js"></script>
+<script src="js/content-es.js"></script>
+<script src="js/content.js"></script>
 <script src="js/personalize.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/settings.js"></script>
@@ -448,6 +450,34 @@ async function run() {
       if (!x || (MITZVA_EXTRAS[id].takingOn && !x.takingOn)) bad.push("extras " + id);
       Object.keys(MITZVA_EXTRAS[id].minhagim || {}).forEach(k => { if (!x || !x.minhagim || !x.minhagim[k]) bad.push(`extras ${id}: ${k}`); });
     });
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Day content in Spanish: every occasion, its profile notes and conversion note are translated", () => {
+    const bad = [];
+    const has = (v) => v !== undefined && v !== null && !(Array.isArray(v) && false);
+    OCCASIONS.forEach(o => {
+      const x = OCCASIONS_ES[o.id];
+      if (!x) { bad.push("missing " + o.id); return; }
+      ["intro", "halacha", "customs", "inspiration", "beginnerNote"].forEach(f => {
+        if (o.content[f] !== undefined && !has(x[f])) bad.push(`${o.id}: no ${f}`);
+        if (o.content[f] === undefined && x[f] !== undefined) bad.push(`${o.id}: extra ${f}`);
+      });
+      // Same number of halacha and customs lines (for a plain list).
+      ["halacha", "customs"].forEach(f => {
+        if (Array.isArray(o.content[f]) && Array.isArray(x[f]) && o.content[f].length !== x[f].length) bad.push(`${o.id}: ${f} ${x[f].length} of ${o.content[f].length}`);
+      });
+    });
+    Object.keys(OCCASION_EXTRAS).forEach(id => {
+      const x = OCCASIONS_ES.__extras[id];
+      const e = OCCASION_EXTRAS[id];
+      if (!x) { bad.push("extras " + id); return; }
+      ["why", "takingOn"].forEach(f => { if (e[f] && !x[f]) bad.push(`extras ${id}: no ${f}`); });
+      Object.keys(e.minhagim || {}).forEach(k => {
+        const a = (x.minhagim || {})[k];
+        if (!a || a.length !== e.minhagim[k].length) bad.push(`extras ${id}: ${k}`);
+      });
+    });
+    Object.keys(CONVERT_NOTES).forEach(id => { if (!OCCASIONS_ES.__convert[id]) bad.push("convert " + id); });
     return bad.join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {

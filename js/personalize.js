@@ -241,7 +241,12 @@ function renderWhyBox(text, profile, used, hebrewToday) {
   const box = pzEl("div", "why-box");
   box.appendChild(pzEl("p", "why-box-label", "Why today?"));
   if (hebrewToday) {
-    box.appendChild(pzEl("p", "why-box-date", `On the Hebrew calendar this is <strong>${escapeHtml(hebrewToday)}</strong>. Jewish days run from sundown to sundown, so each date — and each holiday — begins the evening before.`));
+    const dateLine = typeof t === "function"
+      ? t("On the Hebrew calendar this is <strong>{date}</strong>. Jewish days run from sundown to sundown, so each date — and each holiday — begins the evening before.", { date: escapeHtml(typeof i18nNames === "function" ? i18nNames(hebrewToday) : hebrewToday) })
+      : `On the Hebrew calendar this is <strong>${escapeHtml(hebrewToday)}</strong>.`;
+    const p = pzEl("p", "why-box-date", dateLine);
+    p.setAttribute("data-i18n-skip", ""); // already in the reader's language (with the date inside)
+    box.appendChild(p);
   }
   box.appendChild(pzEl("p", null, glossify(text, profile, used)));
   return box;
@@ -862,6 +867,23 @@ const CONVERT_NOTES = {
   "sefirat-haomer": "The Omer is a journey from freedom to Sinai, counted one day at a time — a fitting picture of conversion itself. Many rabbis suggest counting each night without the blessing before conversion. Either way, the steady, daily counting is the point: growth happens a day at a time.",
   "generic-weekday": "Ordinary days are where conversion really happens. A beit din (rabbinic court) usually cares less about how much you know than about steady, sincere commitment: regular prayer, learning, Shabbat, and belonging to a community. One small practice, kept consistently, is worth more than many tried once."
 };
+
+// In another language: the occasions' notes from content-<lang>.js
+// (OCCASIONS_ES.__extras and __convert), whole entries at a time.
+(function () {
+  const tr = typeof i18nTable === "function" ? i18nTable("OCCASIONS") : null;
+  if (!tr) return;
+  Object.keys(OCCASION_EXTRAS).forEach(id => {
+    const x = tr.__extras && tr.__extras[id];
+    if (!x) return;
+    const e = {};
+    Object.keys(x).forEach(k => { e[k] = i18nKeep(x[k]); });
+    OCCASION_EXTRAS[id] = e;
+  });
+  Object.keys(CONVERT_NOTES).forEach(id => {
+    if (tr.__convert && tr.__convert[id]) CONVERT_NOTES[id] = i18nKeep(tr.__convert[id]);
+  });
+})();
 
 /** "If you're converting" box — conversion profile only. */
 function renderConvertNoteBox(occasionId, profile, used) {
