@@ -224,6 +224,31 @@ function askWhereHome(settings, onDone) {
   if (first) first.focus();
 }
 
+// --- Language -------------------------------------------------------------------
+
+/** Offered once a second language is released (or while previewing one). */
+function languageChoiceShown() {
+  return typeof I18N_RELEASED !== "undefined" && (I18N_RELEASED.length > 1 || LANG !== "en");
+}
+
+/** English / Español pills. Choosing saves it and reloads the page in that language. */
+function languageChoice(settings) {
+  const offered = Object.keys(I18N_LANGS).filter(l => I18N_RELEASED.includes(l) || l === LANG || LANG !== "en");
+  const options = offered.map(id => ({ id, label: I18N_LANGS[id] }));
+  const box = choicePills("Language / Idioma", options, LANG, id => {
+    if (id === LANG) return;
+    settings.lang = id;
+    saveSettings(settings);
+    try { sessionStorage.removeItem("omad_lang_preview"); } catch (e) { /* ignore */ }
+    // Reload without "?lang=" so the saved choice applies.
+    const u = new URL(location.href);
+    u.searchParams.delete("lang");
+    location.replace(u.toString());
+  });
+  box.setAttribute("data-i18n-skip", ""); // the language names stay in their own language
+  return box;
+}
+
 async function searchCities(query) {
   const url = `${GEOCODE_BASE}?name=${encodeURIComponent(query)}&count=8&language=en&format=json`;
   const res = await fetch(url);
@@ -342,6 +367,14 @@ function openSettingsPanel(onDone) {
   head.appendChild(closeX);
   modal.appendChild(head);
   modal.appendChild(sEl("p", "settings-privacy", "🔒 Saved only on this device. Only your city is sent (to Hebcal), to calculate times."));
+
+  // Language / Idioma — each language named in itself. The page reloads in it.
+  if (typeof languageChoice === "function" && languageChoiceShown()) {
+    const langSec = sEl("section", "settings-section settings-lang");
+    langSec.appendChild(sEl("h4", "settings-subtitle", "Language / Idioma"));
+    langSec.appendChild(languageChoice(settings));
+    modal.appendChild(langSec);
+  }
 
   function numbered(n, title, hint) {
     const sec = sEl("section", "settings-section settings-section--num");

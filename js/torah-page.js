@@ -156,7 +156,7 @@ async function initTorahPage() {
     he.dir = "rtl";
     titles.appendChild(he);
   }
-  const shabbat = p.shabbatDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const shabbat = p.shabbatDate.toLocaleDateString(LOCALE, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   titles.appendChild(el("p", "mz-sub", `${p.carriedOver ? "Most recently read on" : "Read this Shabbat,"} ${shabbat}`));
   head.appendChild(titles);
   top.appendChild(head);
@@ -184,7 +184,7 @@ async function initTorahPage() {
     b.setAttribute("role", "tab");
     b.appendChild(el("span", "tr-day-name", trDays(today, d) === 0 ? "Today" : TR_DOW_SHORT[n - 1]));
     b.appendChild(el("span", "tr-day-aliyah", trOrdinal(n)));
-    b.appendChild(el("span", "tr-day-date", d.toLocaleDateString(undefined, { month: "short", day: "numeric" })));
+    b.appendChild(el("span", "tr-day-date", d.toLocaleDateString(LOCALE, { month: "short", day: "numeric" })));
     if (trDays(today, d) === 0) b.classList.add("is-today");
     b.addEventListener("click", () => show(n, true));
     buttons.push(b);

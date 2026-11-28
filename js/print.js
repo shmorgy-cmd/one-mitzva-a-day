@@ -32,7 +32,7 @@ function findRestBlock(events, from) {
 }
 
 function shortDate(d) {
-  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  return d.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric" });
 }
 
 /** Holiday names in the block, one per holiday ("Sukkot", "Rosh Hashanah"…). */
@@ -178,7 +178,7 @@ async function buildPrintSheet(from) {
   const hebLine = [parashatEvt && parashatEvt.hebrew, heb[1] ? `${heb[1].hebrew || ""}` : ""].filter(Boolean).join(" · ");
   if (hebLine) { const he = pEl("div", "pp-he", hebLine); he.lang = "he"; he.dir = "rtl"; hLeft.appendChild(he); }
   const last = block.days[block.days.length - 1];
-  const nightOf = (d) => `${d.toLocaleDateString(undefined, { weekday: "long" })} night, ${d.toLocaleDateString(undefined, { month: "long", day: "numeric" })}`;
+  const nightOf = (d) => `${d.toLocaleDateString(LOCALE, { weekday: "long" })} night, ${d.toLocaleDateString(LOCALE, { month: "long", day: "numeric" })}`;
   hLeft.appendChild(pEl("div", "pp-dates", `${nightOf(block.erev)} – ${nightOf(last)}`));
   head.appendChild(hLeft);
 
@@ -189,7 +189,7 @@ async function buildPrintSheet(from) {
     const row = pEl("div", "pp-trow");
     row.appendChild(pEl("span", "pp-tic", PP_TIME_ICONS[e.category] || "⏳"));
     const txt = pEl("div");
-    txt.appendChild(pEl("small", null, `${timedEventLabel(e)} · ${d.toLocaleDateString(undefined, { weekday: "short" })}`));
+    txt.appendChild(pEl("small", null, `${timedEventLabel(e)} · ${d.toLocaleDateString(LOCALE, { weekday: "short" })}`));
     txt.appendChild(pEl("b", null, fmtClock(e.time)));
     row.appendChild(txt);
     timesBox.appendChild(row);
@@ -260,7 +260,7 @@ async function buildPrintSheet(from) {
   for (let i = 0; i < allDays.length; i++) {
     if (!heb[i]) continue;
     const r = getPrayerChanges({ date: allDays[i], heb: heb[i], hebTomorrow: heb[i + 1] || null, israel, events, community });
-    const day = allDays[i].toLocaleDateString(undefined, { weekday: "short" });
+    const day = allDays[i].toLocaleDateString(LOCALE, { weekday: "short" });
     if (i > 0) r.today.forEach(it => plist.appendChild(pEl("li", null, `${day}: ${it.title}`)));
     r.tonight.forEach(it => plist.appendChild(pEl("li", null, `${day} night: ${it.title}`)));
   }

@@ -115,7 +115,7 @@ async function renderDayStrip() {
   box.innerHTML = "";
   const head = el("div", "ds-head");
   const isThisWeek = daysBetween(realToday, start) === 0;
-  head.appendChild(el("h2", "ds-title", isThisWeek ? "This week" : `From ${start.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`));
+  head.appendChild(el("h2", "ds-title", isThisWeek ? "This week" : `From ${start.toLocaleDateString(LOCALE, { month: "short", day: "numeric" })}`));
 
   const btn = (label, aria, onClick, cls) => {
     const b = el("button", "ds-btn" + (cls ? " " + cls : ""), label);
@@ -178,13 +178,13 @@ async function renderDayStrip() {
     const pick = el("button", "ds-pick");
     pick.type = "button";
     const firstOfMonth = i === 0 || d.getDate() === 1;
-    pick.appendChild(el("span", "ds-dow", isToday ? "Today" : d.toLocaleDateString(undefined, { weekday: "short" })));
+    pick.appendChild(el("span", "ds-dow", isToday ? "Today" : d.toLocaleDateString(LOCALE, { weekday: "short" })));
     const num = el("span", "ds-num", String(d.getDate()));
-    if (firstOfMonth) num.appendChild(el("small", null, d.toLocaleDateString(undefined, { month: "short" })));
+    if (firstOfMonth) num.appendChild(el("small", null, d.toLocaleDateString(LOCALE, { month: "short" })));
     pick.appendChild(num);
     pick.appendChild(el("span", "ds-sub", info.special ? info.name : dsHebrewDate(d)));
     if (info.noTachanun) pick.appendChild(el("span", "ds-flag", "no Tachanun"));
-    pick.setAttribute("aria-label", `${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}${info.special ? ", " + info.name : ""}`);
+    pick.setAttribute("aria-label", `${d.toLocaleDateString(LOCALE, { weekday: "long", month: "long", day: "numeric" })}${info.special ? ", " + info.name : ""}`);
     if (isOn) pick.setAttribute("aria-current", "date");
     pick.title = `${dsHebrewDate(d)}${info.special ? " · " + info.name : ""}`;
     pick.addEventListener("click", () => setViewingDate(d));
@@ -227,7 +227,7 @@ async function renderDayStrip() {
       chip.appendChild(ic);
       chip.appendChild(el("span", null, g.name));
       const n = daysBetween(realToday, g.start);
-      chip.appendChild(el("em", null, n > 1 ? `in ${n} days` : g.start.toLocaleDateString(undefined, { month: "short", day: "numeric" })));
+      chip.appendChild(el("em", null, n > 1 ? `in ${n} days` : g.start.toLocaleDateString(LOCALE, { month: "short", day: "numeric" })));
       if (isFast) chip.appendChild(el("span", "ds-fast", "fast"));
       chip.addEventListener("click", () => setViewingDate(g.start));
       line.appendChild(chip);

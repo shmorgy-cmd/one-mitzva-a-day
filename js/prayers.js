@@ -66,5 +66,5 @@ function fmtZman(iso) {
   // Hebcal zmanim are ISO strings in the city's own time zone; show that wall-clock time.
   const m = /T(\d{2}):(\d{2})/.exec(iso || "");
   if (!m) return null;
-  return new Date(2000, 0, 1, Number(m[1]), Number(m[2])).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return new Date(2000, 0, 1, Number(m[1]), Number(m[2])).toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit" });
 }

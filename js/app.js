@@ -181,7 +181,7 @@ function pickOccasions(ctx) {
 }
 
 function fmtDate(d) {
-  return d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  return d.toLocaleDateString(LOCALE, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 }
 
 /** Turns a fully-built card into a click-to-expand accordion: the first
@@ -569,7 +569,7 @@ function renderDayPrepCard(container, upcoming, isBrowsingAhead, inSheet) {
   const profile = currentProfile;
   const extras = PREP_EXTRAS[guide.key] || {};
   const used = new Set();
-  const fmt = (d) => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  const fmt = (d) => d.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric" });
 
   const headRow = el("div", "card-head");
   headRow.appendChild(iconBadge(guide.icon, "icon-badge--gold"));
@@ -840,7 +840,7 @@ function renderPrayerChangeItem(item, used, textCtx) {
 
 function fmtClock(hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
-  return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit" });
 }
 
 function timedEventLabel(e) {
@@ -1388,9 +1388,9 @@ function liveNow() {
 
 /** "Saturday night, November 28, 2026" — with a short month on phones (CSS picks). */
 function liveDateHTML(d, part) {
-  const wd = d.toLocaleDateString(undefined, { weekday: "long" }) + (part ? ` ${part}` : "");
-  const long = d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
-  const short = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const wd = d.toLocaleDateString(LOCALE, { weekday: "long" }) + (part ? ` ${part}` : "");
+  const long = d.toLocaleDateString(LOCALE, { month: "long", day: "numeric", year: "numeric" });
+  const short = d.toLocaleDateString(LOCALE, { month: "short", day: "numeric", year: "numeric" });
   return `<span class="gd-long">${wd}, ${long}</span><span class="gd-short">${wd}, ${short}</span>`;
 }
 

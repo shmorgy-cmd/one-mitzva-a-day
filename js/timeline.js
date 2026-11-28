@@ -85,9 +85,9 @@ function tlCityFormatter(times) {
   const m = times && /([+-])(\d{2}):(\d{2})$/.exec(times.sunrise || "");
   return (d) => {
     if (!d) return "";
-    if (!m) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    if (!m) return d.toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit" });
     const off = (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
-    return new Date(d.getTime() + off * TL_MIN).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+    return new Date(d.getTime() + off * TL_MIN).toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
   };
 }
 
@@ -1168,7 +1168,7 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
       card.classList.add("now-card--plain");
       const ahead = daysBetween(realToday, date) > 0;
       card.appendChild(el("div", "now-label", ahead ? "Looking ahead" : "Looking back"));
-      card.appendChild(el("div", "now-title", `The plan for ${date.toLocaleDateString(undefined, { weekday: "long" })}`));
+      card.appendChild(el("div", "now-title", `The plan for ${date.toLocaleDateString(LOCALE, { weekday: "long" })}`));
       card.appendChild(el("div", "now-time", day.approx ? "Set your city to see the exact times." : `Times for ${placeInSentence(currentSettings.location)}`));
       nowContainer.appendChild(card);
       return;

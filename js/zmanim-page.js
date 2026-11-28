@@ -41,7 +41,7 @@ async function renderZmanimPage() {
   heb.lang = "he";
   heb.dir = "rtl";
   top.appendChild(heb);
-  top.appendChild(el("p", "mz-sub", date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })));
+  top.appendChild(el("p", "mz-sub", date.toLocaleDateString(LOCALE, { weekday: "long", year: "numeric", month: "long", day: "numeric" })));
   const loc = currentSettings.location;
   const city = el("p", "zp-city");
   city.appendChild(el("span", null, loc ? `For ${loc.name}` : "No city set yet"));

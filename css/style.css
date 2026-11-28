@@ -3830,3 +3830,6 @@ a.next-step .fc-kicker { color: #1f6a43; }
 .sd-badge--say { background: #e6ebf8; color: var(--flag-blue-deep); }
 .sd-leaf--skip > span:first-child { opacity: 0.55; text-decoration: line-through; }
 .sd-leaf.is-on .sd-badge { background: #fff; }
+
+/* Language / Idioma (Settings) */
+.settings-lang h4 { margin: 0 0 8px; font-size: 0.95rem; color: var(--flag-blue-deep); }
