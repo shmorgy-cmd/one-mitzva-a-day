@@ -3346,6 +3346,20 @@ a.tl-zmanim-link:hover { text-decoration: underline; }
 .ts-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 0; }
 .ts-date { padding: 0; display: flex; flex-direction: column; }
 .ts-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8a5a00; }
+/* "Today is", the evening tag and (on a phone) the clock */
+.ts-label-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 1.3em; }
+.ts-daytag { font-size: 0.74rem; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: #e6ebf8; color: var(--flag-blue-deep); }
+.ts-daytag .gl-term { font-weight: 700; }
+.ts-clock { font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.ts-clock--m { display: none; margin-left: auto; font-size: 0.74rem; }
+.gd-short { display: none; }
+@media (max-width: 600px) {
+  .ts-date { flex: 1 1 100%; }
+  .ts-clock--m { display: inline; }
+  .ts-clock--d { display: none; }
+  .gd-long { display: none; }
+  .gd-short { display: inline; }
+}
 .today-summary .gregorian-date { margin: 0; font-family: "Fraunces", serif; font-weight: 700; font-size: 1.3rem; color: var(--flag-blue-deep); }
 .today-summary .hebrew-date { font-size: 1.15rem; font-weight: 500; color: var(--flag-blue); }
 .ts-back { margin-left: 10px; padding: 1px 10px; border-radius: 999px; border: 1px solid #cfdcf6; background: #eef3fd; color: var(--flag-blue); font: 700 0.72rem "Source Sans 3", sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; vertical-align: 1px; }

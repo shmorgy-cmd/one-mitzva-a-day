@@ -56,7 +56,12 @@
     <section class="today-summary" id="top" aria-label="Today at a glance">
       <div class="ts-head">
         <div class="ts-date">
-          <span class="ts-label" id="ts-label">Today is</span>
+          <!-- "Today is", an evening tag (Still Shabbat, Motzei Shabbat…) and, on a phone, the clock. -->
+          <div class="ts-label-row">
+            <span class="ts-label" id="ts-label">Today is</span>
+            <span id="ts-daytag" class="ts-daytag" hidden></span>
+            <span id="ts-clock-m" class="ts-clock ts-clock--m"></span>
+          </div>
           <div id="gregorian-date" class="gregorian-date">—</div>
         </div>
         <!-- The Hebrew date in English and in Hebrew, and when it changes (at sunset). -->

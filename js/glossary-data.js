@@ -518,9 +518,17 @@ G("erev-shabbat", "Erev Shabbat|Erev Shabbos", "ערב שבת", "EH-rev sha-BAHT
   "The Sages say even great scholars helped prepare for Shabbat with their own hands.",
   "shabbat candle-lighting");
 G("motzei-shabbat", "Motzei Shabbat|Motzaei Shabbat|Motzei Shabbos", "מוצאי שבת", "mo-TZAY sha-BAHT", "shabbat",
-  "Saturday night, after Shabbat ends.",
-  "",
-  "havdalah melaveh-malkah");
+  "Saturday night, once Shabbat has ended — when three stars appear (Havdalah time), not at sunset.",
+  "The Hebrew date changes at sunset, but Shabbat lingers until nightfall; we end it gently, with Havdalah.",
+  "havdalah melaveh-malkah leil-shabbat");
+G("leil-shabbat", "Leil Shabbat|Leil Shabbos", "ליל שבת", "LAYL sha-BAHT", "shabbat",
+  "Friday night — the first part of Shabbat, from sunset (candle lighting) until morning.",
+  "The Jewish day starts at night, so Shabbat begins with Kiddush and a festive meal on Friday evening.",
+  "shabbat kabbalat-shabbat kiddush");
+G("motzei-yom-tov", "Motzei Yom Tov|Motzei Yom Kippur|Motzei Chag", "מוצאי יום טוב", "mo-TZAY YOM TOV", "holiday",
+  "The night after a festival (or Yom Kippur) ends, once three stars appear — after Havdalah.",
+  "Like Motzei Shabbat: the holy day lingers until nightfall, even though the Hebrew date already changed at sunset.",
+  "yom-tov havdalah motzei-shabbat");
 G("candle-lighting", "candle lighting|hadlakat nerot|Shabbat candles", "הדלקת נרות", "had-la-KAHT nay-ROT", "shabbat",
   "Lighting candles before sunset to welcome Shabbat and festivals — 18 minutes before sunset in most places.",
   "It brings peace into the home; traditionally, women light and pray for their families.",
