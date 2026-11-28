@@ -952,21 +952,111 @@ const DAY_NOTE_ICONS = {
   "kabbalat-shabbat": "🌅", shofar: "📯", lulav: "🌿", "no-lulav": "🌿", tashlich: "🌊", yizkor: "🕯️"
 };
 
-/** "What's different today": the special things to know at a glance — prayer
- *  changes, no tefillin, candles, Eruv Tavshilin, a fast, a Yom Tov — or that it's a
- *  regular day. Each one jumps to its place in the timeline. */
+// --- "What's different today", grouped by cause -------------------------------
+// Each item sits once, under the reason for it: "Because it's Shabbat", "Because
+// it's Rosh Chodesh", "Every Monday & Thursday"… Tonight's items have their own
+// group ("As Shabbat ends"). Once the day turns (sunset, or Havdalah time after
+// Shabbat or Yom Tov), Tonight comes first and today folds into "Earlier today".
+// Tapping an item opens why, what it is, and a link to it in the timeline.
+
+/** Group order. The first ones need today to be that kind of day. */
+const DN_ORDER = ["shabbat", "yomtov", "cholHamoed", "fast", "erev", "chanukah", "purim", "roshChodesh",
+  "special", "omer", "tenDays", "season", "monThu", "friday", "reason", "also"];
+const DN_DAY_CAUSES = ["shabbat", "yomtov", "cholHamoed", "fast", "erev", "chanukah", "purim", "roshChodesh", "omer", "friday"];
+
+/** Which group each item belongs to: the first of these that applies. */
+const DN_ITEM_CAUSES = {
+  "no-tefillin": ["shabbat", "yomtov", "cholHamoed", "also"],
+  "no-tachanun": ["shabbat", "yomtov", "chanukah", "purim", "roshChodesh", "cholHamoed", "fast", "reason"],
+  "no-tachanun-mincha": ["friday", "erev", "reason"],
+  "tachanun-community": ["special", "reason"], "tachanun-modern": ["special"], "hallel-modern": ["special"],
+  shabbat: ["shabbat"], "yom-tov": ["yomtov"], "rosh-hashana": ["yomtov"], "yom-kippur": ["yomtov"],
+  "yaaleh-vyavo": ["yomtov", "cholHamoed", "roshChodesh"], musaf: ["yomtov", "cholHamoed", "roshChodesh"],
+  "hallel-half": ["cholHamoed", "roshChodesh", "yomtov"], "hallel-full": ["yomtov", "chanukah", "roshChodesh"],
+  "no-hallel": ["purim", "also"],
+  "al-hanissim": ["chanukah", "purim"], megillah: ["purim"], "chanukah-reading": ["chanukah"], esther: ["purim", "fast"],
+  aneinu: ["fast"], "fast-torah": ["fast"], "fast-selichot": ["fast"], "tisha-bav": ["fast"], fast: ["fast"],
+  "omer-today": ["omer"], "omer-tonight": ["omer"], "count-omer": ["omer"],
+  "avinu-malkeinu": ["fast", "tenDays"], "avinu-malkeinu-erev-yk": ["erev", "tenDays"], "aseret-changes": ["tenDays"],
+  selichot: ["tenDays"], "selichot-first": ["tenDays"], ldavid: ["tenDays"],
+  "tal-umatar": ["season"], "tal-umatar-start": ["season"], "tal-umatar-end": ["season"], "mashiv-haruach": ["season"],
+  "morid-hatal": ["season"], "vten-beracha": ["season"], geshem: ["yomtov", "season"], tal: ["yomtov", "season"],
+  "mon-thu-additions": ["monThu"], "weekday-torah": ["monThu"],
+  "women-rc": ["roshChodesh"], "yom-tov-sheni": ["yomtov", "cholHamoed", "also"], community: ["special"], mevarchim: ["shabbat", "special"],
+  "eruv-tavshilin": ["erev"], "bedikat-chametz": ["erev"], "erev-pesach-day": ["erev"], "half-shekel": ["fast", "purim", "erev", "also"],
+  lulav: ["yomtov", "cholHamoed"], "no-lulav": ["shabbat", "yomtov"], "sukkah-day": ["yomtov", "cholHamoed"],
+  "pesach-chm": ["cholHamoed"], "hoshana-rabba": ["cholHamoed"], shofar: ["yomtov", "tenDays"], tashlich: ["yomtov"],
+  yizkor: ["yomtov"], ruth: ["yomtov"], "tu-bishvat-day": ["special"], "modern-day": ["special"], "yom-hashoah-day": ["special"],
+  // tonight
+  "atah-chonantanu": ["shabbat", "yomtov"], havdalah: ["shabbat", "yomtov"], candles: ["shabbat", "yomtov"],
+  "kabbalat-shabbat": ["shabbat"], kiddush: ["shabbat", "yomtov"], seder: ["yomtov"], "sukkah-night": ["yomtov"],
+  "megillah-night": ["purim"], "chanukah-lights": ["chanukah"], "al-hanissim-tonight": ["chanukah", "purim"],
+  "yaaleh-tonight": ["roshChodesh", "yomtov", "cholHamoed"], eichah: ["fast"], "tisha-bav-night": ["fast"], "melaveh-malkah": ["shabbat"]
+};
+
+/** These practice items are the day itself — the group heading says it, so
+ *  they aren't repeated as items (their time, e.g. "Until 5:16 PM", goes on the heading). */
+const DN_MARKERS = { "shabbat-day": "shabbat", "chanukah-day": "chanukah", "purim-day": "purim", "shavuot-day": "yomtov",
+  "shmini-atzeret-day": "yomtov", "simchat-torah-day": "yomtov", "yom-kippur-day": "yomtov", "pesach-chm": "cholHamoed" };
+
+/** Same thing from two sources (e.g. the Omer count as a prayer change and as a practice): show once. */
+const DN_TOPIC = { "omer-tonight": "omer-count", "count-omer": "omer-count" };
+
+/** Why no tefillin today, by group. */
+const DN_NO_TEFILLIN = {
+  shabbat: "Tefillin are a ‘sign’ between God and the Jewish people. Shabbat is itself that sign, so tefillin aren't worn.",
+  yomtov: "Tefillin are a ‘sign’ between God and the Jewish people. Yom Tov, like Shabbat, is itself that sign, so tefillin aren't worn.",
+  cholHamoed: "Your community's custom is not to wear tefillin on Chol HaMoed — the festival is still a ‘sign’ (other communities do wear them).",
+  also: "Tefillin aren't worn today."
+};
+
+function dnClean(text) {
+  return String(text || "").split(" — ")[0]
+    .replace(/^Erev [^:]+:\s*/, "")          // the group heading already says "Erev Pesach"
+    .replace(/^Tonight:\s*/i, "").replace(/\s+tonight$/i, "").replace(/^Add /, "")
+    .replace(/^\w/, c => c.toUpperCase()).trim();
+}
+
+/** "…left out because it's Lag BaOmer." → "Lag BaOmer" */
+function dnReasonFrom(detail) {
+  const m = /because ([^.;—(]+)/i.exec(detail || "");
+  return m ? m[1].trim().replace(/\s+/g, " ") : null;
+}
+
+/** "Because it's Lag BaOmer", "Because the whole month of Nisan is festive". */
+function dnBecause(phrase) {
+  return /^(it's|it is|of|today|the)\b/i.test(phrase) || /\b(is|are)\b/.test(phrase) ? `Because ${phrase}` : `Because it's ${phrase}`;
+}
+
 function renderDayNotes(date, info, changes, guide, events) {
   const box = document.getElementById("day-notes");
   if (!box) return;
+  dnLast = { date, info, changes, guide, events };
   box.innerHTML = "";
-  const notes = [];
-  const add = (icon, text, target) => notes.push({ icon, text, target });
   const dow = date.getDay();
+  const isToday = daysBetween(realToday, date) === 0;
+  const todaysEvents = (events || []).filter(e => daysBetween(e.date, date) === 0);
+  const tomorrowsEvents = (events || []).filter(e => daysBetween(e.date, addDays(date, 1)) === 0);
+  const yt = todaysEvents.find(e => e.yomtov);
+  const ytTomorrow = tomorrowsEvents.find(e => e.yomtov);
+  const name = (e) => (typeof liveHolidayName === "function" ? liveHolidayName(e.title) : e.title);
+  const fastEvt = todaysEvents.find(e => (e.subcat === "fast" && !/Bechorot|^Fast (begins|ends)/.test(e.title)) || /^Tish.a B.Av/.test(e.title));
+  const erevEvt = todaysEvents.find(e => /^Erev /.test(e.title));
+  const hav = todaysEvents.find(e => e.category === "havdalah" && e.at);
+
+  const active = {
+    shabbat: dow === 6, yomtov: !!info.yomTov, cholHamoed: !!info.cholHamoed, fast: !!(info.fast || info.tishaBav),
+    erev: dow === 5 || !!erevEvt, chanukah: !!info.chanukahDay, purim: !!(info.purim || info.shushanPurim),
+    roshChodesh: !!info.roshChodesh, omer: !!info.omerDay, friday: dow === 5
+  };
+  const items = [];
+  const push = (it) => items.push(it);
+
+  // --- Today ------------------------------------------------------------
   const noTefillin = info.yomTov || dow === 6 || (info.cholHamoed && tlNoTefillinOnCholHamoed(currentProfile, isInIsrael(currentSettings)));
-  if (noTefillin && genderShow("male", currentProfile)) add("🚫", "No tefillin today", "no-tefillin");
-  // Rosh Chodesh is a special day for women: many have the custom of lighter work.
+  if (noTefillin && genderShow("male", currentProfile)) push({ id: "no-tefillin", icon: "🚫", text: "No tefillin", target: "no-tefillin" });
   if (info.roshChodesh && genderShow("female", currentProfile)) {
-    notes.push({ icon: "🌙", text: "A special day for women", why: "Many women have the custom of doing less work today (like sewing or laundry) — a gift given to the women of the desert, who wouldn't give their jewelry for the golden calf.", gender: genderView(currentProfile) === "female" ? null : "For women" });
+    push({ id: "women-rc", icon: "🌸", text: "A special day for women", detail: "Many women have the custom of doing less work today (like sewing or laundry) — a gift given to the women of the desert, who wouldn't give their jewelry for the golden calf.", gender: genderView(currentProfile) === "female" ? null : "For women" });
   }
   // The second day of Yom Tov that only outside Israel keeps (16 & 23 Tishri,
   // 16 & 22 Nisan, 7 Sivan): a note for visitors to Israel, and for Israelis abroad.
@@ -975,108 +1065,219 @@ function renderDayNotes(date, info, changes, guide, events) {
     (h.month === "Nisan" && (h.day === 16 || h.day === 22)) || (h.month === "Sivan" && h.day === 7));
   const loc = currentSettings && currentSettings.location;
   if (sheni && typeof isVisitorInIsrael === "function" && isVisitorInIsrael(currentSettings)) {
-    notes.push({ icon: "🌍", text: "Yom Tov Sheni — the second day, for visitors",
-      why: "In Israel the festival is one day, so Israeli synagogues are already on Chol HaMoed (or back to a weekday) today. As a visitor you keep Yom Tov, as at home: look for a visitors' minyan — many hotels and synagogues hold one — or say the Yom Tov prayers privately. Some visitors keep only one day; ask your rabbi." });
+    push({ id: "yom-tov-sheni", icon: "🌍", text: "Yom Tov Sheni — the second day, for visitors",
+      detail: "In Israel the festival is one day, so Israeli synagogues are already on Chol HaMoed (or back to a weekday) today. As a visitor you keep Yom Tov, as at home: look for a visitors' minyan — many hotels and synagogues hold one — or say the Yom Tov prayers privately. Some visitors keep only one day; ask your rabbi." });
   } else if (sheni && loc && loc.cc && loc.cc !== "IL" && currentSettings.israelMode === "il") {
-    notes.push({ icon: "🇮🇱", text: "Yom Tov Sheni here — not for you",
-      why: "You keep one day, as in Israel, so for you today is Chol HaMoed (or a weekday). The community around you keeps a second day of Yom Tov: out of respect, avoid doing work in public (marit ayin). Ask your rabbi how to pray today." });
+    push({ id: "yom-tov-sheni", icon: "🇮🇱", text: "Yom Tov Sheni here — not for you",
+      detail: "You keep one day, as in Israel, so for you today is Chol HaMoed (or a weekday). The community around you keeps a second day of Yom Tov: out of respect, avoid doing work in public (marit ayin). Ask your rabbi how to pray today." });
   }
   // Days your community keeps (community-days.js), each with its story.
-  const todaysEvents = (events || []).filter(e => daysBetween(e.date, date) === 0);
   const nusach = currentProfile && currentProfile.nusach;
   if (typeof communityDayShown === "function") {
-    // Yours first, then other communities' days (labeled with whose they are).
     const mine = (e) => communityDayShown(e, currentProfile) === "plain" ? 0 : 1;
     todaysEvents.filter(e => communityDayShown(e, currentProfile)).sort((a, b) => mine(a) - mine(b)).forEach(e => {
-      notes.push({ icon: /Yahrzeit|Hillula|Gimmel Tammuz|Yud Shevat|Chof Av/.test(e.title) ? "🕯️" : /seder|Mimouna/i.test(e.title) ? "🍯" : /Kippur Katan|BeHaB/.test(e.title) ? "🙏" : "✨",
-        text: e.title, why: e.blurb, community: { text: communityDayLabel(e), for: e.for } });
+      push({ id: "community", icon: /Yahrzeit|Hillula|Gimmel Tammuz|Yud Shevat|Chof Av/.test(e.title) ? "🕯️" : /seder|Mimouna/i.test(e.title) ? "🍯" : /Kippur Katan|BeHaB/.test(e.title) ? "🙏" : "✨",
+        text: e.title, detail: e.blurb, community: { text: communityDayLabel(e), for: e.for } });
     });
-    // Shabbat Mevarchim: Chabad and many Chassidim say all of Tehillim before Shacharit.
     const mev = todaysEvents.find(e => e.category === "mevarchim");
     const tehillim = ["chabad", "sefard"];
     const sideBySide = nusach === "unsure" || nusach === "other" || (currentProfile && currentProfile.showAll);
     if (mev && (tehillim.includes(nusach) || sideBySide)) {
-      notes.push({ icon: "📜", text: "Tehillim before Shacharit", why: `Today is Shabbat Mevarchim — the new month is blessed after the Torah reading (${mev.title.replace(/^Mevarchim Chodesh /, "Rosh Chodesh ")}). Chabad and many Chassidic communities say the whole book of Tehillim before Shacharit, often together in shul.`, community: { text: "Chabad & Chassidic", for: tehillim } });
+      push({ id: "mevarchim", icon: "📜", text: "Tehillim before Shacharit", detail: `Today is Shabbat Mevarchim — the new month is blessed after the Torah reading (${mev.title.replace(/^Mevarchim Chodesh /, "Rosh Chodesh ")}). Chabad and many Chassidic communities say the whole book of Tehillim before Shacharit, often together in shul.`, community: { text: "Chabad & Chassidic", for: tehillim } });
     }
   }
-  const guideAll = guide ? [...guide.today, ...guide.tonight] : [];
-  if (info.fast && !guideAll.some(g => /fast/i.test(g.title))) {
-    const begins = (events || []).find(e => e.at && /^Fast begins/.test(e.title) && daysBetween(e.date, date) === 0);
-    const ends = (events || []).find(e => e.at && /^Fast ends/.test(e.title) && daysBetween(e.date, date) === 0);
-    add("⏳", `Fast day${begins ? ` from ${fmtClock(begins.time)}` : ""}${ends ? ` · ends ${fmtClock(ends.time)}` : ""}`, ends ? "fast-ends" : null);
+  const guideToday = guide ? guide.today : [];
+  const guideTonight = guide ? guide.tonight : [];
+  const headingWhen = {};
+  if (info.fast && ![...guideToday, ...guideTonight].some(g => /fast/i.test(g.title))) {
+    const begins = todaysEvents.find(e => e.at && /^Fast begins/.test(e.title));
+    const ends = todaysEvents.find(e => e.at && /^Fast ends/.test(e.title));
+    push({ id: "fast", icon: "⏳", text: "Fast day", when: `${begins ? `from ${fmtClock(begins.time)}` : ""}${begins && ends ? " · " : ""}${ends ? `ends ${fmtClock(ends.time)}` : ""}`, target: ends ? "fast-ends" : null,
+      detail: "No eating or drinking from dawn until nightfall (Tisha B'Av and Yom Kippur: from the evening before). Those who are ill, pregnant or nursing should ask a rabbi." });
   }
-  (changes ? changes.today : []).forEach(c => add(DAY_NOTE_ICONS[c.id] || "📖", c.title, "shacharit"));
-  (changes ? changes.tonight : []).forEach(c => add(DAY_NOTE_ICONS[c.id] || "🌙", /tonight/i.test(c.title) ? c.title : `Tonight: ${c.title}`, "maariv"));
-  // Weekly practices — routine, but not obvious to someone still learning, so they're
-  // shown too, marked with how often they happen.
-  const weekly = [];
-  guideAll.forEach(g => {
-    if (g.id === "weekday-torah") {
-      weekly.push({ icon: "📖", text: "Torah reading at Shacharit", tag: "every Monday & Thursday", target: "guide-weekday-torah" });
-      return;
-    }
-    if (notes.some(n => n.target === "guide-" + g.id)) return;
-    const title = g.title.split(" — ")[0];
-    const icon = DAY_NOTE_ICONS[g.id] || (/fast/i.test(title) ? "⏳" : /Chanukah|menorah/i.test(title) ? "🕎" : /dinner|Kiddush|meal/i.test(title) ? "🍷" : /Shabbat|Yom Tov|candle/i.test(title) ? "🕯️" : "⭐");
-    add(icon, `${title}${g.when ? ` · ${g.when}` : ""}`, "guide-" + g.id);
+  (changes ? changes.today : []).forEach(c => push({ id: c.id, icon: DAY_NOTE_ICONS[c.id] || "📖", text: dnClean(c.title), detail: c.detail, where: c.where, target: "shacharit" }));
+  guideToday.forEach(g => {
+    if (DN_MARKERS[g.id]) { headingWhen[DN_MARKERS[g.id]] = g.when || dnClean(g.title).replace(/^Day (\d+) of .*/, "day $1"); return; }
+    const title = g.id === "weekday-torah" ? "Torah reading at Shacharit" : dnClean(g.title);
+    push({ id: g.id, icon: DAY_NOTE_ICONS[g.id] || "⭐", text: title, when: g.when, detail: (g.steps || [])[0], target: "guide-" + g.id });
   });
-  // Monday & Thursday additions (V'hu Rachum…), only when Tachanun is said.
   if (changes && (changes.weekly || []).some(c => c.id === "mon-thu-additions")) {
-    weekly.push({ icon: "🙏", text: "Longer Tachanun (V'hu Rachum)", tag: "every Monday & Thursday", target: "shacharit" });
+    push({ id: "mon-thu-additions", icon: "🙏", text: "Longer Tachanun (V'hu Rachum)", target: "shacharit",
+      detail: "On Mondays and Thursdays, days of prayer when the Torah is read, Tachanun is longer: V'hu Rachum before it, and Kel Erech Apayim before the Torah reading." });
   }
   const tachanunListed = (changes ? changes.today : []).some(c => /tachanun/.test(c.id));
   if (!tachanunListed) {
-    if (dow === 5) weekly.push({ icon: "🌤️", text: "No Tachanun at Mincha", tag: "every Friday, before Shabbat", target: "mincha" });
-    else if (dow === 6) weekly.push({ icon: "🌤️", text: "No Tachanun", tag: "never said on Shabbat", target: "shacharit" });
-    else if (info.yomTov) weekly.push({ icon: "🌤️", text: "No Tachanun", tag: "never said on Yom Tov", target: "shacharit" });
+    if (dow === 5) push({ id: "no-tachanun-mincha", icon: "🌤️", text: "No Tachanun at Mincha", target: "mincha", detail: "Tachanun isn't said on Friday afternoon, as Shabbat approaches." });
+    else if (dow === 6 || info.yomTov) push({ id: "no-tachanun", icon: "🌤️", text: "No Tachanun", target: "shacharit", detail: "Tachanun, a prayer of supplication, isn't said on Shabbat or Yom Tov — days of joy." });
   }
+  items.forEach(it => { it.when_ = "today"; });
 
-  const isToday = daysBetween(realToday, date) === 0;
-  const chipFor = (n, cls) => {
-    // A chip with an explanation (and no timeline item) opens it in place.
-    const chip = el(n.target || n.why ? "button" : "span", "day-note" + (cls ? " " + cls : "") + (n.why ? " day-note--why" : ""));
-    if (n.target || n.why) chip.type = "button";
+  // --- Tonight ------------------------------------------------------------
+  const tonightStart = items.length;
+  (changes ? changes.tonight : []).forEach(c => push({ id: c.id, icon: DAY_NOTE_ICONS[c.id] || "🌙", text: dnClean(c.title), detail: c.detail, where: c.where, target: "maariv" }));
+  guideTonight.forEach(g => push({ id: g.id, icon: DAY_NOTE_ICONS[g.id] || (/Chanukah|menorah/i.test(g.title) ? "🕎" : /dinner|Kiddush|meal/i.test(g.title) ? "🍷" : /candle/i.test(g.title) ? "🕯️" : "⭐"),
+    text: dnClean(g.title), when: g.when, detail: (g.steps || [])[0], target: "guide-" + g.id }));
+  if (dow === 6 && hav) {
+    push({ id: "melaveh-malkah", icon: "🍞", text: "Melaveh Malkah", when: "optional", target: null,
+      detail: "‘Escorting the Queen’ — a small meal on Saturday night, saying goodbye to Shabbat with bread, a song or a story." });
+  }
+  items.slice(tonightStart).forEach(it => { it.when_ = "tonight"; });
+
+  // --- Group ----------------------------------------------------------------
+  const seen = new Set();
+  const groups = { today: new Map(), tonight: new Map() };
+  items.forEach(it => {
+    const topic = `${it.when_}:${DN_TOPIC[it.id] || it.id}:${it.id === "community" ? it.text : ""}`;
+    if (seen.has(topic)) return;
+    seen.add(topic);
+    const candidates = DN_ITEM_CAUSES[it.id] || ["also"];
+    // Tonight: Shabbat only begins (Friday) or ends (Saturday); Yom Tov only around a Yom Tov.
+    const tonightOK = (c) => c === "shabbat" ? dow === 5 || dow === 6 : c === "yomtov" ? !!(yt || ytTomorrow) : true;
+    let cause = candidates.find(c => it.when_ === "tonight" ? tonightOK(c) : (!DN_DAY_CAUSES.includes(c) || active[c])) || "also";
+    // An item whose explanation names its reason ("…because it's Rosh Chodesh")
+    // goes under that reason's group, if it's one of today's.
+    const said = dnReasonFrom(it.detail);
+    if (said && it.when_ === "today") {
+      const named = { roshChodesh: /Rosh Chodesh/, chanukah: /Chanukah/, purim: /Purim/, shabbat: /Shabbat/,
+        cholHamoed: /Chol HaMoed/, fast: /Tish.a B.Av|fast/i, yomtov: /Yom Tov|festival/i };
+      const match = candidates.find(c => named[c] && active[c] && named[c].test(said));
+      if (match) cause = match;
+    }
+    // Before Yom Tov (or Shabbat), the eve's evening items belong to what begins.
+    if (it.when_ === "tonight" && cause === "erev") cause = ytTomorrow ? "yomtov" : dow === 5 ? "shabbat" : "also";
+    if (cause === "reason") {
+      const why = dnReasonFrom(it.detail);
+      cause = why ? `reason:${why}` : "also";
+    }
+    if (it.id === "no-tefillin") it.detail = DN_NO_TEFILLIN[cause] || DN_NO_TEFILLIN.also;
+    const g = groups[it.when_];
+    if (!g.has(cause)) g.set(cause, []);
+    g.get(cause).push(it);
+  });
+
+  const ytName = yt ? name(yt) : "Yom Tov";
+  const heading = (cause, when) => {
+    if (when === "tonight") {
+      if (cause === "shabbat") return dow === 6 ? (turned ? "Shabbat has ended" : "As Shabbat ends") : (turned ? "Shabbat has begun" : "As Shabbat begins");
+      const next = ytTomorrow ? name(ytTomorrow) : "Yom Tov";
+      if (cause === "yomtov") return yt && ytTomorrow ? `${ytName} continues` : yt ? (turned ? `${ytName} has ended` : `As ${ytName} ends`) : (turned ? `${next} has begun` : `As ${next} begins`);
+      return { chanukah: "Chanukah tonight", purim: "Purim begins", roshChodesh: "Rosh Chodesh begins", fast: "The fast begins",
+        omer: "Counting the Omer", season: "From tonight", cholHamoed: "Tonight" }[cause] || "Also tonight";
+    }
+    if (cause.startsWith("reason:")) return dnBecause(cause.slice(7));
+    return {
+      shabbat: "Because it's Shabbat", yomtov: `Because it's ${ytName}`, cholHamoed: "Because it's Chol HaMoed",
+      fast: `Because it's ${fastEvt ? name(fastEvt) : "a fast day"}`, erev: `Because it's ${erevEvt ? name(erevEvt) : "Erev Shabbat"}`,
+      chanukah: "Because it's Chanukah", purim: "Because it's Purim", roshChodesh: "Because it's Rosh Chodesh",
+      special: "A special day", omer: "During the Omer", tenDays: "The season of teshuvah", season: "A change of season",
+      monThu: "Every Monday & Thursday", friday: "Every Friday", also: "Also today"
+    }[cause] || "Also today";
+  };
+  const sub = (cause, when) => {
+    if (when === "tonight") return "";
+    if (headingWhen[cause]) return headingWhen[cause];
+    return { shabbat: "a day of rest", roshChodesh: "the new month" }[cause] || "";
+  };
+
+  // --- Draw ---------------------------------------------------------------
+  const chipFor = (n) => {
+    const wrap = el("span", "day-note-wrap");
+    const chip = el("button", "day-note day-note--why");
+    chip.type = "button";
     chip.appendChild(el("span", "day-note-icon", n.icon));
     const text = el("span", null, n.text);
-    if (n.tag) { text.appendChild(document.createTextNode(" ")); text.appendChild(el("span", "day-note-tag", n.tag)); }
+    if (n.when) { text.appendChild(document.createTextNode(" ")); text.appendChild(el("span", "day-note-tag", n.when)); }
     chip.appendChild(text);
-    if (n.target) chip.addEventListener("click", () => jumpToTimelineItem(n.target));
-    if (!n.why) return chip;
-    const wrap = el("span", "day-note-wrap");
     wrap.appendChild(chip);
     if (n.gender) wrap.appendChild(genderTag(n.gender, currentProfile));
     if (n.community) wrap.appendChild(communityTag(n.community.text, n.community.for, currentProfile));
-    const why = el("span", "day-note-why", n.why);
-    // First, what the word itself means (glossary.js), e.g. "Tefillin — …".
+    const why = el("span", "day-note-why");
+    if (n.detail) why.appendChild(el("span", "day-note-detail", n.detail));
+    if (n.where) why.appendChild(el("span", "day-note-where", `Where: ${n.where}`));
     const meaning = typeof glMeaning === "function" ? glMeaning(n.text, 2, true) : null;
     if (meaning) why.prepend(meaning);
+    if (n.target) {
+      const go = el("button", "day-note-go", "See it in the timeline →");
+      go.type = "button";
+      go.addEventListener("click", () => jumpToTimelineItem(n.target));
+      why.appendChild(go);
+    }
     why.hidden = true;
     chip.setAttribute("aria-expanded", "false");
     chip.addEventListener("click", () => { why.hidden = !why.hidden; chip.setAttribute("aria-expanded", String(!why.hidden)); });
     wrap.appendChild(why);
     return wrap;
   };
-  const card = el("div", "day-notes" + (notes.length ? "" : " day-notes--plain"));
-  if (!notes.length) {
-    const line = el("div", "day-notes-line");
-    line.appendChild(el("span", "day-notes-icon", "✅"));
-    line.appendChild(el("span", "day-notes-plain", isToday
-      ? "A regular weekday — no changes to the prayers today."
-      : "A regular weekday — no changes to the prayers."));
-    card.appendChild(line);
+  const drawGroups = (map, when, parent) => {
+    DN_ORDER.concat([...map.keys()].filter(k => !DN_ORDER.includes(k))).forEach(cause => {
+      const list = map.get(cause);
+      if (!list || !list.length) return;
+      const g = el("div", "dn-group");
+      const h = el("p", "dn-group-title" + (when === "tonight" ? " dn-group-title--tonight" : ""), heading(cause, when));
+      const s = sub(cause, when);
+      if (s) { h.appendChild(document.createTextNode(" ")); h.appendChild(el("small", null, `· ${s}`)); }
+      g.appendChild(h);
+      const row = el("div", "day-notes-list");
+      list.forEach(n => row.appendChild(chipFor(n)));
+      g.appendChild(row);
+      parent.appendChild(g);
+    });
+  };
+
+  const hasToday = groups.today.size > 0;
+  const hasTonight = groups.tonight.size > 0;
+  const turned = isToday && typeof liveTurned === "function" && liveTurned();
+  dnTurned = turned;
+  // After Havdalah time it's no longer "after 5:16 PM" — it's now, if not done yet.
+  if (turned) groups.tonight.forEach(list => list.forEach(n => { if (n.id === "havdalah") n.when = "if you haven't yet"; }));
+  const card = el("div", "day-notes" + (hasToday || hasTonight ? "" : " day-notes--plain") + (turned ? " day-notes--turned" : ""));
+  const todayTitle = isToday ? "What's different today" : "What's different this day";
+  const drawToday = (parent) => {
+    if (hasToday) {
+      parent.appendChild(el("p", "day-notes-title", todayTitle));
+      drawGroups(groups.today, "today", parent);
+    } else {
+      const line = el("div", "day-notes-line");
+      line.appendChild(el("span", "day-notes-icon", "✅"));
+      line.appendChild(el("span", "day-notes-plain", isToday ? "A regular day — no changes to the prayers today." : "A regular day — no changes to the prayers."));
+      parent.appendChild(line);
+    }
+  };
+  const drawTonight = (parent) => {
+    if (!hasTonight) return;
+    parent.appendChild(el("p", "day-notes-title day-notes-title--tonight", "Tonight"));
+    drawGroups(groups.tonight, "tonight", parent);
+  };
+  if (!turned) {
+    drawToday(card);
+    drawTonight(card);
   } else {
-    card.appendChild(el("p", "day-notes-title", isToday ? "What's different today" : "What's different this day"));
-    const list = el("div", "day-notes-list");
-    notes.forEach(n => list.appendChild(chipFor(n)));
-    card.appendChild(list);
-  }
-  if (weekly.length) {
-    card.appendChild(el("p", "day-notes-title day-notes-title--weekly", notes.length ? "Also, as every week" : "As every week"));
-    const list = el("div", "day-notes-list");
-    weekly.forEach(n => list.appendChild(chipFor(n, "day-note--weekly")));
-    card.appendChild(list);
+    // After the turn: tonight first; what was today folds into one line.
+    drawTonight(card);
+    if (!hasTonight) card.appendChild(el("p", "day-notes-plain", "Nothing special tonight."));
+    if (hasToday) {
+      const fold = el("details", "dn-earlier");
+      const names = [...groups.today.values()].flat().map(n => n.text.replace(/ \(.+\)$/, "")).slice(0, 4);
+      const sum = el("summary", null);
+      sum.appendChild(el("span", "dn-earlier-label", "Earlier today: "));
+      sum.appendChild(document.createTextNode(names.join(" · ") + (groups.today.size && [...groups.today.values()].flat().length > 4 ? " …" : "")));
+      fold.appendChild(sum);
+      drawGroups(groups.today, "today", fold);
+      card.appendChild(fold);
+    }
   }
   box.appendChild(card);
+}
+
+// Redrawn when the day turns while the page is open (renderLiveDate).
+let dnLast = null;
+let dnTurned = false;
+function dnRedrawIfTurned() {
+  if (!dnLast || typeof liveTurned !== "function" || !viewingDate || !pcSameDay(dnLast.date, viewingDate)) return;
+  if (liveTurned() !== dnTurned) {
+    const { date, info, changes, guide, events } = dnLast;
+    renderDayNotes(date, info, changes, guide, events);
+  }
 }
 
 /** Scroll to an item in the timeline, opening its part of the day if it's folded. */
@@ -1260,11 +1461,11 @@ function liveDayPart(d, now, fmt) {
   const tzeit = ms(d.times.tzeit85deg || d.times.dusk);
   const since = `🌙 New Hebrew day since sunset · ${fmt(new Date(sunset))}`;
   // A holy day ending tonight: until Havdalah, then Motzei.
-  if (hav && now < hav.at.getTime()) return { night, sunset, part: "evening", tag: `Still ${holyKind === "Yom Kippur" ? "Yom Kippur" : holyKind}`, line: `🌙 New Hebrew day since sunset · ${holyKind === "Shabbat" ? "Shabbat" : holy} ends ${t(hav)}` };
+  if (hav && now < hav.at.getTime()) return { night, sunset, part: "evening", still: true, tag: `Still ${holyKind === "Yom Kippur" ? "Yom Kippur" : holyKind}`, line: `🌙 New Hebrew day since sunset · ${holyKind === "Shabbat" ? "Shabbat" : holy} ends ${t(hav)}` };
   if (hav) return { night, sunset, part: "night", tag: `Motzei ${holyKind}`, line: since };
   const part = tzeit && now < tzeit ? "evening" : "night";
   // A fast that ends at nightfall.
-  if (fast && fastEnds && now < fastEnds.at.getTime()) return { night, sunset, part: "evening", tag: liveHolidayName(fast.title), line: `🌙 New Hebrew day since sunset · fast ends ${t(fastEnds)}` };
+  if (fast && fastEnds && now < fastEnds.at.getTime()) return { night, sunset, part: "evening", still: true, tag: liveHolidayName(fast.title), line: `🌙 New Hebrew day since sunset · fast ends ${t(fastEnds)}` };
   // Between two days of Yom Tov (or Yom Tov into Shabbat): still a holy night.
   if (yt && !hav) {
     const lightLater = candles && now < candles.at.getTime() ? `🕯️ Candle lighting ${t(candles)} (after nightfall)` : since;
@@ -1274,6 +1475,15 @@ function liveDayPart(d, now, fmt) {
   if (erev) return { night, sunset, part, tag: liveHolidayName(erev.title).replace(/^Erev /, ""), line: since };
   if (dow === 5) return { night, sunset, part, tag: "Leil Shabbat", line: since };
   return { night, sunset, part, tag: null, line: since };
+}
+
+/** Has today turned into tonight? After sunset — but on Shabbat, Yom Tov or a fast
+ *  that ends tonight, only once it has ended (Havdalah time, or the end of the fast). */
+function liveTurned() {
+  const d = liveDay;
+  if (!d || !viewingDate || !pcSameDay(viewingDate, d.date)) return false;
+  const p = liveDayPart(d, liveNow(), tlCityFormatter(d.times));
+  return !!p.night && !p.still;
 }
 
 /** The evening tag beside "Today is": a glossary word where there is one. */
@@ -1311,6 +1521,7 @@ function renderLiveDate() {
   const gHTML = liveDateHTML(d.date, p.part);
   if (greg.dataset.html !== gHTML) { greg.innerHTML = gHTML; greg.dataset.html = gHTML; }
   renderLiveTag(p.tag);
+  if (typeof dnRedrawIfTurned === "function") dnRedrawIfTurned(); // "What's different today" turns too
 
   // The clock: in the label row on a phone, before the line on a computer (CSS picks).
   const clock = `🕓 ${fmt(new Date(now))}`;

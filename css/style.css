@@ -3451,6 +3451,27 @@ button.day-note:hover, button.day-note:focus-visible { border-color: var(--gold)
 .day-note--weekly { background: rgba(255, 255, 255, 0.7); border-style: dashed; font-weight: 600; }
 .day-note-tag { font-size: 0.74rem; font-weight: 500; color: var(--ink-soft); }
 .day-note-tag::before { content: "· "; }
+/* Grouped by cause: "Because it's Shabbat", then its items */
+.dn-group { margin: 0 0 8px; }
+.dn-group:last-child { margin-bottom: 0; }
+.dn-group-title { margin: 0 0 5px; font-size: 0.84rem; font-weight: 700; color: #5a3d06; }
+.dn-group-title small { font-weight: 500; color: var(--ink-soft); font-size: 0.78rem; }
+.dn-group-title--tonight { color: #2c3075; }
+.day-notes-title--tonight { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e6cf9c; color: #3b3f8f; }
+.day-notes-title--tonight:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.day-notes--turned { background: #eef1fb; border-color: #cfd7f2; }
+.day-notes--turned .day-note { border-color: #cdd6f1; }
+.dn-earlier { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #c9d3f0; }
+.dn-earlier > summary { cursor: pointer; font-size: 0.82rem; color: var(--ink-soft); list-style: none; }
+.dn-earlier > summary::-webkit-details-marker { display: none; }
+.dn-earlier > summary::after { content: " Show ▾"; font-weight: 700; color: #3b3f8f; }
+.dn-earlier[open] > summary::after { content: " Hide ▴"; }
+.dn-earlier-label { font-weight: 700; }
+.dn-earlier[open] .dn-group { margin-top: 8px; opacity: 0.85; }
+.day-note-detail { display: block; }
+.day-note-where { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--ink-soft); }
+.day-note-go { display: inline-block; margin-top: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--flag-blue); cursor: pointer; }
+.day-note-go:hover { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- */
 /* Settings v2 + welcome wizard: pill choices, numbered sections      */
