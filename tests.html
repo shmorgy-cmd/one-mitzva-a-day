@@ -39,6 +39,7 @@
 <script src="js/timeline.js"></script>
 <script src="js/mitzvot.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/glossary-data.js"></script>
 <script src="js/glossary.js"></script>
 <script>
@@ -481,9 +482,22 @@ async function run() {
     if (none.length) bad.push("no profile");
     return bad.join("; ");
   }]);
-  wordChecks.forEach(([name, fn]) => {
+  wordChecks.push(["Calendar: a visitor in Israel (Tel Aviv, outside-Israel customs) keeps two days of Yom Tov", async () => {
+    const s = { location: { geonameid: 293397, cc: "IL", name: "Tel Aviv" }, israelMode: "diaspora" };
+    const items = await hebcalCalendarItems("v=1&cfg=json&start=2027-04-21&end=2027-04-24&maj=on&min=on&c=on", s);
+    const has = (d, re) => items.some(e => e.date.startsWith(d) && re.test(e.title));
+    const bad = [];
+    if (!has("2027-04-23", /^Pesach II$/)) bad.push("Pesach II is Yom Tov");
+    if (!has("2027-04-22T", /^Candle lighting/)) bad.push("second-night candles");
+    if (has("2027-04-22T", /^Havdalah/)) bad.push("no Havdalah after Pesach I");
+    if (!has("2027-04-24T", /^Havdalah/)) bad.push("Havdalah Saturday night");
+    const resident = await hebcalCalendarItems("v=1&cfg=json&start=2027-04-21&end=2027-04-24&maj=on&min=on&c=on", Object.assign({}, s, { israelMode: "auto" }));
+    if (!resident.some(e => e.date.startsWith("2027-04-23") && /CH/.test(e.title))) bad.push("residents keep one day");
+    return bad.join("; ");
+  }]);
+  for (const [name, fn] of wordChecks) {
     let problem;
-    try { problem = fn(); } catch (e) { problem = "error: " + e.message; }
+    try { problem = await fn(); } catch (e) { problem = "error: " + e.message; }
     const ok = !problem;
     ok ? pass++ : fail++;
     const tr = document.createElement("tr");
@@ -491,7 +505,7 @@ async function run() {
     tr.children[2].textContent = "Words: " + name;
     tr.children[3].firstChild.textContent = problem || "ok";
     tbody.appendChild(tr);
-  });
+  }
 
   const total = CASES.length + GUIDE_CASES.length + Object.keys(OMER_WORDS).length + TIMELINE_CASES.length + wordChecks.length;
   document.getElementById("summary").textContent = `${pass} passed, ${fail} failed (of ${total})`;

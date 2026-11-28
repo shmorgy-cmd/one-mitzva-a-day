@@ -30,9 +30,8 @@ async function trLoadEvents(date) {
   const settings = getSettings();
   const start = trISO(trAddDays(date, -25));
   const end = trISO(trAddDays(date, 40));
-  const url = `https://www.hebcal.com/hebcal?v=1&cfg=json&start=${start}&end=${end}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&s=on&o=on&leyning=on${hebcalCalendarQuery(settings)}`;
-  const data = await fetchJSON(url);
-  return (data.items || []).map(e => {
+  const items = await hebcalCalendarItems(`v=1&cfg=json&start=${start}&end=${end}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&s=on&o=on&leyning=on`, settings);
+  return items.map(e => {
     const [y, m, d] = e.date.slice(0, 10).split("-").map(Number);
     return Object.assign({}, e, { date: new Date(y, m - 1, d) });
   });

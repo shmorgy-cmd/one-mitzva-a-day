@@ -213,7 +213,7 @@ async function sdLoadDay(on) {
   const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
   const israel = isInIsrael(settings);
   const [cal, heb, hebT] = await Promise.all([
-    fetch(`https://www.hebcal.com/hebcal?v=1&cfg=json&start=${sdIso(today)}&end=${sdIso(tomorrow)}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&s=on&o=on${hebcalCalendarQuery(settings)}`).then(r => r.json()),
+    hebcalCalendarItems(`v=1&cfg=json&start=${sdIso(today)}&end=${sdIso(tomorrow)}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&s=on&o=on`, settings).then(items => ({ items })),
     fetch(`https://www.hebcal.com/converter?cfg=json&date=${sdIso(today)}&g2h=1`).then(r => r.json()),
     fetch(`https://www.hebcal.com/converter?cfg=json&date=${sdIso(tomorrow)}&g2h=1`).then(r => r.json())
   ]);

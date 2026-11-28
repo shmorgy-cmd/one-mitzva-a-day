@@ -56,6 +56,87 @@ function hebcalCalendarQuery(settings) {
   return q;
 }
 
+// --- The Hebcal calendar, for visitors to Israel too ----------------------------
+// Hebcal always sends Israel's schedule for a location in Israel, even when
+// asked for outside-Israel customs (i=off). A visitor who keeps two days of
+// Yom Tov (outside-Israel customs, city in Israel) gets the holidays and Torah
+// readings from Hebcal's outside-Israel calendar (no location), and the times
+// (candles, Havdalah, fasts) from the city — adjusted for the extra day:
+// Israel's Havdalah on the first day becomes candle lighting for the second,
+// and Havdalah is added at nightfall at the end of the second day.
+
+const HEBCAL_CALENDAR = "https://www.hebcal.com/hebcal";
+
+/** Outside-Israel customs with a city in Israel: a visitor keeping two days. */
+function isVisitorInIsrael(settings) {
+  return !!(settings && settings.location && settings.location.cc === "IL" && settings.israelMode === "diaspora");
+}
+
+function hcShift(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+async function hcFetch(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Hebcal ${r.status}`);
+  return r.json();
+}
+
+/** Hebcal calendar items for `params` ("v=1&cfg=json&start=…&end=…&maj=on…")
+ *  with the visitor's location and customs. */
+async function hebcalCalendarItems(params, settings) {
+  const withCity = hcFetch(`${HEBCAL_CALENDAR}?${params}${hebcalCalendarQuery(settings)}`);
+  if (!isVisitorInIsrael(settings)) return (await withCity).items || [];
+  // One day more from the outside-Israel calendar, to know whether the last day
+  // is the first of two days of Yom Tov.
+  const end = (/end=(\d{4}-\d{2}-\d{2})/.exec(params) || [])[1];
+  const more = end ? params.replace(`end=${end}`, `end=${hcShift(end, 1)}`) : params;
+  const [city, abroad] = await Promise.all([withCity, hcFetch(`${HEBCAL_CALENDAR}?${more}&i=off`)]);
+  const items = await mergeVisitorCalendar(abroad.items || [], city.items || [], settings.location);
+  return end ? items.filter(e => e.date.slice(0, 10) <= end) : items;
+}
+
+/** The outside-Israel holidays, with the city's times fixed for the second day. */
+async function mergeVisitorCalendar(abroad, city, location) {
+  const day = (e) => e.date.slice(0, 10);
+  const timed = (e) => e.date.length > 10;
+  const shift = hcShift;
+  const weekday = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay();
+  const ytDays = new Set(abroad.filter(e => e.yomtov).map(day));
+  const ytTitle = (iso) => (abroad.find(e => e.yomtov && day(e) === iso) || {}).title;
+
+  const out = abroad.filter(e => !timed(e));
+  city.filter(timed).forEach(e => {
+    const d = day(e);
+    // Israel's Havdalah on a first day of Yom Tov: candle lighting for the second.
+    if (e.category === "havdalah" && ytDays.has(d) && ytDays.has(shift(d, 1))) {
+      out.push(Object.assign({}, e, {
+        category: "candles",
+        title: e.title.replace(/^Havdalah/, "Candle lighting"),
+        memo: ytTitle(shift(d, 1)) || e.memo,
+        visitorAdjusted: true
+      }));
+    } else {
+      out.push(e);
+    }
+  });
+
+  // Havdalah at nightfall after a last day of Yom Tov that Israel doesn't keep
+  // (not on a Friday: Shabbat follows straight on).
+  const missing = [...ytDays].filter(d => !ytDays.has(shift(d, 1)) && weekday(d) !== 5 &&
+    !out.some(e => e.category === "havdalah" && day(e) === d));
+  for (const d of missing) {
+    try {
+      const z = await hcFetch(`https://www.hebcal.com/zmanim?cfg=json&date=${d}${hebcalLocationQuery(location)}`);
+      const t = z.times && (z.times.tzeit85deg || z.times.dusk);
+      if (t) out.push({ title: `Havdalah: ${t.slice(11, 16)}`, date: t, category: "havdalah", hebrew: "הבדלה", memo: ytTitle(d), visitorAdjusted: true });
+    } catch (err) { /* offline: no Havdalah time for that day */ }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 async function searchCities(query) {
   const url = `${GEOCODE_BASE}?name=${encodeURIComponent(query)}&count=8&language=en&format=json`;
   const res = await fetch(url);

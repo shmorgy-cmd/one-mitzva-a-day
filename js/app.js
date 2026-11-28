@@ -56,12 +56,12 @@ function needsErevTavshilin(yomTovFirstDay) {
 async function loadCalendarWindow(today) {
   const start = toISO(addDays(today, -25));
   const end = toISO(addDays(today, 40));
-  const url = `${HEBCAL_BASE}?v=1&cfg=json&start=${start}&end=${end}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&s=on&o=on&leyning=on${hebcalCalendarQuery(currentSettings)}`;
-  const data = await fetchJSON(url);
+  // Through settings.js, which also handles visitors to Israel keeping two days.
+  const items = await hebcalCalendarItems(`v=1&cfg=json&start=${start}&end=${end}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&s=on&o=on&leyning=on`, currentSettings);
   // Timed events (candle lighting, Havdalah, fast begins/ends) come as
   // "2026-12-18T16:12:00-05:00" — keep the wall-clock time for display, in the
   // saved city's own time zone, and use the date part for matching days.
-  const list = (data.items || []).map(e => ({
+  const list = items.map(e => ({
     ...e,
     time: e.date.length > 10 ? e.date.slice(11, 16) : null,
     at: e.date.length > 10 ? new Date(e.date) : null, // exact moment, for reminders
@@ -1231,7 +1231,7 @@ function liveDayPart(d, now, fmt) {
   if (!night) {
     if (yt || dow === 6) {
       const line = hav ? `${holy} ends ${t(hav)} (Havdalah)`
-        : candles ? `Continues tonight · 🕯️ candle lighting ${t(candles)}`
+        : candles ? `${dow === 5 ? "Shabbat begins tonight" : "Continues tonight"} · 🕯️ candle lighting ${t(candles)}`
         : sunsetLine;
       return { night, sunset, tag: holy, line };
     }
@@ -1252,6 +1252,11 @@ function liveDayPart(d, now, fmt) {
   const part = tzeit && now < tzeit ? "evening" : "night";
   // A fast that ends at nightfall.
   if (fast && fastEnds && now < fastEnds.at.getTime()) return { night, sunset, part: "evening", tag: liveHolidayName(fast.title), line: `🌙 New Hebrew day since sunset · fast ends ${t(fastEnds)}` };
+  // Between two days of Yom Tov (or Yom Tov into Shabbat): still a holy night.
+  if (yt && !hav) {
+    const lightLater = candles && now < candles.at.getTime() ? `🕯️ Candle lighting ${t(candles)} (after nightfall)` : since;
+    return { night, sunset, part, tag: dow === 5 ? "Leil Shabbat" : holy, line: lightLater };
+  }
   // The holiday (or Shabbat, or Tisha B'Av) has begun tonight.
   if (erev) return { night, sunset, part, tag: liveHolidayName(erev.title).replace(/^Erev /, ""), line: since };
   if (dow === 5) return { night, sunset, part, tag: "Leil Shabbat", line: since };
