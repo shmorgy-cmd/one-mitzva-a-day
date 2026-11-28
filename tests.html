@@ -39,6 +39,8 @@
 <script src="js/timeline.js"></script>
 <script src="js/mitzvot.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/glossary-data.js"></script>
+<script src="js/glossary.js"></script>
 <script>
 // Each case: date, calendar (israel), optional community, and the item ids that
 // must / must not appear in today / tonight / season.
@@ -391,6 +393,63 @@ async function run() {
   wordChecks.push(["Everyday Mitzvot: 'Start here' picks exist for every profile", () => {
     const bad = Object.entries(MITZVA_START_HERE).flatMap(([reason, ids]) => ids.filter(id => !MITZVOT.some(m => m.id === id)).map(id => `${reason}: ${id}`));
     return ["curious", "converting", "jewish"].filter(r => !MITZVA_START_HERE[r]).map(r => "no list for " + r).concat(bad).join("; ");
+  }]);
+  // Glossary: one entry per spelling, every entry complete, related words exist.
+  wordChecks.push(["Glossary: every entry has an id, a category and a definition; ids are unique", () => {
+    const ids = new Set();
+    const bad = [];
+    GLOSSARY.forEach(e => {
+      if (ids.has(e.id)) bad.push("duplicate id " + e.id);
+      ids.add(e.id);
+      if (!e.def) bad.push("no definition: " + e.id);
+      if (!GL_CATEGORIES.some(c => c.id === e.cat)) bad.push("bad category: " + e.id);
+    });
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Glossary: each spelling points to exactly one word", () => {
+    const seen = new Map();
+    const bad = [];
+    GLOSSARY.forEach(e => e.t.forEach(t => {
+      const k = t.toLowerCase();
+      if (seen.has(k) && seen.get(k) !== e.id) bad.push(`"${t}" in ${seen.get(k)} and ${e.id}`);
+      seen.set(k, e.id);
+    }));
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Glossary: related words exist", () => {
+    const ids = new Set(GLOSSARY.map(e => e.id));
+    return GLOSSARY.flatMap(e => e.rel.filter(r => r && !ids.has(r)).map(r => `${e.id} → ${r}`)).join("; ");
+  }]);
+  wordChecks.push(["Glossary: finds words (longest first, exact capitals for short ones)", () => {
+    const got = glFindIn("On Lag BaOmer we skip Tachanun; Tisha B'Av, Rosh Chodesh and Shabbat's Kiddush. I'll go bo there.").map(e => e.id).join(",");
+    const want = "lag-baomer,tachanun,tisha-bav,rosh-chodesh,shabbat,kiddush";
+    return got === want ? "" : "got " + got;
+  }]);
+  wordChecks.push(["Glossary: underlines once per card, never in headings, links or Hebrew", () => {
+    const box = document.createElement("div");
+    box.innerHTML = '<div class="tl-item"><h3>Tachanun</h3><p>Say Tachanun after the Amidah. Tachanun again.</p>' +
+      '<a href="#">Tachanun</a><p lang="he">Tachanun</p></div><div class="tl-item"><p>No Tachanun today.</p></div>';
+    document.body.appendChild(box);
+    document.body.dataset.page = "test";
+    glScan(box);
+    delete document.body.dataset.page;
+    const terms = [...box.querySelectorAll(".gl-term")].map(t => t.parentElement.tagName + ":" + t.dataset.g);
+    box.remove();
+    const want = ["P:tachanun", "P:amidah", "P:tachanun"];
+    return JSON.stringify(terms) === JSON.stringify(want) ? "" : "got " + JSON.stringify(terms);
+  }]);
+  wordChecks.push(["Glossary: customs follow the nusach (own only; side by side when unsure)", () => {
+    const e = glEntry("kitniyot");
+    const one = glCustoms(e, { nusach: "sephardi", community: "sephardi" });
+    const sef = glCustoms(e, { nusach: "sefard", community: "ashkenazi" });
+    const all = glCustoms(e, { nusach: "unsure", community: "other" });
+    const none = glCustoms(e, null);
+    const bad = [];
+    if (one.length !== 1 || !one[0].own || !/eat kitniyot/.test(one[0].text)) bad.push("sephardi");
+    if (sef.length !== 1 || !/Chassidic/.test(sef[0].label)) bad.push("sefard");
+    if (all.length < 3) bad.push("unsure");
+    if (none.length) bad.push("no profile");
+    return bad.join("; ");
   }]);
   wordChecks.forEach(([name, fn]) => {
     let problem;

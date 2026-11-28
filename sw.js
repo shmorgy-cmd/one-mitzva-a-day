@@ -12,7 +12,7 @@
  * Bump CACHE_VERSION whenever app files change so visitors get the update.
  */
 
-const CACHE_VERSION = "v71";
+const CACHE_VERSION = "v72";
 
 // For visitors who opted in to OneSignal messages, OneSignal registers this same
 // file with its own query parameters (appId, sdkVersion…) — only then is its
@@ -67,6 +67,10 @@ const APP_FILES = [
   "zmanim.html",
   "js/zmanim.js",
   "js/zmanim-page.js",
+  "glossary.html",
+  "js/glossary-data.js",
+  "js/glossary.js",
+  "js/glossary-page.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",

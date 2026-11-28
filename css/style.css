@@ -1810,7 +1810,11 @@ button.ts-row:focus-visible {
   color: #165d52;
 }
 
-.term {
+/* ---------------------------------------------------------------- */
+/* Glossary: underlined words and word cards (glossary.js)           */
+/* ---------------------------------------------------------------- */
+
+.gl-term {
   font: inherit;
   color: inherit;
   background: none;
@@ -1818,55 +1822,224 @@ button.ts-row:focus-visible {
   padding: 0;
   margin: 0;
   cursor: help;
-  border-bottom: 1.5px dotted var(--flag-blue-bright);
+  text-decoration: underline dotted rgba(47, 102, 208, 0.7);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
   line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  display: inline;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.term:hover,
-.term[aria-expanded="true"] {
-  color: var(--flag-blue);
-  background: rgba(47, 102, 208, 0.08);
+.gl-term:hover,
+.gl-term[aria-expanded="true"] {
+  text-decoration-color: currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 3px;
 }
+.gl-term:focus-visible { outline: 2px solid var(--flag-blue-bright); outline-offset: 2px; border-radius: 3px; }
+/* On the dark "Right now" card, a light underline. */
+.now-card .gl-term { text-decoration-color: rgba(255, 255, 255, 0.65); }
+.now-card .gl-term:hover, .now-card .gl-term[aria-expanded="true"] { text-decoration-color: #fff; }
 
-.term:focus-visible {
-  outline: 2px solid var(--flag-blue-bright);
-  outline-offset: 2px;
-}
-
-.term-popover {
+.gl-pop {
   position: absolute;
   z-index: 1000;
-  max-width: min(300px, calc(100vw - 24px));
-  padding: 12px 14px;
+  width: min(330px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: var(--shadow-hover);
   font-size: 0.92rem;
   line-height: 1.45;
-  animation: termPop 0.14s ease-out;
+  text-align: left;
+  font-style: normal;
+  font-weight: 400;
+  animation: glPop 0.14s ease-out;
 }
-
-.term-popover p { margin: 6px 0 0; }
-
-.term-popover-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.term-popover-he {
-  font-family: "Frank Ruhl Libre", serif;
-  font-size: 1.1rem;
-  color: var(--flag-blue-deep);
-}
-
-@keyframes termPop {
+@keyframes glPop {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
 }
+.gl-pop-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.gl-pop-close:hover, .gl-pop-close:focus-visible { background: var(--cream); color: var(--ink); outline: none; }
+.gl-pop .gl-card-head { padding-right: 26px; }
+.gl-pop-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--flag-blue);
+  text-decoration: none;
+}
+.gl-pop-more:hover { text-decoration: underline; }
+
+.gl-card p { margin: 6px 0 0; }
+.gl-card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gl-card-term { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.08rem; color: var(--flag-blue-deep); margin: 0; }
+.gl-card-he { font-family: "Frank Ruhl Libre", serif; font-size: 1.12rem; color: var(--flag-blue-deep); }
+.gl-card-aka { color: var(--ink-soft); font-size: 0.85rem; }
+.gl-card-say { color: var(--ink-soft); font-size: 0.88rem; }
+.gl-card-say span:last-child { font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
+.gl-card-k { font-weight: 700; color: var(--ink-soft); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.gl-card-def { color: var(--ink); }
+.gl-card-why { color: var(--ink); background: #fbf6ea; border-left: 3px solid var(--gold-light); padding: 6px 10px; border-radius: 0 8px 8px 0; }
+.gl-card-cust { margin-top: 6px; padding: 6px 10px; background: #eef3fd; border-radius: 8px; }
+.gl-card-cust p { margin: 2px 0; font-size: 0.88rem; }
+.gl-card-cust p:first-child { margin-top: 0; }
+.gl-card-rel { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gl-rel {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--flag-blue);
+  cursor: pointer;
+  text-decoration: none;
+}
+.gl-rel:hover, .gl-rel:focus-visible { border-color: var(--flag-blue-bright); background: #eef3fd; outline: none; }
+.gl-card-more { display: inline-block; margin-top: 8px; font-size: 0.86rem; font-weight: 600; color: var(--flag-blue); }
+
+/* Wide screens: slightly tighter menu so seven pages fit beside the logo. */
+@media (min-width: 1041px) {
+  .sb-links { gap: 2px; min-width: max-content; }
+  .sb-links a { padding: 7px 10px; font-size: 0.9rem; }
+  .sb-tag { max-width: 30ch; }
+}
+/* Mid widths (tablets, small laptops): the menu wraps instead of running into the logo. */
+@media (min-width: 701px) and (max-width: 1040px) {
+  .site-bar-inner { grid-template-columns: 1fr auto; grid-template-areas: "brand settings" "tag settings" "links links"; }
+  body.bar-compact .site-bar-inner { grid-template-areas: "brand settings" "links links"; }
+  .sb-links { justify-content: flex-start; flex-wrap: wrap; margin: 10px 0 0 38px; }
+  body.bar-compact .sb-links { margin-top: 4px; }
+  .sb-links a { padding: 6px 11px; }
+}
+
+/* Phone header: the Glossary next to Settings */
+.sb-gloss { display: none; }
+@media (max-width: 700px) {
+  .site-bar-inner { grid-template-columns: 1fr auto auto; grid-template-areas: "brand gloss settings" "tag tag tag"; }
+  body.bar-compact .site-bar-inner { grid-template-areas: "brand gloss settings"; }
+  .sb-gloss {
+    grid-area: gloss;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    box-sizing: border-box;
+    padding: 0 11px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .sb-gloss.is-active { background: rgba(255, 255, 255, 0.25); }
+}
+
+/* The Glossary page */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gl-tools { margin: 14px 0 6px; }
+.gl-search { display: block; }
+.gl-search input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1rem;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.gl-search input:focus { outline: 2px solid var(--flag-blue-bright); outline-offset: 1px; }
+.gl-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gl-cat {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.gl-cat:hover { border-color: var(--flag-blue-bright); }
+.gl-cat.is-on { background: var(--flag-blue); border-color: var(--flag-blue); color: #fff; }
+.gl-cat-n { margin-left: 6px; font-weight: 500; opacity: 0.7; font-size: 0.78rem; }
+.gl-az { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 10px; }
+.gl-az-link {
+  min-width: 30px;
+  text-align: center;
+  padding: 4px 2px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--flag-blue);
+  text-decoration: none;
+}
+.gl-az-link:hover, .gl-az-link:focus-visible { background: #eef3fd; outline: none; }
+.gl-key { margin: 10px 0 0; font-size: 0.86rem; color: var(--ink-soft); }
+.gl-today { margin: 16px 0 4px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.gl-today-title { font-family: "Fraunces", serif; font-size: 1.05rem; margin: 0 0 8px; color: var(--flag-blue-deep); }
+.gl-today-empty { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.gl-today-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-chip {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #c9d6f3;
+  background: #eef3fd;
+  color: var(--flag-blue-deep);
+  cursor: pointer;
+}
+.gl-chip:hover, .gl-chip:focus-visible { border-color: var(--flag-blue-bright); outline: none; }
+.gl-count { margin: 14px 0 0; color: var(--ink-soft); font-size: 0.88rem; }
+.gl-letter { scroll-margin-top: 70px; }
+.gl-letter-title { font-family: "Fraunces", serif; font-size: 1.4rem; color: var(--gold); margin: 18px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.gl-entry {
+  scroll-margin-top: 70px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 8px 0;
+}
+.gl-entry .gl-card-term { font-size: 1.15rem; }
+.gl-entry-cat { margin-left: auto; font-size: 0.75rem; font-weight: 600; color: var(--ink-soft); background: var(--cream); border-radius: 999px; padding: 2px 8px; }
+.gl-flash { animation: glFlash 1.6s ease-out; }
+@keyframes glFlash {
+  0%, 30% { box-shadow: 0 0 0 3px var(--gold-light); }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .gl-pop, .gl-flash { animation: none; } }
 
 /* ---------------------------------------------------------------- */
 /* Prayer card                                                        */

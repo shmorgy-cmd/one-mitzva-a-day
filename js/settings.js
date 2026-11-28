@@ -335,6 +335,25 @@ function openSettingsPanel(onDone) {
   allText.appendChild(sEl("small", null, "See practices for everyone, each one labeled (for men, for women, with children…)."));
   allLabel.appendChild(allText);
   allSec.appendChild(allLabel);
+
+  // Explain Jewish words (glossary.js): on by default, except for "Just reminders".
+  if (typeof glEnabled === "function") {
+    const glLabel = sEl("label", "settings-toggle");
+    const glBox = sEl("input");
+    glBox.type = "checkbox";
+    glBox.className = "settings-switch";
+    glBox.checked = glEnabled();
+    glBox.addEventListener("change", () => {
+      settings.glossary = glBox.checked;
+      saveSettings(settings);
+      changed = true;
+    });
+    glLabel.appendChild(glBox);
+    const glText = sEl("span", "settings-toggle-text", "Explain Jewish words");
+    glText.appendChild(sEl("small", null, "Underline words like Tachanun or Kiddush so you can tap (or hover) for a short explanation. The full Glossary is always in the menu."));
+    glLabel.appendChild(glText);
+    allSec.appendChild(glLabel);
+  }
   modal.appendChild(allSec);
 
   // --- 5. Reminders -------------------------------------------------------

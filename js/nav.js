@@ -46,6 +46,15 @@ function initNav() {
     a.innerHTML = `<span class="tab-icon" aria-hidden="true">${getIcon(a.dataset.icon)}</span><span>${label}</span>`;
   });
   const btn = document.getElementById("nav-settings");
+  // Phones: the Glossary next to Settings (the bottom bar keeps its five pages).
+  if (btn && !document.querySelector(".sb-gloss")) {
+    const g = document.createElement("a");
+    g.className = "sb-gloss" + (page === "glossary" ? " is-active" : "");
+    g.href = "glossary.html";
+    g.setAttribute("aria-label", "Glossary of Jewish words");
+    g.innerHTML = '<span aria-hidden="true">A–Z</span>';
+    btn.parentNode.insertBefore(g, btn);
+  }
   if (btn) {
     const gear = btn.querySelector(".sb-gear");
     if (gear && !gear.innerHTML) gear.innerHTML = NAV_GEAR_SVG;
