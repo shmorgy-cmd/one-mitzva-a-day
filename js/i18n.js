@@ -51,11 +51,72 @@ window.I18N_MISSING = new Map();      // English text still showing → where
 
 function i18nNorm(s) { return String(s).replace(/\s+/g, " ").trim(); }
 
+// --- Looking text up: exact, then patterns, then names -------------------------
+// A dictionary can have __patterns: [[/^Available from (.+)$/, "Disponible desde $1"], …]
+// (the captured parts are translated in turn — a time stays a time, "Shabbat"
+// becomes "Shabat"), and __names: { "Shabbat": "Shabat", … } — Jewish names,
+// months and Bible books, replaced as whole words wherever they appear in a part.
+
+let i18nNameRe = null;
+function i18nNames(s) {
+  const d = I18N[LANG];
+  if (!d || !d.__names) return s;
+  if (!i18nNameRe) {
+    const keys = Object.keys(d.__names).sort((a, b) => b.length - a.length)
+      .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]"));
+    i18nNameRe = new RegExp(`(^|[^A-Za-z])(${keys.join("|")})(?![A-Za-z])`, "g");
+  }
+  return s.replace(i18nNameRe, (m, pre, name) => pre + (d.__names[name] || d.__names[name.replace(/’/g, "'")] || d.__names[name.replace(/'/g, "’")] || name));
+}
+
+/** Only names, numbers and punctuation (nothing left to translate)? */
+function i18nOnlyNames(s) {
+  const d = I18N[LANG];
+  const same = (d && d.__same) || [];
+  let rest = i18nNames(s);
+  // Longest first, so "Shabat Zajor" goes before "Shabat".
+  const known = same.concat(d && d.__names ? Object.values(d.__names) : []).sort((a, b) => b.length - a.length);
+  known.forEach(w => { rest = rest.split(w).join(" "); });
+  return !/[A-Za-z]{2,}/.test(rest.replace(/\b(AM|PM)\b/g, ""));
+}
+
+/** The text in LANG: exact, then a pattern, then (for names only) the names. Else null. */
+function i18nLookup(k, depth) {
+  const d = I18N[LANG];
+  if (!d) return null;
+  depth = depth || 0;
+  if (typeof d[k] === "string") return d[k];
+  if (depth < 4) {
+    for (const [re, rep] of d.__patterns || []) {
+      const m = re.exec(k);
+      if (!m) continue;
+      const part = (s) => i18nPart(s, depth + 1);
+      const strict = (s) => i18nLookup(i18nNorm(s), depth + 1); // null if it can't be translated
+      const out = typeof rep === "function" ? rep(m, part, strict) : rep.replace(/\$(\d)/g, (x, i) => part(m[i]));
+      if (out != null) return out; // a pattern may decline (null): try the next
+    }
+  }
+  if (i18nOnlyNames(k)) return i18nNames(k);
+  return null;
+}
+
+/** A piece of a longer text: translated if we can, else left as it is (a time, a name). */
+function i18nPart(s, depth) {
+  if (s == null) return "";
+  const k = i18nNorm(s);
+  if (!k) return s;
+  const hit = i18nLookup(k, depth);
+  if (hit != null) return hit;
+  // Left as it is: fine for a time or a name, but real English is reported.
+  if (!i18nNeutral(k) && !i18nOnlyNames(k)) i18nMiss(k, "part of a longer text");
+  return i18nNames(k);
+}
+
 /** The text in LANG ("{name}" placeholders filled from params). English if there's none. */
 function t(text, params) {
   let out = text;
   if (LANG !== "en" && I18N[LANG]) {
-    const hit = I18N[LANG][i18nNorm(text)];
+    const hit = i18nLookup(i18nNorm(text));
     if (hit != null) out = hit;
     else i18nMiss(text, "t()");
   }
@@ -85,16 +146,81 @@ function i18nMiss(text, where) {
   if (!window.I18N_MISSING.has(k)) window.I18N_MISSING.set(k, where);
 }
 
+// --- Sections not translated yet: hidden ---------------------------------------
+// A section shows in a language once its key is in that dictionary's __sections.
+
+const I18N_SECTIONS = {
+  "today-more": "#today-more",                         // a thought for today, more about today
+  "next-step": ".next-step",                           // your next step this week
+  family: ".family-corner",                            // for the kids / teens
+  newsletter: "#newsletter-container",
+  quiz: "#tl-quiz",
+  prep: ".ds-ready, .ds-sheet-overlay, .ds-sheet",      // "Get ready" guides
+  print: ".ds-print",
+  "mitzvah-of-day": "#tl-daily-mitzvah",
+  "tl-how": "details.tl-how, .now-btn--primary",        // "How to do it" in the timeline
+  mitzvot: "a[data-page='mitzvot']",
+  glossary: "a[data-page='glossary'], .sb-gloss",
+  "parsha-summary": ".tr-summary, .tr-card--summary"
+};
+// Whole pages that aren't translated yet show a short note instead.
+const I18N_PAGES = { mitzvot: "mitzvot", glossary: "glossary" };
+
+function i18nHiddenSelector() {
+  return Object.keys(I18N_SECTIONS).filter(k => !i18nHas(k)).map(k => I18N_SECTIONS[k]).join(", ");
+}
+
+if (LANG !== "en") {
+  document.addEventListener("DOMContentLoaded", () => {
+    const hide = i18nHiddenSelector();
+    if (hide) {
+      const st = document.createElement("style");
+      st.textContent = `${hide} { display: none !important; }`;
+      document.head.appendChild(st);
+    }
+    const page = document.body.dataset.page;
+    if (I18N_PAGES[page] && !i18nHas(I18N_PAGES[page])) {
+      const main = document.querySelector("main");
+      if (main) {
+        // The page still draws itself (its scripts expect their elements): hide that, show the note.
+        main.setAttribute("data-i18n-skip", "");
+        const st = document.createElement("style");
+        st.textContent = "main > :not(.i18n-soon) { display: none !important; } .i18n-soon { padding: 32px 0; } .i18n-soon h1 { font-family: Fraunces, Georgia, serif; color: var(--flag-blue-deep); }";
+        document.head.appendChild(st);
+        const box = document.createElement("section");
+        box.className = "i18n-soon";
+        const h = document.createElement("h1");
+        h.textContent = t("Coming soon in your language");
+        const p = document.createElement("p");
+        p.textContent = t("This section isn't available in your language yet. We're working on it.");
+        const a = document.createElement("a");
+        a.href = "./";
+        a.textContent = t("← Back to Today");
+        box.append(h, p, a);
+        main.appendChild(box);
+      }
+    }
+  }, { once: true });
+}
+
 // --- Translating the page as it appears ---------------------------------------
 
 // Never translated: Hebrew, transliterations, user input, code.
-const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop";
+// (.tr-en: the Torah translation, already in the reader's language from Sefaria.)
+const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes";
 const I18N_ATTRS = ["placeholder", "aria-label", "title", "alt"];
 const i18nSeen = new WeakSet();
 
 /** Text that isn't language: times, numbers, punctuation, emoji, single letters. */
 function i18nNeutral(s) {
   return !/[A-Za-z]{2,}/.test(s.replace(/\b(AM|PM|am|pm)\b/g, ""));
+}
+
+let i18nHiddenSel = null;
+/** Inside a section that isn't shown in this language (not "missing", just hidden). */
+function i18nInHidden(el) {
+  if (i18nHiddenSel === null) i18nHiddenSel = i18nHiddenSelector();
+  return !!i18nHiddenSel && !!el.closest(i18nHiddenSel);
 }
 
 function i18nTextNode(n) {
@@ -104,26 +230,31 @@ function i18nTextNode(n) {
   if (!k || i18nNeutral(k)) return;
   const p = n.parentElement;
   if (!p || p.closest(I18N_SKIP)) return;
-  const d = I18N[LANG] || {};
-  if (d[k] != null) {
+  if (i18nInHidden(p)) return;
+  if (i18nIsDone(k)) return; // already in LANG
+  const hit = i18nLookup(k);
+  if (hit != null) {
     const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
-    const nn = lead + d[k] + trail;
     i18nSeen.add(n);
-    n.nodeValue = nn;
+    I18N_DONE.add(i18nNorm(hit));
+    if (hit !== k) n.nodeValue = lead + hit + trail;
     return;
   }
-  if (i18nIsDone(k)) return;
   i18nMiss(k, i18nWhere(p));
 }
 
 function i18nAttrs(el) {
   const d = I18N[LANG] || {};
+  if (i18nInHidden(el)) return;
+  if (el.closest && el.closest(I18N_SKIP)) return;
   I18N_ATTRS.forEach(a => {
     const v = el.getAttribute && el.getAttribute(a);
     if (!v || i18nNeutral(v)) return;
     const k = i18nNorm(v);
-    if (d[k] != null) el.setAttribute(a, d[k]);
-    else if (!i18nIsDone(k)) i18nMiss(k, `${i18nWhere(el)} [${a}]`);
+    if (i18nIsDone(k)) return;
+    const hit = i18nLookup(k);
+    if (hit != null) { I18N_DONE.add(i18nNorm(hit)); if (hit !== v) el.setAttribute(a, hit); }
+    else i18nMiss(k, `${i18nWhere(el)} [${a}]`);
   });
 }
 
@@ -153,6 +284,12 @@ if (LANG !== "en") {
     if (document.title) document.title = t(document.title);
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute("content", t(desc.getAttribute("content")));
+    // Paragraphs with markup inside (bold words mid-sentence) are translated whole.
+    const html = (I18N[LANG] && I18N[LANG].__html) || {};
+    document.querySelectorAll("[data-i18n-html]").forEach(el => {
+      const v = html[el.getAttribute("data-i18n-html")];
+      if (v) { el.innerHTML = v; el.setAttribute("data-i18n-skip", ""); }
+    });
     i18nWalk(document.body);
     new MutationObserver(muts => muts.forEach(m => {
       if (m.type === "characterData") { i18nSeen.delete(m.target); i18nTextNode(m.target); return; }

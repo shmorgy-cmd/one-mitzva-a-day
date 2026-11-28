@@ -215,6 +215,8 @@ function showToast(title, body) {
 
 /** System notification when allowed, otherwise an on-page message. */
 async function notify(title, body, tag) {
+  // Notifications aren't on the page, so the page translator can't reach them.
+  if (typeof t === "function") { title = t(title); body = t(body); }
   if ("Notification" in window && Notification.permission === "granted") {
     try {
       const reg = swRegistration || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());

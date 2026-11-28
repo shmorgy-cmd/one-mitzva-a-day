@@ -2649,7 +2649,7 @@ details.tl-about > summary { cursor: pointer; font-weight: 600; color: var(--fla
 .tl-now-line i { width: 14px; height: 14px; border-radius: 50%; background: #c2410c; position: relative; z-index: 1; box-shadow: 0 0 0 4px #fde3d6; }
 .tl-now-line b { height: 2px; background: #c2410c; position: relative; }
 .tl-now-line b::after {
-  content: "Now";
+  content: attr(data-label);
   position: absolute;
   left: 0;
   top: -9px;
@@ -3465,8 +3465,8 @@ button.day-note:hover, button.day-note:focus-visible { border-color: var(--gold)
 .dn-earlier { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #c9d3f0; }
 .dn-earlier > summary { cursor: pointer; font-size: 0.82rem; color: var(--ink-soft); list-style: none; }
 .dn-earlier > summary::-webkit-details-marker { display: none; }
-.dn-earlier > summary::after { content: " Show ▾"; font-weight: 700; color: #3b3f8f; }
-.dn-earlier[open] > summary::after { content: " Hide ▴"; }
+.dn-earlier > summary::after { content: " " attr(data-show); font-weight: 700; color: #3b3f8f; }
+.dn-earlier[open] > summary::after { content: " " attr(data-hide); }
 .dn-earlier-label { font-weight: 700; }
 .dn-earlier[open] .dn-group { margin-top: 8px; opacity: 0.85; }
 .day-note-detail { display: block; }

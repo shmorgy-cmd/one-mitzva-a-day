@@ -1261,6 +1261,9 @@ function renderDayNotes(date, info, changes, guide, events) {
       const fold = el("details", "dn-earlier");
       const names = [...groups.today.values()].flat().map(n => n.text.replace(/ \(.+\)$/, "")).slice(0, 4);
       const sum = el("summary", null);
+      // "Show ▾" / "Hide ▴" are drawn by CSS from these.
+      sum.dataset.show = t("Show ▾");
+      sum.dataset.hide = t("Hide ▴");
       sum.appendChild(el("span", "dn-earlier-label", "Earlier today: "));
       sum.appendChild(document.createTextNode(names.join(" · ") + (groups.today.size && [...groups.today.values()].flat().length > 4 ? " …" : "")));
       fold.appendChild(sum);

@@ -81,8 +81,13 @@ function sdDefaultNusach() {
 // Contents
 // ---------------------------------------------------------------------
 
+// In a language Sefaria has no siddur in (Spanish), the Hebrew names and text only.
+const SD_HEBREW_ONLY = typeof LANG !== "undefined" && LANG !== "en";
+
 function sdNodeTitle(n) {
-  const t = (n.titles || []).filter(x => x.lang === "en");
+  const want = SD_HEBREW_ONLY ? "he" : "en";
+  let t = (n.titles || []).filter(x => x.lang === want);
+  if (!t.length) t = (n.titles || []).filter(x => x.lang === "en");
   return ((t.find(x => x.primary) || t[0] || {}).text || n.title || n.key || "").trim();
 }
 
@@ -603,7 +608,7 @@ async function sdOpen(reader, leaf) {
     textBox.dataset.lang = sdState.lang;
     langRow.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("lang-btn--active", b.dataset.lang === sdState.lang));
   }
-  reader.appendChild(langRow);
+  if (SD_HEBREW_ONLY) sdState.lang = "he"; else reader.appendChild(langRow);
   reader.appendChild(textBox);
   applyLang();
   textBox.appendChild(el("p", "intro", "Loading the text…"));
@@ -620,7 +625,7 @@ async function sdOpen(reader, leaf) {
     return;
   }
   const he = flattenSefaria(data.he);
-  const en = flattenSefaria(data.text);
+  const en = SD_HEBREW_ONLY ? [] : flattenSefaria(data.text);
   textBox.innerHTML = "";
   if (!he.length && !en.length) textBox.appendChild(el("p", "intro", "This section has no text on Sefaria yet."));
   const notes = [];
@@ -639,7 +644,7 @@ async function sdOpen(reader, leaf) {
     }
     textBox.appendChild(row);
   }
-  if (he.length && !en.length) {
+  if (he.length && !en.length && !SD_HEBREW_ONLY) {
     textBox.dataset.noEnglish = "true";
     textBox.insertBefore(el("p", "pill-note", "Sefaria doesn't have an English translation of this section yet — the Hebrew is shown."), textBox.firstChild);
   }
@@ -660,7 +665,7 @@ async function sdOpen(reader, leaf) {
   // Credits: which edition, and its license, as Sefaria gives them.
   const credit = el("p", "sd-credit");
   const parts = [];
-  if (data.heVersionTitle) parts.push(`Hebrew: ${data.heVersionTitle}${data.heLicense ? ` (${data.heLicense})` : ""}`);
+  if (data.heVersionTitle) parts.push(`${t("Hebrew")}: ${data.heVersionTitle}${data.heLicense ? ` (${data.heLicense})` : ""}`);
   if (data.versionTitle && en.length) parts.push(`English: ${data.versionTitle}${data.license ? ` (${data.license})` : ""}`);
   credit.textContent = parts.join(" · ");
   reader.appendChild(credit);

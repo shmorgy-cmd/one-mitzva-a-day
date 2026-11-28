@@ -546,7 +546,7 @@ function openSettingsPanel(onDone) {
   allSec.appendChild(allLabel);
 
   // Explain Jewish words (glossary.js): on by default, except for "Just reminders".
-  if (typeof glEnabled === "function") {
+  if (typeof glEnabled === "function" && (typeof i18nHas !== "function" || i18nHas("glossary"))) {
     const glLabel = sEl("label", "settings-toggle");
     const glBox = sEl("input");
     glBox.type = "checkbox";

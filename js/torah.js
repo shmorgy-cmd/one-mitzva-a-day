@@ -99,7 +99,11 @@ async function loadAliyahText(ref) {
   const path = leyningToSefariaPath(ref);
   if (!path) return null;
   try {
-    const data = await fetchJSON(`${SEFARIA_BASE}/${path}?context=0&commentary=0`);
+    // In Spanish, the translation is Rav Yehuda Ribco's Tanaj Español (CC BY-NC-ND,
+    // shown unchanged with credit); "english" then holds the Spanish.
+    const ven = typeof LANG !== "undefined" && LANG === "es"
+      ? `&ven=${encodeURIComponent("Tanaj Español, trans. Rav Yehuda Ribco, 2026 [es]")}` : "";
+    const data = await fetchJSON(`${SEFARIA_BASE}/${path}?context=0&commentary=0${ven}`);
     return { ref, sefariaPath: path, english: data.text, hebrew: data.he };
   } catch (e) {
     console.warn("Sefaria fetch failed", e);

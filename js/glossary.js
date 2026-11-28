@@ -95,6 +95,8 @@ function glFindIn(text) {
 /** Underline words? An explicit Settings choice wins; otherwise on for everyone
  *  except "Just reminders" visitors. */
 function glEnabled() {
+  // The glossary's words and cards are English: off in a language that doesn't have them yet.
+  if (typeof i18nHas === "function" && !i18nHas("glossary")) return false;
   const s = typeof getSettings === "function" ? getSettings() : {};
   if (typeof s.glossary === "boolean") return s.glossary;
   const p = typeof getProfile === "function" ? getProfile() : null;

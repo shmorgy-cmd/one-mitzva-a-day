@@ -1027,6 +1027,11 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
     date, times, community, info, guide, changes, fmt, profile: currentProfile,
     timed: (events || []).filter(e => e.at && daysBetween(e.date, date) === 0)
   });
+  // Items whose content isn't in the reader's language yet are left out (i18n.js).
+  if (typeof i18nHas === "function") {
+    const missing = { "daily-mitzvah": "mitzvah-of-day", quiz: "quiz" };
+    day.parts.forEach(p => { p.items = p.items.filter(it => !missing[it.id] || i18nHas(missing[it.id])); });
+  }
   const used = new Set();
   const ctx = { isToday, dateISO: toISO(date), textCtx, mitzvah, paint: () => paint() };
   const all = day.parts.flatMap(p => p.items);
@@ -1073,7 +1078,9 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
   nowLine.setAttribute("aria-hidden", "true");
   nowLine.appendChild(el("span", "tl-now-time"));
   nowLine.appendChild(el("i"));
-  nowLine.appendChild(el("b"));
+  const nowBar = el("b");
+  nowBar.dataset.label = typeof t === "function" ? t("Now") : "Now"; // drawn by CSS
+  nowLine.appendChild(nowBar);
 
   // Inside the window of the "Right now" item, the marker slides down beside its
   // card instead: as far down as the time is through that window.
