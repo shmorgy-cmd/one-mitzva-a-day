@@ -1152,6 +1152,85 @@ function renderHebrewDateChange(hebTomorrow, times) {
   box.textContent = `🌇 Until sunset${at} · then ${next}`;
 }
 
+// --- The live date (today only) -------------------------------------------
+// A clock under the date. At sunset the Jewish day turns, so the Hebrew date
+// switches to the new one ("Saturday evening" for the regular date) with a short
+// notice; after midnight — or when the app is reopened on a later day — Today
+// reloads itself for the new day.
+
+let liveDay = null;      // { date, heb, hebNext, times }
+let liveTimer = null;
+let liveWasNight = null;
+
+/** For checking the page: "?now=…" (as the timeline uses) or window.OMAD_CLOCK_OFFSET (ms). */
+const LIVE_TEST_NOW = new URLSearchParams(location.search).has("now");
+
+function liveNow() {
+  const base = LIVE_TEST_NOW && typeof tlNow === "function" ? tlNow().getTime() : Date.now();
+  return base + (Number(window.OMAD_CLOCK_OFFSET) || 0);
+}
+
+function fmtDateEvening(d) {
+  const wd = d.toLocaleDateString(undefined, { weekday: "long" });
+  return `${wd} evening, ${d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`;
+}
+
+function fmtIn(ms) {
+  const mins = Math.max(1, Math.round(ms / 60000));
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
+}
+
+function renderLiveDate() {
+  const d = liveDay;
+  const box = document.getElementById("hebrew-date-change");
+  if (!d || !box || !viewingDate || !pcSameDay(viewingDate, d.date)) return;
+  const now = liveNow();
+  if (!LIVE_TEST_NOW && startOfDay(new Date(now)).getTime() !== realToday.getTime()) { liveNewDay(); return; }
+  const fmt = tlCityFormatter(d.times);
+  const sunset = d.times && d.times.sunset ? new Date(d.times.sunset).getTime() : null;
+  const night = sunset != null && now >= sunset && !!d.hebNext;
+  const heb = night ? d.hebNext : d.heb;
+  document.getElementById("hebrew-date").textContent = heb ? heb.hebrew || "" : "";
+  document.getElementById("hebrew-date-en").textContent = hebDateEnglish(heb);
+  document.getElementById("gregorian-date").textContent = night ? fmtDateEvening(d.date) : fmtDate(d.date);
+  const clock = fmt(new Date(now));
+  if (sunset == null) box.textContent = `🕓 ${clock}`;
+  else if (!night) box.textContent = `🕓 ${clock} · New Hebrew day in ${fmtIn(sunset - now)} (sunset ${fmt(new Date(sunset))})`;
+  else box.textContent = `🌙 ${clock} · ${hebDateEnglish(d.hebNext, false)} began at sunset (${fmt(new Date(sunset))})`;
+  box.classList.toggle("is-night", night);
+  // Turned while the page was open: say so, once.
+  if (liveWasNight === false && night && typeof showToast === "function") {
+    showToast(`🌇 It's now ${hebDateEnglish(d.hebNext, false)}`, "The new Hebrew day began at sunset.");
+  }
+  liveWasNight = night;
+}
+
+/** The regular date changed (midnight, or the app reopened the next day). */
+function liveNewDay() {
+  clearInterval(liveTimer);
+  liveTimer = null;
+  liveDay = null;
+  location.reload();
+}
+
+function startLiveDate(date, heb, hebNext, times) {
+  liveDay = { date, heb, hebNext, times };
+  liveWasNight = null;
+  renderLiveDate();
+  if (!liveTimer) liveTimer = setInterval(renderLiveDate, 15000);
+}
+
+// Back in the app after a while (phones pause pages in the background).
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !realToday) return;
+  if (!LIVE_TEST_NOW && startOfDay(new Date(liveNow())).getTime() !== realToday.getTime() && (!viewingDate || pcSameDay(viewingDate, realToday))) {
+    liveNewDay();
+    return;
+  }
+  renderLiveDate();
+});
+
 async function setViewingDate(date) {
   date = startOfDay(date);
   viewingDate = date;
@@ -1173,6 +1252,9 @@ async function setViewingDate(date) {
   ]);
   if (!pcSameDay(viewingDate, date)) return; // the visitor moved to another day meanwhile
   renderHebrewDateChange(hebTomorrow, times);
+  // Today: a live clock, and the Hebrew date turns at sunset.
+  if (daysBetween(realToday, date) === 0) startLiveDate(date, hebrewInfo, hebTomorrow, times);
+  else liveDay = null;
   const { changes, textCtx } = computePrayerChanges(date, hebrewInfo, hebTomorrow, events);
 
   const ctx = buildContext(date, events, hebrewInfo, currentProfile);

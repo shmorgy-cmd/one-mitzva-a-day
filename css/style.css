@@ -619,9 +619,11 @@ button.ts-row:focus-visible {
 
 .reminder-toast {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   bottom: 24px;
-  transform: translateX(-50%);
+  box-sizing: border-box;
   z-index: 1200;
   display: flex;
   flex-direction: column;
@@ -3682,6 +3684,7 @@ a.next-step .fc-kicker { color: #1f6a43; }
 /* Mirrors "Today is" + the date: a small line on top, the main line below. */
 .ts-heb { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .hebrew-date-change { font-size: 0.74rem; font-weight: 600; color: #8a5a00; min-height: 1.1em; }
+.hebrew-date-change.is-night { color: #3b3f8f; }
 .ts-heb-row { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 0 8px; }
 .hebrew-date-en { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.15rem; color: var(--flag-blue-deep); }
 .hebrew-date-en:not(:empty)::after { content: "·"; margin-left: 8px; color: var(--ink-soft); font-weight: 400; }
