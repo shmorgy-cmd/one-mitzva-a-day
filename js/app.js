@@ -1034,6 +1034,9 @@ function renderDayNotes(date, info, changes, guide, events) {
     if (n.gender) wrap.appendChild(genderTag(n.gender, currentProfile));
     if (n.community) wrap.appendChild(communityTag(n.community.text, n.community.for, currentProfile));
     const why = el("span", "day-note-why", n.why);
+    // First, what the word itself means (glossary.js), e.g. "Tefillin — …".
+    const meaning = typeof glMeaning === "function" ? glMeaning(n.text, 2, true) : null;
+    if (meaning) why.prepend(meaning);
     why.hidden = true;
     chip.setAttribute("aria-expanded", "false");
     chip.addEventListener("click", () => { why.hidden = !why.hidden; chip.setAttribute("aria-expanded", String(!why.hidden)); });

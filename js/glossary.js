@@ -15,14 +15,26 @@
 
 const GL_TODAY_KEY = "omad_gloss_today_v1";
 
-// Never underline inside these.
+// Never underline inside these. (Card titles — h3 and smaller — are fine; page
+// and section headings are not.)
 const GL_SKIP = [
-  "a", "button", "input", "textarea", "select", "option", "label", "summary",
-  "h1", "h2", "h3", "h4", "h5", "h6", "script", "style", "code", "pre", "svg", "noscript",
+  "input", "textarea", "select", "option",
+  "h1", "h2", "script", "style", "code", "pre", "svg", "noscript",
   "[lang='he']", "[dir='rtl']", "[data-no-gloss]",
-  ".gl-term", ".gl-pop", ".site-bar", ".tab-bar", ".site-footer",
+  ".gl-term", ".gl-pop", ".site-bar", ".tab-bar", ".site-footer", ".tl-tag", ".update-banner",
   ".hb", ".sd-text", ".tr-text", ".pt-line", ".ts-head", ".install-hint", ".reminder-toast"
 ].join(",");
+
+// Words inside these buttons are underlined too, but tapping still does the
+// button's own job: hover (computer) or press and hold (phone) shows the word.
+const GL_IN_BUTTON = ".day-note, .ds-chip";
+
+/** Leave this text alone? */
+function glSkipped(el) {
+  if (el.closest(GL_SKIP)) return true;
+  const b = el.closest("a, button, label, summary");
+  return !!b && !b.matches(GL_IN_BUTTON);
+}
 
 // A "card": each word is underlined once inside one of these.
 const GL_SCOPE = [
@@ -128,15 +140,27 @@ function glCustoms(entry, profile) {
 
 const glDone = new WeakSet();   // text nodes already scanned (or made by us)
 
-function glMakeTerm(entry, text) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "gl-term";
+function glMakeTerm(entry, text, inButton) {
+  // Inside a button (a chip), a plain span: the chip keeps its own tap.
+  const b = document.createElement(inButton ? "span" : "button");
+  if (inButton) b.className = "gl-term gl-term--in";
+  else { b.type = "button"; b.className = "gl-term"; }
   b.dataset.g = entry.id;
   b.textContent = text;
-  b.setAttribute("aria-haspopup", "dialog");
-  b.setAttribute("aria-expanded", "false");
+  if (!inButton) {
+    b.setAttribute("aria-haspopup", "dialog");
+    b.setAttribute("aria-expanded", "false");
+  }
   return b;
+}
+
+// Titles and chips: a word is underlined there even if the card shows it again
+// below. (Below the title, the "what it is" line counts, so the body stays calm.)
+const GL_TITLE = ".tl-title, .day-note, .ds-chip";
+
+function glUsedIn(scope, id, titleZone) {
+  const found = [...(titleZone || scope).querySelectorAll(`.gl-term[data-g="${id}"]`)];
+  return titleZone ? found.length > 0 : found.some(t => !t.closest(GL_TITLE));
 }
 
 function glWrapText(node) {
@@ -144,6 +168,8 @@ function glWrapText(node) {
   const parent = node.parentElement;
   if (!parent) return;
   const scope = parent.closest(GL_SCOPE) || document.body;
+  const inButton = !!parent.closest(GL_IN_BUTTON);
+  const titleZone = parent.closest(GL_TITLE);
   GL_RE.lastIndex = 0;
   let m;
   let last = 0;
@@ -153,7 +179,7 @@ function glWrapText(node) {
     const word = m[2];
     const e = glMatch(word);
     if (!e || local.has(e.id)) continue;
-    if (scope.querySelector(`.gl-term[data-g="${e.id}"]`)) continue;
+    if (glUsedIn(scope, e.id, titleZone)) continue;
     local.add(e.id);
     const start = m.index + m[1].length;
     if (!frag) frag = document.createDocumentFragment();
@@ -162,7 +188,7 @@ function glWrapText(node) {
       glDone.add(t);
       frag.appendChild(t);
     }
-    frag.appendChild(glMakeTerm(e, word));
+    frag.appendChild(glMakeTerm(e, word, inButton));
     last = start + word.length;
   }
   if (!frag) return;
@@ -178,7 +204,7 @@ function glScan(root) {
   if (!root || !glEnabled()) return;
   glBuild();
   if (root.nodeType === Node.TEXT_NODE) root = root.parentElement;
-  if (!root || !root.isConnected || (root.closest && root.closest(GL_SKIP))) return;
+  if (!root || !root.isConnected || (root.closest && glSkipped(root))) return;
   const nodes = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
@@ -186,7 +212,7 @@ function glScan(root) {
       glDone.add(n);
       if (!n.nodeValue || n.nodeValue.length < 2 || !/[A-Za-z]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
       const p = n.parentElement;
-      if (!p || p.closest(GL_SKIP)) return NodeFilter.FILTER_REJECT;
+      if (!p || glSkipped(p)) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     }
   });
@@ -247,6 +273,7 @@ let glAnchor = null;
 let glHoverTimer = null;
 let glLeaveTimer = null;
 let glPinned = false;
+let glSuppressClick = 0;
 
 function glEl(tag, cls, text) {
   const e = document.createElement(tag);
@@ -319,6 +346,35 @@ function glCardBody(entry, opts) {
   return box;
 }
 
+/** "What it is" for the words in a title (up to `max`), shown first when a chip
+ *  or a timeline item opens — so one tap gives both what it is and what to do.
+ *  Each word stays tappable for its full card. Null when there are none, or
+ *  when "Explain Jewish words" is off. */
+function glMeaning(text, max, skipWhole) {
+  if (!glEnabled()) return null;
+  // skipWhole: a chip that IS the word ("Yud-Tes Kislev") already explains itself.
+  const whole = String(text || "").trim().toLowerCase();
+  const entries = glFindIn(text).filter(e => !(skipWhole && e.t.some(t => t.toLowerCase() === whole))).slice(0, max || 2);
+  if (!entries.length) return null;
+  const box = glEl("div", "gl-meaning");
+  box.dataset.noGloss = "";
+  entries.forEach(e => {
+    const p = glEl("p");
+    p.appendChild(glMakeTerm(e, glCap(e.t[0]), false));
+    if (e.he) {
+      const he = glEl("span", "gl-meaning-he", e.he);
+      he.lang = "he";
+      he.dir = "rtl";
+      p.appendChild(document.createTextNode(" "));
+      p.appendChild(he);
+    }
+    if (e.say) p.appendChild(glEl("span", "gl-meaning-say", ` · ${e.say}`));
+    p.appendChild(document.createTextNode(` — ${e.def}`));
+    box.appendChild(p);
+  });
+  return box;
+}
+
 function glClose() {
   clearTimeout(glHoverTimer);
   clearTimeout(glLeaveTimer);
@@ -380,8 +436,11 @@ function glInit() {
   glBuild();
 
   document.addEventListener("click", (e) => {
+    // The tap that ends a press-and-hold mustn't also open the chip.
+    if (Date.now() < glSuppressClick) { e.preventDefault(); e.stopPropagation(); return; }
     const t = e.target.closest && e.target.closest(".gl-term");
-    if (t) {
+    // A word inside a chip: the tap belongs to the chip.
+    if (t && !t.classList.contains("gl-term--in")) {
       e.preventDefault();
       e.stopPropagation();
       if (glAnchor === t && glPinned) { glClose(); return; }
@@ -393,7 +452,36 @@ function glInit() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && glPop) { const a = glAnchor; glClose(); if (a) a.focus(); }
   });
-  window.addEventListener("resize", glClose);
+  // Close on a real resize, not when a phone's address bar slides away.
+  let glWidth = window.innerWidth;
+  window.addEventListener("resize", () => { if (window.innerWidth !== glWidth) { glWidth = window.innerWidth; glClose(); } });
+
+  // Phones: press and hold a word inside a chip to see it (a tap opens the chip).
+  let lpTimer = null;
+  let lpStart = null;
+  const lpCancel = () => { clearTimeout(lpTimer); lpTimer = null; };
+  document.addEventListener("touchstart", (e) => {
+    const t = e.target.closest && e.target.closest(".gl-term--in");
+    if (!t || e.touches.length !== 1) return;
+    lpStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    lpCancel();
+    lpTimer = setTimeout(() => {
+      lpTimer = null;
+      glSuppressClick = Date.now() + 800;
+      glShow(t, t.dataset.g, true);
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { /* ignore */ }
+    }, 450);
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!lpTimer || !lpStart) return;
+    const p = e.touches[0];
+    if (Math.abs(p.clientX - lpStart.x) > 10 || Math.abs(p.clientY - lpStart.y) > 10) lpCancel();
+  }, { passive: true });
+  document.addEventListener("touchend", lpCancel, { passive: true });
+  document.addEventListener("touchcancel", lpCancel, { passive: true });
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target.closest && e.target.closest(".gl-term--in")) e.preventDefault();
+  });
 
   // Hover cards only with a real mouse (checked each time: a tablet may gain one).
   const canHover = () => window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;

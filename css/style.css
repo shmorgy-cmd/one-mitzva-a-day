@@ -1874,6 +1874,34 @@ button.ts-row:focus-visible {
   border-radius: 3px;
 }
 .gl-term:focus-visible { outline: 2px solid var(--flag-blue-bright); outline-offset: 2px; border-radius: 3px; }
+/* A word inside a chip: the chip keeps its tap; hold (phone) or hover shows the word. */
+.gl-term--in {
+  cursor: inherit;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* "What it is" — first lines when a chip or timeline item opens. */
+.gl-meaning {
+  display: block;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: #eef3fd;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink);
+  font-weight: 400;
+  font-style: normal;
+}
+.gl-meaning p { margin: 0; }
+.gl-meaning p + p { margin-top: 6px; }
+.gl-meaning .gl-term { font-weight: 700; color: var(--flag-blue-deep); }
+.gl-meaning-he { font-family: "Frank Ruhl Libre", serif; color: var(--flag-blue-deep); }
+.gl-meaning-say { color: var(--ink-soft); font-size: 0.85rem; }
+.day-note-why .gl-meaning { margin-bottom: 6px; }
+
 /* On the dark "Right now" card, a light underline. */
 .now-card .gl-term { text-decoration-color: rgba(255, 255, 255, 0.65); }
 .now-card .gl-term:hover, .now-card .gl-term[aria-expanded="true"] { text-decoration-color: #fff; }

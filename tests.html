@@ -427,7 +427,7 @@ async function run() {
   }]);
   wordChecks.push(["Glossary: underlines once per card, never in headings, links or Hebrew", () => {
     const box = document.createElement("div");
-    box.innerHTML = '<div class="tl-item"><h3>Tachanun</h3><p>Say Tachanun after the Amidah. Tachanun again.</p>' +
+    box.innerHTML = '<div class="tl-item"><h2>Tachanun</h2><p>Say Tachanun after the Amidah. Tachanun again.</p>' +
       '<a href="#">Tachanun</a><p lang="he">Tachanun</p></div><div class="tl-item"><p>No Tachanun today.</p></div>';
     document.body.appendChild(box);
     document.body.dataset.page = "test";
@@ -437,6 +437,36 @@ async function run() {
     box.remove();
     const want = ["P:tachanun", "P:amidah", "P:tachanun"];
     return JSON.stringify(terms) === JSON.stringify(want) ? "" : "got " + JSON.stringify(terms);
+  }]);
+  wordChecks.push(["Glossary: titles and chips are underlined too (chips keep their tap)", () => {
+    const box = document.createElement("div");
+    box.innerHTML = '<ul><li class="tl-item"><h3 class="tl-title">Tallit and tefillin</h3><p>Put on tefillin.</p></li></ul>' +
+      '<button class="day-note"><span>No tefillin today</span></button><button class="other">Tefillin</button>';
+    document.body.appendChild(box);
+    document.body.dataset.page = "test";
+    glScan(box);
+    delete document.body.dataset.page;
+    const title = [...box.querySelectorAll(".tl-title .gl-term")].map(t => t.dataset.g).join(",");
+    const body = box.querySelectorAll(".tl-item p .gl-term").length;
+    const chip = box.querySelector(".day-note .gl-term");
+    const other = box.querySelectorAll(".other .gl-term").length;
+    box.remove();
+    const bad = [];
+    if (title !== "tallit,tefillin") bad.push("title: " + title);
+    if (body !== 1) bad.push("body under the title: " + body);
+    if (!chip || chip.tagName !== "SPAN" || !chip.classList.contains("gl-term--in")) bad.push("chip word should be a span");
+    if (other) bad.push("other buttons stay plain");
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Glossary: 'what it is' line (skips a chip that is the word itself)", () => {
+    const a = glMeaning("Tallit and tefillin");
+    const b = glMeaning("Yud-Tes Kislev", 2, true);
+    const c = glMeaning("A regular weekday");
+    const bad = [];
+    if (!a || a.querySelectorAll(".gl-term").length !== 2 || !/prayer shawl/.test(a.textContent)) bad.push("tallit and tefillin");
+    if (b) bad.push("Yud-Tes Kislev should have none");
+    if (c) bad.push("no words, no line");
+    return bad.join("; ");
   }]);
   wordChecks.push(["Glossary: customs follow the nusach (own only; side by side when unsure)", () => {
     const e = glEntry("kitniyot");

@@ -1001,6 +1001,12 @@ function tlRenderItem(item, ctx, used) {
     card.appendChild(a);
   }
   const body = tlBody(item, ctx, used);
+  // The drop-down opens with what the title's words mean (glossary.js) — unless
+  // the card already says "What is this?".
+  if (body && !item.whatIs && typeof glMeaning === "function") {
+    const meaning = glMeaning(item.title);
+    if (meaning) body.prepend(meaning);
+  }
   if (body) {
     const d = el("details", "tl-how");
     d.appendChild(el("summary", null, tlHowLabel(item)));
