@@ -112,7 +112,9 @@ function pcDayInfo(events, day) {
     // Also matches "Tish’a B’Av (observed)" when the 9th falls on Shabbat.
     tishaBav: has(/^Tish.a B.Av/),
     erevTishaBav: has(/^Erev Tish.a B.Av/),
-    fast: evs.some(e => e.subcat === "fast" && !/Bechorot/.test(e.title)) || has(/^Tish.a B.Av/),
+    // A public fast today — not Hebcal's "Fast begins" / "Fast ends" times (on Erev
+    // Tisha B'Av the fast only begins at sunset), nor the firstborn's fast on Erev Pesach.
+    fast: evs.some(e => e.subcat === "fast" && !/Bechorot|^Fast (begins|ends)/.test(e.title)) || has(/^Tish.a B.Av/),
     yomHaatzmaut: has(/^Yom HaAtzma.ut/),
     yomYerushalayim: has(/^Yom Yerushalayim/),
     pesachSheni: has(/^Pesach Sheni$/),

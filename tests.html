@@ -60,6 +60,8 @@ const CASES = [
   { date: "2027-05-07", name: "Rosh Chodesh Iyyar (Friday) + Omer", today: ["yaaleh-vyavo", "musaf", "hallel-half", "no-tachanun", "omer-today"] },
   { date: "2027-05-25", name: "Lag BaOmer", today: ["no-tachanun", "omer-today"] },
   { date: "2027-08-11", name: "Erev Tisha B'Av", tonight: ["eichah"] },
+  { date: "2027-04-21", name: "Erev Pesach — the firstborn's fast isn't a public fast (no Aneinu)", notToday: ["aneinu", "fast-torah"] },
+  { date: "2027-08-11", name: "Erev Tisha B'Av by day — the fast begins only at sunset", notToday: ["aneinu", "fast-torah"], tonight: ["eichah"] },
   { date: "2027-08-12", name: "Tisha B'Av", today: ["aneinu", "fast-torah", "tisha-bav", "no-tachanun"], notToday: ["fast-selichot"] },
   { date: "2027-09-20", name: "Mid-Elul, Sephardi: Selichot already started", community: "sephardi", today: ["selichot"], season: ["ldavid"] },
   { date: "2027-09-20", name: "Mid-Elul, Ashkenazi: Selichot not yet", community: "ashkenazi", notToday: ["selichot"], season: ["ldavid"] },
