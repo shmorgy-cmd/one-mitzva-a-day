@@ -14,8 +14,13 @@ function gpEl(tag, cls, text) {
   return e;
 }
 
+function gpT(s, p) { return typeof t === "function" ? t(s, p) : s; }
+
+// Accents are ignored for sorting, letters and search ("Érev" goes under E, "janucá" finds Janucá).
+function gpPlain(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
 function gpSortKey(e) {
-  return e.t[0].toLowerCase().replace(/^the /, "").replace(/^[^a-z0-9]+/, "");
+  return gpPlain(e.t[0]).toLowerCase().replace(/^the /, "").replace(/^[^a-z0-9]+/, "");
 }
 
 function gpLetter(e) {
@@ -24,14 +29,14 @@ function gpLetter(e) {
 }
 
 function gpNorm(s) {
-  return String(s).toLowerCase().replace(/[’']/g, "").replace(/[-‐]/g, " ");
+  return gpPlain(s).toLowerCase().replace(/[’']/g, "").replace(/[-‐]/g, " ");
 }
 
 function gpMatches(e) {
   if (gpCat !== "all" && e.cat !== gpCat) return false;
   if (!gpQuery) return true;
   const q = gpNorm(gpQuery).trim();
-  if (e.t.some(t => gpNorm(t).includes(q))) return true;
+  if (e.t.concat(e.tEn || []).some(w => gpNorm(w).includes(q))) return true; // English spellings too
   if (e.he && e.he.includes(gpQuery.trim())) return true;
   // Whole words in the definition, so "rain" finds Mashiv HaRuach but "a" doesn't find everything.
   return q.length > 2 && new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(gpNorm(e.def));
@@ -43,7 +48,7 @@ function gpSorted() {
 
 function gpCatLabel(id) {
   const c = GL_CATEGORIES.find(x => x.id === id);
-  return c ? c.label : "";
+  return c ? gpT(c.label) : "";
 }
 
 /** Scroll so `el` sits just under the menu bar. The bar shrinks once the page
@@ -95,7 +100,7 @@ function gpRenderCats() {
     const b = gpEl("button", "gl-cat" + (gpCat === c.id ? " is-on" : ""));
     b.type = "button";
     b.setAttribute("aria-pressed", gpCat === c.id ? "true" : "false");
-    b.appendChild(document.createTextNode(c.label));
+    b.appendChild(document.createTextNode(gpT(c.label)));
     b.appendChild(gpEl("span", "gl-cat-n", String(c.id === "all" ? GLOSSARY.length : counts[c.id] || 0)));
     b.addEventListener("click", () => { gpCat = c.id; gpRender(); });
     box.appendChild(b);
@@ -106,11 +111,11 @@ function gpRenderToday() {
   const box = document.getElementById("gl-today");
   box.innerHTML = "";
   box.hidden = false;
-  box.appendChild(gpEl("h2", "gl-today-title", "Words in today's view"));
+  box.appendChild(gpEl("h2", "gl-today-title", gpT("Words in today's view")));
   const ids = glTodayIds();
   if (!ids.length) {
-    const p = gpEl("p", "gl-today-empty", "Open the Today page and the words it uses today will gather here. ");
-    const a = gpEl("a", null, "Go to Today →");
+    const p = gpEl("p", "gl-today-empty", gpT("Open the Today page and the words it uses today will gather here.") + " ");
+    const a = gpEl("a", null, gpT("Go to Today →"));
     a.href = "./";
     p.appendChild(a);
     box.appendChild(p);
@@ -135,8 +140,9 @@ function gpRender() {
   az.innerHTML = "";
   const shown = gpSorted().filter(gpMatches);
   document.getElementById("gl-count").textContent = shown.length === GLOSSARY.length
-    ? `${shown.length} words`
-    : shown.length ? `${shown.length} of ${GLOSSARY.length} words` : "No words match — try another spelling (Shabbat, Shabbos…).";
+    ? gpT("{n} words", { n: shown.length })
+    : shown.length ? gpT("{n} of {total} words", { n: shown.length, total: GLOSSARY.length })
+    : gpT("No words match — try another spelling (Shabbat, Shabbos…).");
 
   const letters = new Map();
   shown.forEach(e => {

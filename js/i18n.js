@@ -44,6 +44,7 @@ document.documentElement.lang = LANG;
 if (LANG !== "en") {
   // The dictionary, before the page's other scripts run (same-origin, during parsing).
   document.write(`<script src="js/i18n-${LANG}.js"><\/script>`);
+  document.write(`<script src="js/glossary-${LANG}.js"><\/script>`); // the glossary's words in LANG
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG
@@ -207,7 +208,9 @@ if (LANG !== "en") {
 
 // Never translated: Hebrew, transliterations, user input, code.
 // (.tr-en: the Torah translation, already in the reader's language from Sefaria.)
-const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes";
+// (.gl-term, .gl-card: glossary words and cards, already in the reader's language.)
+const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes, .gl-term, .gl-card, .gl-today-chips";
+const I18N_SKIP_ATTRS = I18N_SKIP.replace("textarea, input, select, ", "");
 const I18N_ATTRS = ["placeholder", "aria-label", "title", "alt"];
 const i18nSeen = new WeakSet();
 
@@ -225,6 +228,8 @@ function i18nInHidden(el) {
 
 function i18nTextNode(n) {
   if (i18nSeen.has(n)) return;
+  // Pieces of text the glossary split around an underlined word: already translated.
+  if (typeof glDone !== "undefined" && glDone.has(n)) return;
   const raw = n.nodeValue;
   const k = i18nNorm(raw);
   if (!k || i18nNeutral(k)) return;
@@ -246,7 +251,8 @@ function i18nTextNode(n) {
 function i18nAttrs(el) {
   const d = I18N[LANG] || {};
   if (i18nInHidden(el)) return;
-  if (el.closest && el.closest(I18N_SKIP)) return;
+  // Form fields keep what's typed in them, but their placeholder and label are translated.
+  if (el.closest && el.closest(I18N_SKIP_ATTRS)) return;
   I18N_ATTRS.forEach(a => {
     const v = el.getAttribute && el.getAttribute(a);
     if (!v || i18nNeutral(v)) return;

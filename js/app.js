@@ -1500,8 +1500,9 @@ function renderLiveTag(text) {
   box.innerHTML = "";
   box.hidden = !text;
   if (!text) return;
-  const entry = typeof glEnabled === "function" && glEnabled() && glFindIn(text).find(e => e.t.some(t => t.toLowerCase() === text.toLowerCase()));
-  box.appendChild(entry ? glMakeTerm(entry, text, false) : document.createTextNode(text));
+  const shown = typeof t === "function" ? t(text) : text; // "Motzei Shabbat" → "Motzaé Shabat"
+  const entry = typeof glEnabled === "function" && glEnabled() && glFindIn(shown).find(e => e.t.some(w => w.toLowerCase() === shown.toLowerCase()));
+  box.appendChild(entry ? glMakeTerm(entry, shown, false) : document.createTextNode(shown));
 }
 
 function fmtIn(ms) {

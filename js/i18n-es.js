@@ -16,10 +16,11 @@ const ES_ORD = (n) => `${n}.ª`;
 const ES_LIST = (s, part) => s.split(" · ").map(x => part(x)).join(" · ");
 
 I18N.es = {
-  __sections: [],
+  __sections: ["glossary"],
 
   // Paragraphs translated whole (data-i18n-html), because of markup mid-sentence.
   __html: {
+    "gl-key": "<b>Cómo se dice:</b> las MAYÚSCULAS marcan la sílaba acentuada. La <b>j</b> suena como en «jamón» o «Janucá».",
     "about-why": "Me convertí al judaísmo. Una de mis mayores dificultades después fue simplemente saber <strong>qué hacer cada día</strong> — qué rezos, qué bendiciones, qué me pedía el día en el calendario judío — y además encontrar un momento para <strong>aprender algo nuevo</strong> y quedarme con un pensamiento espiritual."
   },
 
@@ -228,6 +229,11 @@ I18N.es = {
     [/^It starts (.+) — your prep checklist is ready\.$/, (m, p) => `Empieza ${p(m[1])} — tu lista de preparación está lista.`],
     [/^(.+) is at (\S+) in (.+)\.$/, (m, p) => { const what = p(m[1]); return `${/^Encendido/.test(what) ? "El " + what.charAt(0).toLowerCase() + what.slice(1) : what} es a las ${m[2]} en ${p(m[3])}.`; }],
     [/^The best time for Shacharit ends at (\S+) — you can still put on tefillin until sunset\.$/, "El mejor horario de Shajarit termina a las $1 — todavía puedes ponerte tefilín hasta la puesta del sol."],
+    // When the best time for a prayer has passed (timeline.js)
+    [/^The best time \((\S+)\) has passed — you can still say it with its blessings until (\S+)\.$/, "Ya pasó el mejor horario ($1) — igual puedes decirlo con sus bendiciones hasta las $2."],
+    [/^The best time \((\S+)\) has passed — you can still pray until (\S+)\.$/, "Ya pasó el mejor horario ($1) — igual puedes rezar hasta las $2."],
+    [/^The best time \(before (\S+)\) has passed — you can still say Maariv until dawn\.$/, "Ya pasó el mejor horario (antes de las $1) — igual puedes decir Arvit hasta el alba."],
+    [/^The best time \((\S+)\) has passed — still open$/, "Ya pasó el mejor horario ($1) — todavía se puede"],
     [/^in (\d+) days?$/, "en $1 días"], [/^tomorrow$/, "mañana"], [/^today$/, "hoy"],
     // Without a city
     [/^🌇 The Hebrew date changes at sunset: (.+) ends and (.+) begins\. Tonight's prayers already belong to (.+)\.$/, (m, p) => `🌇 La fecha hebrea cambia al atardecer: termina el ${p(m[1])} y empieza el ${p(m[2])}. Los rezos de esta noche ya pertenecen al ${p(m[3])}.`],
@@ -491,7 +497,7 @@ I18N.es = {
   "Each person in the home — often each child — lights their own menorah; a wife is usually included in her husband's lighting.": "Cada persona de la casa — muchas veces cada niño — enciende su propia janukiá; la esposa suele quedar incluida en el encendido de su esposo.",
   "No eating or drinking from now until the fast ends. If you're unwell, pregnant or nursing, ask your rabbi — health comes first.": "No se come ni se bebe desde ahora hasta que termine el ayuno. Si no te sientes bien, estás embarazada o amamantando, pregúntale a tu rabino — la salud es lo primero.",
   "Ask where your family comes from: Central or Eastern Europe usually means Ashkenaz; North Africa, the Middle East, Spain, Iraq, Yemen or Persia usually means Sephardi / Edot HaMizrach.": "Pregunta de dónde viene tu familia: Europa central u oriental suele significar Ashkenaz; el norte de África, Medio Oriente, España, Irak, Yemen o Persia suelen significar Sefaradí / Edot Hamizraj.",
-  "Still not sure? Choose \"Not sure\" — we'll show the customs side by side. Any nusach prayed sincerely is right; ask your rabbi if you'd like to choose one.": "¿Todavía no estás seguro/a? Elige «No estoy seguro/a» — te mostraremos las costumbres una al lado de la otra. Cualquier nusaj rezado con sinceridad es correcto; pregúntale a tu rabino si quieres elegir uno.",
+  "Still not sure? Choose \"Not sure\" — we'll show the customs side by side. Any nusach prayed sincerely is right; what matters is keeping to one.": "¿Todavía no estás seguro/a? Elige «No estoy seguro/a» — te mostraremos las costumbres una al lado de la otra. Cualquier nusaj rezado con sinceridad es correcto; lo importante es mantener uno.",
   "Say the morning Shema": "Di el Shemá de la mañana",
   "The time for the Shema passed today. It's still good to say it (without its blessings) — ask your rabbi.": "Hoy ya pasó el horario del Shemá. Igual es bueno decirlo (sin sus bendiciones) — pregúntale a tu rabino.",
   "It's inside Shacharit — if you'll pray later, say it on its own first.": "Está dentro de Shajarit — si vas a rezar más tarde, dilo primero por separado.",
@@ -884,5 +890,49 @@ I18N.es = {
   "Reconnecting": "Reconectando",
   "Converting": "En conversión",
   "Learning": "Aprendiendo",
-  "Curious": "Curioso/a"
+  "Curious": "Curioso/a",
+  "Ashkenazi": "Ashkenazí",
+  "The best time has passed — you can still say it with its blessings until the latest time shown.": "Ya pasó el mejor horario — igual puedes decirlo con sus bendiciones hasta el último horario indicado.",
+  "The best time has passed — you can still pray Shacharit until midday.": "Ya pasó el mejor horario — igual puedes rezar Shajarit hasta el mediodía.",
+  "The best time (before midnight) has passed — you can still say Maariv until dawn.": "Ya pasó el mejor horario (antes de la medianoche) — igual puedes decir Arvit hasta el alba.",
+  "The best time has passed — still open.": "Ya pasó el mejor horario — todavía se puede.",
+  "Missed Shacharit today? Many make it up now: say the Amidah of Mincha twice — ask your rabbi.": "¿No llegaste a rezar Shajarit hoy? Muchos lo recuperan ahora: dicen la Amidá de Minjá dos veces — consulta a tu rabino.",
+
+  // The glossary (glossary.js, glossary-page.js, glossary.html)
+  "Also: {words}": "También: {words}",
+  "Say it:": "Cómo se dice:",
+  "Why it matters:": "Por qué importa:",
+  "Your custom ({label}):": "Tu costumbre ({label}):",
+  "Related:": "Relacionado:",
+  "Learn more →": "Saber más →",
+  "Close": "Cerrar",
+  "See in glossary →": "Ver en el glosario →",
+  "Chassidic (Nusach Sefard)": "Jasídico (Nusaj Sefard)",
+  "Sephardi / Mizrahi": "Sefaradí / Mizrají",
+  "Prayers & blessings": "Rezos y bendiciones",
+  "Holidays & fasts": "Festividades y ayunos",
+  "Calendar & times": "Calendario y horarios",
+  "Mitzvot & objects": "Mitzvot y objetos",
+  "Food & kashrut": "Comida y kashrut",
+  "Life & family": "Vida y familia",
+  "Ideas & values": "Ideas y valores",
+  "People & communities": "Personas y comunidades",
+  "Books & sources": "Libros y fuentes",
+  "Torah portions": "Parashiot",
+  "All": "Todas",
+  "Words in today's view": "Palabras de hoy",
+  "Open the Today page and the words it uses today will gather here.": "Abre la página Hoy y aquí se juntarán las palabras que usa hoy.",
+  "Go to Today →": "Ir a Hoy →",
+  "{n} words": "{n} palabras",
+  "{n} of {total} words": "{n} de {total} palabras",
+  "No words match — try another spelling (Shabbat, Shabbos…).": "Ninguna palabra coincide — prueba con otra forma de escribirla (Shabat, Shabes…).",
+  "Glossary — One Mitzva a Day": "Glosario — One Mitzva a Day",
+  "Every Jewish word in the app, in plain English — what it means, how to say it, and why it matters. Anywhere in the app, tap (or hover over) an underlined word to see its card.": "Cada palabra judía de la app, en español sencillo — qué significa, cómo se dice y por qué importa. En cualquier parte de la app, toca (o pasa el cursor sobre) una palabra subrayada para ver su tarjeta.",
+  "Find a word": "Buscar una palabra",
+  "Search the glossary": "Buscar en el glosario",
+  "Search a word — e.g. Tachanun, Kiddush, nusach": "Busca una palabra — p. ej., Tajanún, Kidush, nusaj",
+  "Categories": "Categorías",
+  "Jump to a letter": "Ir a una letra",
+  "Explain Jewish words": "Explicar las palabras judías",
+  "Underline words like Tachanun or Kiddush so you can tap (or hover) for a short explanation. The full Glossary is always in the menu.": "Subraya palabras como Tajanún o Kidush para que puedas tocarlas (o pasar el cursor) y ver una explicación corta. El Glosario completo está siempre en el menú."
 };

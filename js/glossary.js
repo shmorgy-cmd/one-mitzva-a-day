@@ -49,8 +49,35 @@ let GL_BY_ID = null;
 let GL_LOOKUP = null;
 let GL_RE = null;
 
+/** A label in the reader's language (i18n.js). */
+function glT(s, params) { return typeof t === "function" ? t(s, params) : s; }
+
+/** In another language, each entry takes that language's words, pronunciation,
+ *  meaning and customs (glossary-es.js: GLOSSARY_ES). An entry not translated yet is
+ *  left out, so nothing shows in English. The English spellings stay for search. */
+let glLocalized = false;
+function glLocalize() {
+  if (glLocalized) return;
+  glLocalized = true;
+  if (typeof LANG === "undefined" || LANG === "en" || typeof GLOSSARY === "undefined") return;
+  const tr = typeof GLOSSARY_ES !== "undefined" && LANG === "es" ? GLOSSARY_ES : null;
+  for (let i = GLOSSARY.length - 1; i >= 0; i--) {
+    const e = GLOSSARY[i];
+    const x = tr && tr[e.id];
+    if (!x) { GLOSSARY.splice(i, 1); continue; }
+    e.tEn = e.t;
+    e.t = x.t.split("|");
+    e.say = x.say || "";
+    e.def = x.def;
+    e.why = x.why || "";
+    e.cust = x.cust || undefined;
+    e.more = x.more || undefined; // the "Learn more" pages are in English
+  }
+}
+
 function glBuild() {
   if (GL_RE) return;
+  glLocalize();
   GL_BY_ID = new Map();
   GL_LOOKUP = new Map();
   const all = [];
@@ -63,7 +90,8 @@ function glBuild() {
   });
   all.sort((a, b) => b.length - a.length); // longest first: "Lag BaOmer" before "Omer"
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]");
-  GL_RE = new RegExp(`(^|[^A-Za-z'’])(${all.map(esc).join("|")})(?![A-Za-z])`, "gi");
+  // Letters include accented ones, so "Shabat" isn't found inside "Shabatón" and "Torá" ends cleanly.
+  GL_RE = new RegExp(`(^|[^A-Za-zÀ-ÿ'’])(${all.map(esc).join("|")})(?![A-Za-zÀ-ÿ])`, "gi");
 }
 
 function glEntry(id) { glBuild(); return GL_BY_ID.get(id) || null; }
@@ -299,17 +327,17 @@ function glCardBody(entry, opts) {
   }
   box.appendChild(head);
   const others = entry.t.slice(1).filter(t => !/['’]s$/.test(t) && t.toLowerCase() !== entry.t[0].toLowerCase());
-  if (opts.showAliases && others.length) box.appendChild(glEl("p", "gl-card-aka", `Also: ${others.join(", ")}`));
+  if (opts.showAliases && others.length) box.appendChild(glEl("p", "gl-card-aka", glT("Also: {words}", { words: others.join(", ") })));
   if (entry.say) {
     const say = glEl("p", "gl-card-say");
-    say.appendChild(glEl("span", "gl-card-k", "Say it: "));
+    say.appendChild(glEl("span", "gl-card-k", glT("Say it:") + " "));
     say.appendChild(glEl("span", null, entry.say));
     box.appendChild(say);
   }
   box.appendChild(glEl("p", "gl-card-def", entry.def));
   if (entry.why) {
     const why = glEl("p", "gl-card-why");
-    why.appendChild(glEl("span", "gl-card-k", "Why it matters: "));
+    why.appendChild(glEl("span", "gl-card-k", glT("Why it matters:") + " "));
     why.appendChild(document.createTextNode(entry.why));
     box.appendChild(why);
   }
@@ -319,7 +347,7 @@ function glCardBody(entry, opts) {
     const c = glEl("div", "gl-card-cust");
     customs.forEach(x => {
       const p = glEl("p");
-      p.appendChild(glEl("span", "gl-card-k", x.own ? `Your custom (${x.label}): ` : `${x.label}: `));
+      p.appendChild(glEl("span", "gl-card-k", x.own ? glT("Your custom ({label}):", { label: glT(x.label) }) + " " : glT(x.label) + ": "));
       p.appendChild(document.createTextNode(x.text));
       c.appendChild(p);
     });
@@ -328,7 +356,7 @@ function glCardBody(entry, opts) {
   const rel = entry.rel.map(glEntry).filter(Boolean).slice(0, 4);
   if (rel.length) {
     const r = glEl("div", "gl-card-rel");
-    r.appendChild(glEl("span", "gl-card-k", "Related: "));
+    r.appendChild(glEl("span", "gl-card-k", glT("Related:") + " "));
     rel.forEach(e => {
       const b = glEl(opts.relLinks ? "a" : "button", "gl-rel", glCap(e.t[0]));
       if (opts.relLinks) b.href = `#${encodeURIComponent(e.id)}`;
@@ -339,7 +367,7 @@ function glCardBody(entry, opts) {
     box.appendChild(r);
   }
   if (entry.more && opts.showMore) {
-    const a = glEl("a", "gl-card-more", "Learn more →");
+    const a = glEl("a", "gl-card-more", glT("Learn more →"));
     a.href = entry.more;
     a.target = "_blank";
     a.rel = "noopener";
@@ -354,6 +382,7 @@ function glCardBody(entry, opts) {
  *  when "Explain Jewish words" is off. */
 function glMeaning(text, max, skipWhole) {
   if (!glEnabled()) return null;
+  text = glT(text); // titles are written in English; the words are found in the reader's language
   // skipWhole: a chip that IS the word ("Yud-Tes Kislev") already explains itself.
   const whole = String(text || "").trim().toLowerCase();
   const entries = glFindIn(text).filter(e => !(skipWhole && e.t.some(t => t.toLowerCase() === whole))).slice(0, max || 2);
@@ -421,13 +450,13 @@ function glFill(entry) {
   glPop.setAttribute("aria-label", entry.t[0]);
   const close = glEl("button", "gl-pop-close", "×");
   close.type = "button";
-  close.setAttribute("aria-label", "Close");
+  close.setAttribute("aria-label", glT("Close"));
   close.addEventListener("click", glClose);
   glPop.appendChild(close);
   glPop.appendChild(glCardBody(entry, {
     onRelated: (id) => { glPinned = true; const e = glEntry(id); if (e) { glFill(e); glPlace(); } }
   }));
-  const foot = glEl("a", "gl-pop-more", "See in glossary →");
+  const foot = glEl("a", "gl-pop-more", glT("See in glossary →"));
   foot.href = glSlug(entry.id);
   glPop.appendChild(foot);
   glPlace();

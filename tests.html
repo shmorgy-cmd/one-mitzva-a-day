@@ -42,6 +42,7 @@
 <script src="js/audio.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/glossary-data.js"></script>
+<script src="js/glossary-es.js"></script>
 <script src="js/glossary.js"></script>
 <script>
 // Each case: date, calendar (israel), optional community, and the item ids that
@@ -423,6 +424,22 @@ async function run() {
   wordChecks.push(["Glossary: related words exist", () => {
     const ids = new Set(GLOSSARY.map(e => e.id));
     return GLOSSARY.flatMap(e => e.rel.filter(r => r && !ids.has(r)).map(r => `${e.id} → ${r}`)).join("; ");
+  }]);
+  wordChecks.push(["Glossary in Spanish: every word is translated (term and definition), no extra ids", () => {
+    const ids = new Set(GLOSSARY.map(e => e.id));
+    const bad = GLOSSARY.filter(e => !GLOSSARY_ES[e.id] || !GLOSSARY_ES[e.id].t || !GLOSSARY_ES[e.id].def).map(e => "missing " + e.id);
+    Object.keys(GLOSSARY_ES).filter(id => !ids.has(id)).forEach(id => bad.push("unknown " + id));
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {
+    const seen = new Map();
+    const bad = [];
+    Object.entries(GLOSSARY_ES).forEach(([id, x]) => x.t.split("|").forEach(t => {
+      const k = t.toLowerCase();
+      if (seen.has(k) && seen.get(k) !== id) bad.push(`"${t}" in ${seen.get(k)} and ${id}`);
+      seen.set(k, id);
+    }));
+    return bad.join("; ");
   }]);
   wordChecks.push(["Glossary: finds words (longest first, exact capitals for short ones)", () => {
     const got = glFindIn("On Lag BaOmer we skip Tachanun; Tisha B'Av, Rosh Chodesh and Shabbat's Kiddush. I'll go bo there.").map(e => e.id).join(",");
