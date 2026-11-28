@@ -16,8 +16,8 @@
  */
 
 const I18N_LANGS = { en: "English", es: "Español" };
-// Languages offered in Settings. Spanish joins once its first release is complete.
-const I18N_RELEASED = ["en"];
+// Languages offered in Settings (and chosen automatically for a phone in that language).
+const I18N_RELEASED = ["en", "es"];
 const I18N = { es: null };
 
 const LANG = (() => {
