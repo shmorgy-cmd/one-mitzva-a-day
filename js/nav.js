@@ -62,6 +62,15 @@ function initNav() {
   }
   updateNavSettings();
   initCompactBar();
+  // Customs chosen earlier that don't match the city: ask where home is (settings.js).
+  if (typeof homeQuestionNeeded === "function" && homeQuestionNeeded(getSettings()) && !document.getElementById("settings-overlay")) {
+    setTimeout(() => askWhereHome(getSettings(), (changed) => {
+      updateNavSettings();
+      if (!changed) return;
+      if (typeof window.onSettingsChanged === "function") window.onSettingsChanged();
+      else location.reload();
+    }), 1200);
+  }
 }
 
 /** The banner shows the tagline at the top of the page and shrinks to a slim bar

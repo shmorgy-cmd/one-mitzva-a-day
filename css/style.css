@@ -653,6 +653,32 @@ button.ts-row:focus-visible {
   .reminder-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
+/* "Where is your home?" (settings.js) — above the Settings panel */
+.home-ask-overlay { z-index: 1100; }
+.home-ask { max-width: 460px; padding: 26px 24px 18px; }
+.home-ask .onboarding-title { margin-bottom: 6px; }
+.home-ask-lead { margin: 0 0 4px; font-weight: 600; color: var(--ink); }
+.home-ask-why { margin: 0 0 14px; color: var(--ink-soft); font-size: 0.92rem; }
+.home-ask-choices { display: flex; flex-direction: column; gap: 10px; }
+.home-ask-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  font: inherit;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.home-ask-choice strong { color: var(--flag-blue-deep); font-size: 1rem; }
+.home-ask-choice span { color: var(--ink-soft); font-size: 0.88rem; }
+.home-ask-choice:hover, .home-ask-choice:focus-visible { border-color: var(--flag-blue-bright); background: #eef3fd; outline: none; }
+.home-ask-note { margin: 14px 0 6px; padding: 8px 12px; border-radius: 10px; background: #fbf6ea; color: #6b4a0e; font-size: 0.86rem; }
+.home-ask-later { display: block; margin: 6px auto 0; }
+
 /* "← Back to Today" (nav.js) */
 /* Stays in view under the menu bar while you scroll (the Glossary opens far down the page). */
 .nav-back { position: sticky; top: 68px; z-index: 800; width: fit-content; margin: 14px 0 -4px; }

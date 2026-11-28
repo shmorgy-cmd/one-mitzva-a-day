@@ -525,6 +525,14 @@ G("erev-yom-tov", "Erev Yom Tov|Erev Pesach|Erev Sukkot|Erev Shavuot|Erev Rosh H
   "The day before a festival — Erev Pesach is the day before Pesach. A day of getting ready; at sunset the candles are lit and the festival begins.",
   "Jewish days start in the evening, so the holiday's first meal, prayers (and on Pesach, the Seder) are that night.",
   "erev yom-tov candle-lighting eruv-tavshilin");
+G("yom-tov-sheni", "Yom Tov Sheni|Yom Tov Sheni Shel Galuyot|second day of Yom Tov", "יום טוב שני", "YOM TOV shay-NEE", "holiday",
+  "The second day of a festival kept outside Israel (Pesach, Shavuot, Sukkot, Shmini Atzeret). In Israel these festivals are one day; Rosh Hashanah is two days everywhere.",
+  "It began when far-off communities couldn't be sure of the date set in Jerusalem — and became the custom of every community outside Israel. Visitors usually keep the custom of their home.",
+  "yom-tov chol-hamoed marit-ayin");
+G("marit-ayin", "marit ayin|mar'it ayin", "מראית עין", "mar-EET AH-yin", "ideas",
+  "‘How it looks’ — avoiding something allowed that others might see and think is wrong.",
+  "It protects others from being misled — and shows respect for the community's practice.",
+  "yom-tov-sheni");
 G("leil-shabbat", "Leil Shabbat|Leil Shabbos", "ליל שבת", "LAYL sha-BAHT", "shabbat",
   "Friday night — the first part of Shabbat, from sunset (candle lighting) until morning.",
   "The Jewish day starts at night, so Shabbat begins with Kiddush and a festive meal on Friday evening.",

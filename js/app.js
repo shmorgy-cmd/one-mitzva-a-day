@@ -968,6 +968,19 @@ function renderDayNotes(date, info, changes, guide, events) {
   if (info.roshChodesh && genderShow("female", currentProfile)) {
     notes.push({ icon: "🌙", text: "A special day for women", why: "Many women have the custom of doing less work today (like sewing or laundry) — a gift given to the women of the desert, who wouldn't give their jewelry for the golden calf.", gender: genderView(currentProfile) === "female" ? null : "For women" });
   }
+  // The second day of Yom Tov that only outside Israel keeps (16 & 23 Tishri,
+  // 16 & 22 Nisan, 7 Sivan): a note for visitors to Israel, and for Israelis abroad.
+  const h = typeof cdHeb === "function" ? cdHeb(date) : null;
+  const sheni = !!h && ((h.month === "Tishri" && (h.day === 16 || h.day === 23)) ||
+    (h.month === "Nisan" && (h.day === 16 || h.day === 22)) || (h.month === "Sivan" && h.day === 7));
+  const loc = currentSettings && currentSettings.location;
+  if (sheni && typeof isVisitorInIsrael === "function" && isVisitorInIsrael(currentSettings)) {
+    notes.push({ icon: "🌍", text: "Yom Tov Sheni — the second day, for visitors",
+      why: "In Israel the festival is one day, so Israeli synagogues are already on Chol HaMoed (or back to a weekday) today. As a visitor you keep Yom Tov, as at home: look for a visitors' minyan — many hotels and synagogues hold one — or say the Yom Tov prayers privately. Some visitors keep only one day; ask your rabbi." });
+  } else if (sheni && loc && loc.cc && loc.cc !== "IL" && currentSettings.israelMode === "il") {
+    notes.push({ icon: "🇮🇱", text: "Yom Tov Sheni here — not for you",
+      why: "You keep one day, as in Israel, so for you today is Chol HaMoed (or a weekday). The community around you keeps a second day of Yom Tov: out of respect, avoid doing work in public (marit ayin). Ask your rabbi how to pray today." });
+  }
   // Days your community keeps (community-days.js), each with its story.
   const todaysEvents = (events || []).filter(e => daysBetween(e.date, date) === 0);
   const nusach = currentProfile && currentProfile.nusach;

@@ -137,6 +137,93 @@ async function mergeVisitorCalendar(abroad, city, location) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// --- "Where is your home?" -----------------------------------------------------
+// One or two days of Yom Tov follow where you live, not where you are this week.
+// When the city and the chosen customs disagree (a city in Israel with
+// outside-Israel customs, or the other way round), ask once where home is.
+// "Automatic" never asks.
+
+/** "visitor" (city in Israel, outside-Israel customs), "israeli-abroad", or null. */
+function customsConflict(settings) {
+  const loc = settings && settings.location;
+  if (!loc || !loc.cc) return null;
+  if (loc.cc === "IL" && settings.israelMode === "diaspora") return "visitor";
+  if (loc.cc !== "IL" && settings.israelMode === "il") return "israeli-abroad";
+  return null;
+}
+
+function homeAnswerKey(settings) {
+  return `${settings.location.geonameid || settings.location.name}|${settings.israelMode}`;
+}
+
+/** The conflict, if it hasn't been answered for this city and choice yet. */
+function homeQuestionNeeded(settings) {
+  const c = customsConflict(settings);
+  return c && settings.homeAnswered !== homeAnswerKey(settings) ? c : null;
+}
+
+/** Asks where home is; `onDone(changed)` after an answer (or "Decide later"). */
+function askWhereHome(settings, onDone) {
+  const kind = customsConflict(settings);
+  if (!kind || document.getElementById("home-ask")) return;
+  const city = settings.location.name || "your city";
+  const visitor = kind === "visitor";
+  const overlay = sEl("div", "onboarding-overlay home-ask-overlay");
+  overlay.id = "home-ask";
+  const modal = sEl("div", "onboarding-modal home-ask");
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "home-ask-title");
+  overlay.appendChild(modal);
+  const title = sEl("h3", "onboarding-title", "Where is your home?");
+  title.id = "home-ask-title";
+  modal.appendChild(title);
+  modal.appendChild(sEl("p", "home-ask-lead", visitor
+    ? `You're in ${city}, but chose outside-Israel customs.`
+    : `You're in ${city}, but chose Israel customs.`));
+  modal.appendChild(sEl("p", "home-ask-why", "How many days of Yom Tov you keep follows where you live — not where you are this week."));
+
+  const close = (changed) => {
+    overlay.remove();
+    if (onDone) onDone(changed);
+  };
+  const answer = (keep, home) => {
+    if (!keep) settings.israelMode = "auto";
+    settings.home = home;
+    settings.homeAnswered = keep ? homeAnswerKey(settings) : null;
+    saveSettings(settings);
+    close(!keep); // changed customs: the page refreshes
+  };
+  const choice = (label, sub, fn) => {
+    const b = sEl("button", "home-ask-choice");
+    b.type = "button";
+    b.appendChild(sEl("strong", null, label));
+    b.appendChild(sEl("span", null, sub));
+    b.addEventListener("click", fn);
+    return b;
+  };
+  const list = sEl("div", "home-ask-choices");
+  if (visitor) {
+    list.appendChild(choice("I live abroad and I'm visiting Israel", "Keep two days of Yom Tov, as at home — what most visitors do.", () => answer(true, "abroad")));
+    list.appendChild(choice("I live in Israel", "Use Israel customs: one day of Yom Tov.", () => answer(false, "israel")));
+  } else {
+    list.appendChild(choice("I live in Israel and I'm visiting", "Keep one day of Yom Tov, as in Israel.", () => answer(true, "israel")));
+    list.appendChild(choice("I live outside Israel", `Use the customs here: two days of Yom Tov.`, () => answer(false, "abroad")));
+  }
+  modal.appendChild(list);
+  modal.appendChild(sEl("p", "home-ask-note", visitor
+    ? "Some visitors — for example those planning to move to Israel, or long-term students — keep one day. Ask your rabbi."
+    : "On the second day, out of respect for the local community, avoid doing work in public. Ask your rabbi."));
+  const later = sEl("button", "settings-link-btn home-ask-later", "Decide later");
+  later.type = "button";
+  later.addEventListener("click", () => close(false));
+  modal.appendChild(later);
+  overlay.addEventListener("keydown", (e) => { if (e.key === "Escape") close(false); });
+  document.body.appendChild(overlay);
+  const first = list.querySelector("button");
+  if (first) first.focus();
+}
+
 async function searchCities(query) {
   const url = `${GEOCODE_BASE}?name=${encodeURIComponent(query)}&count=8&language=en&format=json`;
   const res = await fetch(url);
@@ -345,6 +432,7 @@ function openSettingsPanel(onDone) {
     locStatus.textContent = `Saved: ${verified.name}.`;
     renderCurrent();
     renderIsrael();
+    checkHome();
   }
 
   let searchTimer = null;
@@ -400,7 +488,14 @@ function openSettingsPanel(onDone) {
       settings.israelMode = id;
       saveSettings(settings);
       changed = true;
+      checkHome();
     }));
+  }
+
+  // City and customs disagree: ask where home is (once per city and choice).
+  function checkHome() {
+    if (!homeQuestionNeeded(settings)) return;
+    askWhereHome(settings, () => { changed = true; renderIsrael(); });
   }
 
   // --- Show me everything -----------------------------------------------
