@@ -24,8 +24,50 @@ function oEl(tag, cls, text) {
 
 // --- Service worker & offline notice ------------------------------------------
 
+// --- Updates -------------------------------------------------------------------
+// The service worker shows the saved copy first, so right after an update the
+// page is still the old version. When the new version takes over: reload at
+// once if the visitor has only just opened the page (the usual case — it takes
+// a few seconds); if they're already reading, offer a "Refresh" button instead.
+
+const PAGE_OPENED_AT = Date.now();
+let pageTouched = false;
+["pointerdown", "keydown", "wheel", "touchmove"].forEach(ev =>
+  window.addEventListener(ev, () => { pageTouched = true; }, { once: true, passive: true, capture: true }));
+
+function watchForUpdates() {
+  if (!("serviceWorker" in navigator)) return;
+  const hadController = !!navigator.serviceWorker.controller; // false on the very first visit
+  let handled = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || handled) return;
+    handled = true;
+    if (!pageTouched && Date.now() - PAGE_OPENED_AT < 20000) { location.reload(); return; }
+    showUpdateBanner();
+  });
+}
+
+function showUpdateBanner() {
+  if (document.getElementById("update-banner")) return;
+  const bar = oEl("div", "update-banner");
+  bar.id = "update-banner";
+  bar.setAttribute("role", "status");
+  bar.appendChild(oEl("span", null, "A new version of the app is ready."));
+  const btn = oEl("button", "update-banner-btn", "Refresh");
+  btn.type = "button";
+  btn.addEventListener("click", () => location.reload());
+  bar.appendChild(btn);
+  const close = oEl("button", "update-banner-close", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "Not now");
+  close.addEventListener("click", () => bar.remove());
+  bar.appendChild(close);
+  document.body.appendChild(bar);
+}
+
 async function registerServiceWorker() {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return null;
+  watchForUpdates();
   // Subscribed to OneSignal messages: OneSignal registers sw.js itself (with its
   // parameters); registering it again here would drop its push code.
   if (typeof pushOptedIn === "function" && pushOptedIn()) return null;

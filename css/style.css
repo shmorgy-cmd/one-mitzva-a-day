@@ -651,6 +651,41 @@ button.ts-row:focus-visible {
   .reminder-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
+/* "A new version is ready" (offline.js) */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 10px 10px 10px 16px;
+  background: var(--flag-blue-deep);
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(13, 46, 110, 0.35);
+  font-size: 0.92rem;
+}
+.update-banner span { flex: 1; }
+.update-banner-btn {
+  font: inherit;
+  font-weight: 700;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--flag-blue-deep);
+  cursor: pointer;
+}
+.update-banner-close { background: none; border: none; color: #fff; font-size: 1.3rem; cursor: pointer; padding: 0 4px; }
+@media (max-width: 700px) {
+  .update-banner { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
 /* ---------------------------------------------------------------- */
 /* Bottom tab bar (phones)                                            */
 /* ---------------------------------------------------------------- */
@@ -1938,7 +1973,11 @@ button.ts-row:focus-visible {
 /* Phone header: the Glossary next to Settings */
 .sb-gloss { display: none; }
 @media (max-width: 700px) {
-  .site-bar-inner { grid-template-columns: 1fr auto auto; grid-template-areas: "brand gloss settings" "tag tag tag"; }
+  .site-bar-inner { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand gloss settings" "tag tag tag"; column-gap: 8px; }
+  .sb-brand { min-width: 0; gap: 8px; }
+  .sb-name { overflow: hidden; text-overflow: ellipsis; }
+  .sb-settings { padding: 4px 10px 4px 7px; gap: 6px; }
+  .sb-set-text small { max-width: 9ch; }
   body.bar-compact .site-bar-inner { grid-template-areas: "brand gloss settings"; }
   .sb-gloss {
     grid-area: gloss;
@@ -1947,7 +1986,7 @@ button.ts-row:focus-visible {
     justify-content: center;
     height: 38px;
     box-sizing: border-box;
-    padding: 0 11px;
+    padding: 0 9px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
@@ -1959,6 +1998,11 @@ button.ts-row:focus-visible {
     white-space: nowrap;
   }
   .sb-gloss.is-active { background: rgba(255, 255, 255, 0.25); }
+}
+
+@media (max-width: 400px) {
+  .sb-name { font-size: 1.02rem; }
+  .sb-mark { width: 26px; height: 26px; }
 }
 
 /* The Glossary page */
