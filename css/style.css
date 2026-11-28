@@ -3469,9 +3469,6 @@ button.day-note:hover, button.day-note:focus-visible { border-color: var(--gold)
 .dn-earlier-label { font-weight: 700; }
 .dn-earlier[open] .dn-group { margin-top: 8px; opacity: 0.85; }
 .day-note-detail { display: block; }
-.day-note-where { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--ink-soft); }
-.day-note-go { display: inline-block; margin-top: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--flag-blue); cursor: pointer; }
-.day-note-go:hover { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- */
 /* Settings v2 + welcome wizard: pill choices, numbered sections      */

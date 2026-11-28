@@ -1180,9 +1180,14 @@ function renderDayNotes(date, info, changes, guide, events) {
   };
 
   // --- Draw ---------------------------------------------------------------
+  // A tap takes you to the item in the timeline, where it's explained in full
+  // (the reason is already in the group heading). Items with no timeline item —
+  // a community day, the women's Rosh Chodesh custom, Yom Tov Sheni, Melaveh
+  // Malkah — open their explanation in place instead (marked ⓘ).
   const chipFor = (n) => {
     const wrap = el("span", "day-note-wrap");
-    const chip = el("button", "day-note day-note--why");
+    const opens = !n.target;
+    const chip = el("button", "day-note" + (opens ? " day-note--why" : ""));
     chip.type = "button";
     chip.appendChild(el("span", "day-note-icon", n.icon));
     const text = el("span", null, n.text);
@@ -1191,17 +1196,14 @@ function renderDayNotes(date, info, changes, guide, events) {
     wrap.appendChild(chip);
     if (n.gender) wrap.appendChild(genderTag(n.gender, currentProfile));
     if (n.community) wrap.appendChild(communityTag(n.community.text, n.community.for, currentProfile));
+    if (!opens) {
+      chip.addEventListener("click", () => jumpToTimelineItem(n.target));
+      return wrap;
+    }
     const why = el("span", "day-note-why");
     if (n.detail) why.appendChild(el("span", "day-note-detail", n.detail));
-    if (n.where) why.appendChild(el("span", "day-note-where", `Where: ${n.where}`));
     const meaning = typeof glMeaning === "function" ? glMeaning(n.text, 2, true) : null;
     if (meaning) why.prepend(meaning);
-    if (n.target) {
-      const go = el("button", "day-note-go", "See it in the timeline →");
-      go.type = "button";
-      go.addEventListener("click", () => jumpToTimelineItem(n.target));
-      why.appendChild(go);
-    }
     why.hidden = true;
     chip.setAttribute("aria-expanded", "false");
     chip.addEventListener("click", () => { why.hidden = !why.hidden; chip.setAttribute("aria-expanded", String(!why.hidden)); });
