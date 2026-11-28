@@ -2560,6 +2560,7 @@ body.no-scroll { overflow: hidden; }
 .tl-part-caret { flex: none; margin-left: auto; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; background: #eef2fc; color: var(--flag-blue); font-size: 0.75rem; transition: transform 0.2s ease; align-self: center; }
 .tl-part.is-folded .tl-part-caret { transform: rotate(-90deg); }
 .tl-part.is-folded .tl-list { display: none; }
+.tl-part.is-folded .tl-sunset { display: none; } /* the sunset note shows only with the Evening open */
 .tl-part.is-folded .tl-part-head { margin-bottom: 0; }
 .tl-part.is-folded .tl-part-toggle { background: var(--paper); border: 1px solid var(--line); padding: 8px 10px; }
 .tl-part.is-folded .tl-part-toggle:hover { border-color: var(--flag-blue-bright); }
