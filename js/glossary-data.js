@@ -521,6 +521,10 @@ G("motzei-shabbat", "Motzei Shabbat|Motzaei Shabbat|Motzei Shabbos", "מוצאי
   "Saturday night, once Shabbat has ended — when three stars appear (Havdalah time), not at sunset.",
   "The Hebrew date changes at sunset, but Shabbat lingers until nightfall; we end it gently, with Havdalah.",
   "havdalah melaveh-malkah leil-shabbat");
+G("erev-yom-tov", "Erev Yom Tov|Erev Pesach|Erev Sukkot|Erev Shavuot|Erev Rosh Hashanah|Erev Rosh Hashana|Erev Yom Kippur|Erev Purim|Erev Tisha B'Av|Erev Chag", "ערב יום טוב", "EH-rev YOM TOV", "holiday",
+  "The day before a festival — Erev Pesach is the day before Pesach. A day of getting ready; at sunset the candles are lit and the festival begins.",
+  "Jewish days start in the evening, so the holiday's first meal, prayers (and on Pesach, the Seder) are that night.",
+  "erev yom-tov candle-lighting eruv-tavshilin");
 G("leil-shabbat", "Leil Shabbat|Leil Shabbos", "ליל שבת", "LAYL sha-BAHT", "shabbat",
   "Friday night — the first part of Shabbat, from sunset (candle lighting) until morning.",
   "The Jewish day starts at night, so Shabbat begins with Kiddush and a festive meal on Friday evening.",

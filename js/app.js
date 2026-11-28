@@ -1181,19 +1181,81 @@ function liveDateHTML(d, part) {
 /** Where we are in the evening, for the date card. A holy day (Shabbat, Yom Tov)
  *  that ends tonight goes on until Havdalah time even though the Hebrew date
  *  already turned at sunset: "Still Shabbat", then "Motzei Shabbat". */
-function liveDayPart(d, now) {
+/** Hebcal's names, as the glossary knows them: "Pesach I" → "Pesach",
+ *  "Rosh Hashana 5787" → "Rosh Hashanah", "Tish'a B'Av (observed)" → "Tisha B'Av". */
+function liveHolidayName(title) {
+  return String(title || "")
+    .replace(/[‘’]/g, "'")
+    .replace(/\s*\(observed\)$/i, "")
+    .replace(/\s+(\d{4}|[IVX]+)$/, "")
+    .replace(/\s*\(CH''M\)$/, "")
+    .replace(/Rosh Hashana\b(?!h)/, "Rosh Hashanah")
+    .replace(/Tish.a B.Av/, "Tisha B'Av")
+    .replace(/^Tzom Tammuz$/, "17 Tammuz")
+    .trim();
+}
+
+/** What kind of day it is, and what to say about it, for the date card:
+ *  { night, sunset, part ("evening" | "night"), tag, line }.
+ *  In the day: Shabbat, Yom Tov, a fast, Erev Yom Tov, Erev Shabbat. In the
+ *  evening: a holy day that ends tonight lasts until Havdalah time even though
+ *  the Hebrew date turned at sunset ("Still Shabbat", then "Motzei Shabbat"). */
+function liveDayPart(d, now, fmt) {
   const ms = (iso) => (iso ? new Date(iso).getTime() : null);
   const sunset = ms(d.times && d.times.sunset);
   const night = sunset != null && now >= sunset && !!d.hebNext;
-  if (!night) return { night: false, sunset };
   const dow = d.date.getDay();
-  const hav = (d.events || []).find(e => e.category === "havdalah" && e.at && pcSameDay(e.date, d.date));
-  const info = typeof pcDayInfo === "function" ? pcDayInfo(d.events || [], d.date) : {};
-  const holy = dow === 6 ? "Shabbat" : info.yomKippur ? "Yom Kippur" : "Yom Tov";
+  const evs = (d.events || []).filter(e => pcSameDay(e.date, d.date));
+  const timed = (test) => evs.find(e => e.at && test(e));
+  const hav = timed(e => e.category === "havdalah");
+  const candles = timed(e => e.category === "candles");
+  const fastBegins = timed(e => /^Fast begins/.test(e.title));
+  const fastEnds = timed(e => /^Fast ends/.test(e.title));
+  const yt = evs.find(e => e.yomtov);
+  // The fast itself (not Hebcal's "Fast begins" / "Fast ends" times, nor the firstborn's fast).
+  const fast = evs.find(e => (e.subcat === "fast" && !/Bechorot|^Fast (begins|ends)/.test(e.title)) || /^Tish.a B.Av/.test(e.title));
+  const erev = evs.find(e => /^Erev /.test(e.title));
+  const t = (e) => fmt(e.at);
+  const ytName = yt ? liveHolidayName(yt.title) : null;
+  const holy = dow === 6 && !yt ? "Shabbat" : ytName || "Shabbat";
+  const holyKind = dow === 6 ? "Shabbat" : /Yom Kippur/.test(holy) ? "Yom Kippur" : "Yom Tov";
+  const candleLine = candles ? `🕯️ Candle lighting ${t(candles)}${sunset ? ` · sunset ${fmt(new Date(sunset))}` : ""}` : null;
+  const fastLine = fastEnds
+    ? `🍽️ Fast ${fastBegins ? `${now < fastBegins.at.getTime() ? "begins" : "began"} ${t(fastBegins)} · ` : ""}ends ${t(fastEnds)}`
+    : null;
+  const sunsetLine = sunset == null ? "" : (() => {
+    const soon = sunset - now < 3 * 60 * 60 * 1000 ? ` (in ${fmtIn(sunset - now)})` : "";
+    return `🌇 ${hebDateEnglish(d.hebNext, false)} begins at sunset · ${fmt(new Date(sunset))}${soon}`;
+  })();
+
+  if (!night) {
+    if (yt || dow === 6) {
+      const line = hav ? `${holy} ends ${t(hav)} (Havdalah)`
+        : candles ? `Continues tonight · 🕯️ candle lighting ${t(candles)}`
+        : sunsetLine;
+      return { night, sunset, tag: holy, line };
+    }
+    if (fast) return { night, sunset, tag: liveHolidayName(fast.title), line: [fastLine, candleLine].filter(Boolean).join(" · ") || sunsetLine };
+    if (erev) {
+      const begins = fastBegins ? `🍽️ Fast begins ${t(fastBegins)}` : null;
+      return { night, sunset, tag: liveHolidayName(erev.title), line: candleLine || begins || sunsetLine };
+    }
+    if (dow === 5) return { night, sunset, tag: "Erev Shabbat", line: candleLine || sunsetLine };
+    return { night, sunset, tag: null, line: sunsetLine };
+  }
+
   const tzeit = ms(d.times.tzeit85deg || d.times.dusk);
-  if (hav && now < hav.at.getTime()) return { night, sunset, part: "evening", tag: `Still ${holy}`, holy, ends: hav.at };
-  if (hav) return { night, sunset, part: "night", tag: `Motzei ${holy}` };
-  return { night, sunset, part: tzeit && now < tzeit ? "evening" : "night", tag: dow === 5 ? "Leil Shabbat" : null };
+  const since = `🌙 New Hebrew day since sunset · ${fmt(new Date(sunset))}`;
+  // A holy day ending tonight: until Havdalah, then Motzei.
+  if (hav && now < hav.at.getTime()) return { night, sunset, part: "evening", tag: `Still ${holyKind === "Yom Kippur" ? "Yom Kippur" : holyKind}`, line: `🌙 New Hebrew day since sunset · ${holyKind === "Shabbat" ? "Shabbat" : holy} ends ${t(hav)}` };
+  if (hav) return { night, sunset, part: "night", tag: `Motzei ${holyKind}`, line: since };
+  const part = tzeit && now < tzeit ? "evening" : "night";
+  // A fast that ends at nightfall.
+  if (fast && fastEnds && now < fastEnds.at.getTime()) return { night, sunset, part: "evening", tag: liveHolidayName(fast.title), line: `🌙 New Hebrew day since sunset · fast ends ${t(fastEnds)}` };
+  // The holiday (or Shabbat, or Tisha B'Av) has begun tonight.
+  if (erev) return { night, sunset, part, tag: liveHolidayName(erev.title).replace(/^Erev /, ""), line: since };
+  if (dow === 5) return { night, sunset, part, tag: "Leil Shabbat", line: since };
+  return { night, sunset, part, tag: null, line: since };
 }
 
 /** The evening tag beside "Today is": a glossary word where there is one. */
@@ -1222,7 +1284,7 @@ function renderLiveDate() {
   const now = liveNow();
   if (!LIVE_TEST_NOW && startOfDay(new Date(now)).getTime() !== realToday.getTime()) { liveNewDay(); return; }
   const fmt = tlCityFormatter(d.times);
-  const p = liveDayPart(d, now);
+  const p = liveDayPart(d, now, fmt);
   const { night, sunset } = p;
   const heb = night ? d.hebNext : d.heb;
   document.getElementById("hebrew-date").textContent = heb ? heb.hebrew || "" : "";
@@ -1236,17 +1298,8 @@ function renderLiveDate() {
   const clock = `🕓 ${fmt(new Date(now))}`;
   const clockM = document.getElementById("ts-clock-m");
   if (clockM) clockM.textContent = clock;
-  // One line about the change of date — each fact once.
-  let line;
-  if (sunset == null) line = "";
-  else if (!night) {
-    const soon = sunset - now < 3 * 60 * 60 * 1000 ? ` (in ${fmtIn(sunset - now)})` : "";
-    line = `🌇 ${hebDateEnglish(d.hebNext, false)} begins at sunset · ${fmt(new Date(sunset))}${soon}`;
-  } else if (p.ends) {
-    line = `🌙 New Hebrew day since sunset · ${p.holy} ends ${fmt(p.ends)}`;
-  } else {
-    line = `🌙 New Hebrew day since sunset · ${fmt(new Date(sunset))}`;
-  }
+  // One line: what matters next today (candles, Havdalah, the fast) or the change of date.
+  const line = p.line || "";
   box.innerHTML = "";
   box.appendChild(el("span", "ts-clock ts-clock--d", line ? `${clock} · ` : clock));
   if (line) box.appendChild(el("span", null, line));
