@@ -651,6 +651,55 @@ button.ts-row:focus-visible {
   .reminder-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
+/* "← Back to Today" (nav.js) */
+/* Stays in view under the menu bar while you scroll (the Glossary opens far down the page). */
+.nav-back { position: sticky; top: 68px; z-index: 800; width: fit-content; margin: 14px 0 -4px; }
+body.bar-compact .nav-back { top: 64px; }
+.nav-back-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #cfdcf6;
+  background: #eef3fd;
+  color: var(--flag-blue);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(23, 71, 166, 0.16);
+}
+.nav-back-btn:hover, .nav-back-btn:focus-visible { background: var(--flag-blue); color: #fff; border-color: var(--flag-blue); outline: none; }
+
+/* Back to top (nav.js) */
+.to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 24px;
+  z-index: 900;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #cfdcf6;
+  background: var(--paper);
+  color: var(--flag-blue);
+  box-shadow: var(--shadow-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.to-top svg { width: 22px; height: 22px; }
+.to-top.is-shown { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover, .to-top:focus-visible { background: var(--flag-blue); color: #fff; outline: none; }
+@media (max-width: 700px) {
+  .to-top { right: 14px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+}
+@media print { .to-top, .nav-back { display: none; } }
+body:has(.update-banner) .to-top { transform: translateY(-64px); }
+
 /* "A new version is ready" (offline.js) */
 .update-banner {
   position: fixed;

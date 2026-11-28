@@ -87,4 +87,131 @@ function initCompactBar() {
   update();
 }
 
+// --- "← Back" and "back to top" ------------------------------------------------
+// Following a link inside a page (e.g. "See in glossary" from the timeline)
+// remembers where you were. The page you land on shows "← Back to Today" (an
+// installed app has no browser back button), and going back scrolls Today to
+// the same timeline item.
+
+const NAV_BACK_KEY = "omad_back_v1";
+const NAV_RETURN_KEY = "omad_return_v1";
+const NAV_PAGE_NAMES = {
+  today: "Today", torah: "Torah", siddur: "Siddur", mitzvot: "Everyday Mitzvot",
+  zmanim: "Times", glossary: "Glossary", about: "About"
+};
+
+function navStore(key, value) {
+  try {
+    if (value == null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify(value));
+  } catch (e) { /* ignore */ }
+}
+function navRead(key) {
+  try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) { return null; }
+}
+
+/** Where on this page the visitor is: the timeline item (or other card with an
+ *  id) the link sits in, plus the scroll position as a fallback. */
+function navSpotOf(link) {
+  const card = link.closest(".tl-item[id], [id^='w-'], section[id], article[id]");
+  return { id: card ? card.id : null, y: Math.round(window.scrollY) };
+}
+
+function navRememberLinks() {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || e.defaultPrevented) return;
+    // Menus and tabs: a fresh start, no "back".
+    if (a.closest(".site-bar, .tab-bar, .site-footer, .nav-back")) { navStore(NAV_BACK_KEY, null); return; }
+    const to = new URL(a.href, location.href);
+    if (to.origin !== location.origin || to.pathname === location.pathname) return;
+    const anchor = glAnchorFor(a);
+    navStore(NAV_BACK_KEY, {
+      from: location.pathname + location.search,
+      fromPage: document.body.dataset.page || "",
+      to: to.pathname,
+      spot: navSpotOf(anchor || a),
+      t: Date.now()
+    });
+  }, true);
+}
+
+/** A link inside the word card belongs to the underlined word it came from. */
+function glAnchorFor(a) {
+  if (!a.closest(".gl-pop")) return null;
+  return document.querySelector(".gl-term[aria-expanded='true']");
+}
+
+function navRenderBack() {
+  const b = navRead(NAV_BACK_KEY);
+  if (!b || b.to !== location.pathname || Date.now() - b.t > 60 * 60 * 1000) return;
+  const main = document.querySelector("main");
+  if (!main || document.querySelector(".nav-back")) return;
+  const wrap = document.createElement("div");
+  wrap.className = "nav-back";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-back-btn";
+  btn.textContent = `← Back to ${NAV_PAGE_NAMES[b.fromPage] || "the last page"}`;
+  btn.addEventListener("click", () => {
+    navStore(NAV_RETURN_KEY, { path: b.from.split("?")[0], spot: b.spot, t: Date.now() });
+    navStore(NAV_BACK_KEY, null);
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (history.length > 1 && ref && ref.origin === location.origin && ref.pathname === b.from.split("?")[0]) history.back();
+    else location.href = b.from;
+  });
+  wrap.appendChild(btn);
+  main.prepend(wrap);
+}
+
+/** Back on the page we left: scroll to the same item (pages call this once
+ *  their content is drawn; the Today page after its timeline). */
+function navRestoreSpot() {
+  const r = navRead(NAV_RETURN_KEY);
+  if (!r || r.path !== location.pathname || Date.now() - r.t > 60 * 1000) return;
+  navStore(NAV_RETURN_KEY, null);
+  const el = r.spot && r.spot.id && document.getElementById(r.spot.id);
+  const bar = document.querySelector(".site-bar");
+  const go = () => {
+    if (el && el.offsetParent) {
+      const top = el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 12;
+      window.scrollTo({ top, behavior: "instant" });
+    } else if (r.spot) {
+      window.scrollTo({ top: r.spot.y, behavior: "instant" });
+    }
+  };
+  go();
+  setTimeout(go, 250); // the menu bar shrinks once the page is scrolled
+}
+
+function navInitToTop() {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "to-top";
+  btn.setAttribute("aria-label", "Back to top");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.body.appendChild(btn);
+  let pending = false;
+  const update = () => {
+    pending = false;
+    btn.classList.toggle("is-shown", window.scrollY > window.innerHeight * 1.5);
+  };
+  window.addEventListener("scroll", () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+  update();
+}
+
 document.addEventListener("DOMContentLoaded", initNav);
+document.addEventListener("DOMContentLoaded", () => {
+  navRememberLinks();
+  navRenderBack();
+  navInitToTop();
+  // Pages without their own call: restore once everything has loaded.
+  if (document.body.dataset.page !== "today") window.addEventListener("load", () => setTimeout(navRestoreSpot, 300));
+});
+// Coming back through the browser's memory (the page wasn't reloaded): it's already in place.
+window.addEventListener("pageshow", (e) => { if (e.persisted) navStore(NAV_RETURN_KEY, null); });

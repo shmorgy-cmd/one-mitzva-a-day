@@ -1230,6 +1230,7 @@ async function init() {
     currentProfile = getProfile();
     updateNavSettings();
     await setViewingDate(realToday);
+    if (typeof navRestoreSpot === "function") navRestoreSpot(); // back from e.g. the Glossary: same spot
 
     if (!currentProfile) {
       openOnboarding((newProfile) => {

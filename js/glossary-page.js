@@ -51,7 +51,8 @@ function gpCatLabel(id) {
 function gpScrollTo(el, smooth) {
   const below = () => {
     const bar = document.querySelector(".site-bar");
-    return (bar ? bar.getBoundingClientRect().bottom : 0) + 12;
+    const back = document.querySelector(".nav-back"); // "← Back to Today" stays under the bar
+    return (bar ? bar.getBoundingClientRect().bottom : 0) + (back ? back.offsetHeight + 14 : 0) + 12;
   };
   const dist = el.getBoundingClientRect().top - below();
   smooth = smooth && Math.abs(dist) < 2500; // long jumps go straight there
