@@ -1050,3 +1050,18 @@ function getMitzvahForDate(date, profile) {
   const days = Math.round((day - new Date(2024, 0, 1)) / 86400000);
   return pool[((days % pool.length) + pool.length) % pool.length];
 }
+
+// In another language, each mitzvah's words come from mitzvot-<lang>.js (loaded by
+// i18n.js); the ids, icons, blessings and order stay as they are here.
+(function mzLocalize() {
+  const tr = typeof i18nTable === "function" ? i18nTable("MITZVOT") : null;
+  if (!tr) return;
+  MITZVOT.forEach(m => {
+    const x = tr[m.id];
+    if (!x) return;
+    ["title", "subtitle", "intro", "steps", "inspiration"].forEach(f => { if (x[f]) m[f] = x[f]; });
+    i18nMark(x);
+  });
+  const names = tr.__categories || {};
+  MITZVA_CATEGORIES.forEach(c => { if (names[c.key]) { c.name = names[c.key]; i18nMark(c.name); } });
+})();

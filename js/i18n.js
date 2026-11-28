@@ -45,12 +45,34 @@ if (LANG !== "en") {
   // The dictionary, before the page's other scripts run (same-origin, during parsing).
   document.write(`<script src="js/i18n-${LANG}.js"><\/script>`);
   document.write(`<script src="js/glossary-${LANG}.js"><\/script>`); // the glossary's words in LANG
+  document.write(`<script src="js/mitzvot-${LANG}.js"><\/script>`);  // the everyday mitzvot in LANG
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG
 window.I18N_MISSING = new Map();      // English text still showing → where
 
 function i18nNorm(s) { return String(s).replace(/\s+/g, " ").trim(); }
+
+/** Content already written in LANG (strings, arrays, objects — all the way down):
+ *  the page translator leaves it as it is. */
+function i18nMark(v) {
+  if (typeof v === "string") I18N_DONE.add(i18nNorm(v));
+  else if (Array.isArray(v)) v.forEach(i18nMark);
+  else if (v && typeof v === "object") Object.values(v).forEach(i18nMark);
+}
+
+/** A list (e.g. sources) with each item translated, joined: t() for each, and the whole marked as done. */
+function tList(items, sep) {
+  const out = (items || []).map(s => t(s)).join(sep);
+  if (LANG !== "en") I18N_DONE.add(i18nNorm(out));
+  return out;
+}
+
+/** A content table in LANG, e.g. i18nTable("MITZVOT") → MITZVOT_ES in Spanish; null in English. */
+function i18nTable(name) {
+  if (LANG === "en") return null;
+  return window[`${name}_${LANG.toUpperCase()}`] || null;
+}
 
 // --- Looking text up: exact, then patterns, then names -------------------------
 // A dictionary can have __patterns: [[/^Available from (.+)$/, "Disponible desde $1"], …]
@@ -159,8 +181,9 @@ const I18N_SECTIONS = {
   prep: ".ds-ready, .ds-sheet-overlay, .ds-sheet",      // "Get ready" guides
   print: ".ds-print",
   "mitzvah-of-day": "#tl-daily-mitzvah",
-  "tl-how": "details.tl-how, .now-btn--primary",        // "How to do it" in the timeline
-  mitzvot: "a[data-page='mitzvot']",
+  // "How to do it" in the timeline — prayers and day guides (mitzvot: "mitzvot" below)
+  "tl-how": "details.tl-how:not(.tl-how--mitzvah):not(.tl-how--daily-mitzvah), .now-btn--primary:not(.now-btn--mitzvah)",
+  mitzvot: "a[data-page='mitzvot'], details.tl-how--mitzvah, details.tl-how--daily-mitzvah, .now-btn--mitzvah",
   glossary: "a[data-page='glossary'], .sb-gloss",
   "parsha-summary": ".tr-summary, .tr-card--summary"
 };
@@ -209,7 +232,7 @@ if (LANG !== "en") {
 // Never translated: Hebrew, transliterations, user input, code.
 // (.tr-en: the Torah translation, already in the reader's language from Sefaria.)
 // (.gl-term, .gl-card: glossary words and cards, already in the reader's language.)
-const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes, .gl-term, .gl-card, .gl-today-chips";
+const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes, .gl-term, .gl-card, .gl-today-chips, .gl-meaning";
 const I18N_SKIP_ATTRS = I18N_SKIP.replace("textarea, input, select, ", "");
 const I18N_ATTRS = ["placeholder", "aria-label", "title", "alt"];
 const i18nSeen = new WeakSet();

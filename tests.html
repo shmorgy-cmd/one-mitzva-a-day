@@ -38,7 +38,9 @@
 <script src="js/daily-guide.js"></script>
 <script src="js/prayer-texts.js"></script>
 <script src="js/timeline.js"></script>
+<script src="js/mitzvot-es.js"></script>
 <script src="js/mitzvot.js"></script>
+<script src="js/personalize.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/glossary-data.js"></script>
@@ -429,6 +431,23 @@ async function run() {
     const ids = new Set(GLOSSARY.map(e => e.id));
     const bad = GLOSSARY.filter(e => !GLOSSARY_ES[e.id] || !GLOSSARY_ES[e.id].t || !GLOSSARY_ES[e.id].def).map(e => "missing " + e.id);
     Object.keys(GLOSSARY_ES).filter(id => !ids.has(id)).forEach(id => bad.push("unknown " + id));
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Everyday mitzvot in Spanish: every mitzvah, theme and profile note is translated", () => {
+    const bad = [];
+    MITZVOT.forEach(m => {
+      const x = MITZVOT_ES[m.id];
+      if (!x) { bad.push("missing " + m.id); return; }
+      ["title", "subtitle", "intro", "inspiration"].forEach(f => { if (!x[f]) bad.push(`${m.id}: no ${f}`); });
+      if (!Array.isArray(x.steps) || !x.steps.length) bad.push(`${m.id}: no steps`);
+    });
+    Object.keys(MITZVOT_ES).filter(id => !id.startsWith("__") && !MITZVOT.some(m => m.id === id)).forEach(id => bad.push("unknown " + id));
+    MITZVA_CATEGORIES.forEach(c => { if (!MITZVOT_ES.__categories[c.key]) bad.push("theme " + c.key); });
+    Object.keys(MITZVA_EXTRAS).forEach(id => {
+      const x = MITZVOT_ES.__extras[id];
+      if (!x || (MITZVA_EXTRAS[id].takingOn && !x.takingOn)) bad.push("extras " + id);
+      Object.keys(MITZVA_EXTRAS[id].minhagim || {}).forEach(k => { if (!x || !x.minhagim || !x.minhagim[k]) bad.push(`extras ${id}: ${k}`); });
+    });
     return bad.join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {

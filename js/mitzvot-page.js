@@ -56,7 +56,7 @@ function mzCard(m) {
 function mzRenderList() {
   const app = document.getElementById("mz-app");
   app.innerHTML = "";
-  document.title = "Everyday Mitzvot — One Mitzva a Day";
+  document.title = t("Everyday Mitzvot — One Mitzva a Day");
   const track = mzTrack();
   const learning = Object.values(track).filter(v => v === "learning").length;
   const doing = Object.values(track).filter(v => v === "doing").length;
@@ -187,7 +187,7 @@ function mzRenderDetail(m) {
   const app = document.getElementById("mz-app");
   app.innerHTML = "";
   window.scrollTo(0, 0);
-  document.title = `${m.title} — Everyday Mitzvot`;
+  document.title = `${m.title} — ${t("Everyday Mitzvot")}`;
   const profile = currentProfile;
   const used = new Set();
   const d = el("article", "mz-detail");
@@ -241,7 +241,7 @@ function mzRenderDetail(m) {
     const community = pcCommunityKey((profile && profile.community) || null);
     const texts = (m.texts || []).map(r => ({ key: r.key, opts: Object.assign({ community }, r.opts || {}) }));
     renderWords(words, m.blessings, texts, null);
-    d.appendChild(words);
+    if (words.children.length > 1) d.appendChild(words); // none yet in some languages
   }
 
   const extras = MITZVA_EXTRAS[m.id] || {};
@@ -261,7 +261,7 @@ function mzRenderDetail(m) {
   if (m.sources && m.sources.length) {
     const s = el("details", "mz-sources");
     s.appendChild(el("summary", null, "Sources"));
-    s.appendChild(el("p", null, m.sources.join("; ")));
+    s.appendChild(el("p", null, tList(m.sources, "; ")));
     ref.appendChild(s);
   }
   ref.appendChild(reportLink(`mitzvah:${m.id}`));

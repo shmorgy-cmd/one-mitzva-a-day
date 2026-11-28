@@ -268,6 +268,8 @@ function renderPrayerText(ref, collapsed) {
 
 /** A blessing list and prayer texts, for any card (mitzvot, holidays, guides). */
 function renderWords(container, blessings, texts, heading) {
+  // The blessings' and prayers' words (transliteration, translation) aren't in every language yet.
+  if (typeof i18nHas === "function" && !i18nHas("prayers")) return;
   const group = renderBlessingGroup(blessings);
   const textEls = (texts || []).map(ref => renderPrayerText(ref, false)).filter(Boolean);
   if (!group && !textEls.length) return;

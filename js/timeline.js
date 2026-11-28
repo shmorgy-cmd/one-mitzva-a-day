@@ -929,7 +929,7 @@ function tlRenderItem(item, ctx, used) {
   main.appendChild(el("p", "tl-makeup", ""));
 
   let why = item.why;
-  if (item.kind === "daily-mitzvah" && ctx.mitzvah) why = `${ctx.mitzvah.title} — ${ctx.mitzvah.subtitle}`;
+  if (item.kind === "daily-mitzvah" && ctx.mitzvah) { why = `${ctx.mitzvah.title} — ${ctx.mitzvah.subtitle}`; if (typeof i18nMark === "function" && LANG !== "en") i18nMark(why); }
   const whyEl = el("p", "tl-why", why || "");
   if (item.kind === "torah") whyEl.id = "tl-torah-why";
   if (why || item.kind === "torah") main.appendChild(whyEl);
@@ -1008,7 +1008,7 @@ function tlRenderItem(item, ctx, used) {
     if (meaning) body.prepend(meaning);
   }
   if (body) {
-    const d = el("details", "tl-how");
+    const d = el("details", `tl-how tl-how--${item.kind}`);
     d.appendChild(el("summary", null, tlHowLabel(item)));
     d.appendChild(body);
     card.appendChild(d);
@@ -1064,7 +1064,7 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
       }
       const body = tlBody(item, ctx, used);
       if (body) {
-        const d = el("details", "tl-how");
+        const d = el("details", `tl-how tl-how--${item.kind}`);
         d.appendChild(el("summary", null, tlHowLabel(item)));
         d.appendChild(body);
         card.appendChild(d);
@@ -1197,7 +1197,7 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
     }
     const actions = el("div", "now-actions");
     if (target) {
-      const show = el("button", "now-btn now-btn--primary", "Show me how");
+      const show = el("button", "now-btn now-btn--primary" + (target.kind === "mitzvah" || target.kind === "daily-mitzvah" ? " now-btn--mitzvah" : ""), "Show me how");
       show.type = "button";
       show.addEventListener("click", () => showMe(target));
       actions.appendChild(show);

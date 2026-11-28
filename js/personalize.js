@@ -943,6 +943,15 @@ const MITZVA_EXTRAS = {
   }
 };
 
+// In another language: the same notes from mitzvot-<lang>.js (MITZVOT_ES.__extras).
+(function () {
+  const tr = typeof i18nTable === "function" ? i18nTable("MITZVOT") : null;
+  if (!tr || !tr.__extras) return;
+  Object.keys(MITZVA_EXTRAS).forEach(id => {
+    if (tr.__extras[id]) { MITZVA_EXTRAS[id] = tr.__extras[id]; i18nMark(tr.__extras[id]); }
+  });
+})();
+
 // ---------------------------------------------------------------------
 // Prayer card (keyed by prayers.js keys)
 // ---------------------------------------------------------------------

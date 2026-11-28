@@ -232,7 +232,7 @@ function sourcesEl(sources) {
   if (!sources || !sources.length) return null;
   const p = el("p", "card-sources");
   p.appendChild(el("strong", null, "Sources: "));
-  p.appendChild(document.createTextNode(sources.join("; ")));
+  p.appendChild(document.createTextNode(tList(sources, "; ")));
   return p;
 }
 
