@@ -3758,7 +3758,7 @@ a.next-step .fc-kicker { color: #1f6a43; }
 .hebrew-date-en { font-family: var(--font-serif-g); font-weight: 700; font-size: 1.15rem; color: var(--flag-blue-deep); }
 .hebrew-date-en:not(:empty)::after { content: "·"; margin-inline-start: 8px; color: var(--ink-soft); font-weight: 400; }
 /* In Hebrew the date is written once, in Hebrew (the transliterated line would repeat it). */
-html[lang="he"] .hebrew-date-en, html[lang="he"] .tr-he-name { display: none; }
+html[lang="he"] .hebrew-date-en, html[lang="he"] .tr-he-name, html[lang="he"] .gl-key { display: none; } /* .gl-key: the pronunciation key */
 @media (max-width: 600px) {
   .ts-heb { align-items: flex-start; text-align: start; flex-direction: column-reverse; }
   .ts-heb-row { justify-content: flex-start; }

@@ -52,7 +52,8 @@ function initNav() {
     g.className = "sb-gloss" + (page === "glossary" ? " is-active" : "");
     g.href = "glossary.html";
     g.setAttribute("aria-label", "Glossary of Jewish words");
-    g.innerHTML = '<span aria-hidden="true">A–Z</span>';
+    // The alphabet's first and last letters, in the reader's alphabet.
+    g.innerHTML = `<span aria-hidden="true">${typeof LANG !== "undefined" && LANG === "he" ? "א–ת" : "A–Z"}</span>`;
     btn.parentNode.insertBefore(g, btn);
   }
   if (btn) {

@@ -20,12 +20,12 @@ function gpT(s, p) { return typeof t === "function" ? t(s, p) : s; }
 function gpPlain(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
 function gpSortKey(e) {
-  return gpPlain(e.t[0]).toLowerCase().replace(/^the /, "").replace(/^[^a-z0-9]+/, "");
+  return gpPlain(e.t[0]).toLowerCase().replace(/^the /, "").replace(/^[^a-z0-9א-ת]+/, ""); // Hebrew letters count too
 }
 
 function gpLetter(e) {
   const c = gpSortKey(e).charAt(0).toUpperCase();
-  return /[A-Z]/.test(c) ? c : "#";
+  return /[A-Zא-ת]/.test(c) ? c : "#";
 }
 
 function gpNorm(s) {
@@ -39,6 +39,8 @@ function gpMatches(e) {
   if (e.t.concat(e.tEn || []).some(w => gpNorm(w).includes(q))) return true; // English spellings too
   if (e.he && e.he.includes(gpQuery.trim())) return true;
   // Whole words in the definition, so "rain" finds Mashiv HaRuach but "a" doesn't find everything.
+  // (Hebrew: \b doesn't see Hebrew letters, and words take prefixes — a plain "contains".)
+  if (/[א-ת]/.test(q)) return q.length > 1 && gpNorm(e.def).includes(q);
   return q.length > 2 && new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(gpNorm(e.def));
 }
 

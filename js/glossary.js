@@ -20,7 +20,7 @@ const GL_TODAY_KEY = "omad_gloss_today_v1";
 const GL_SKIP = [
   "input", "textarea", "select", "option",
   "h1", "h2", "script", "style", "code", "pre", "svg", "noscript",
-  "[lang='he']", "[dir='rtl']", "[data-no-gloss]",
+  "body [lang='he']", "body [dir='rtl']", "[data-no-gloss]", // Hebrew inside a page (a Hebrew page itself is scanned)
   ".gl-term", ".gl-pop", ".site-bar", ".tab-bar", ".site-footer", ".tl-tag", ".update-banner",
   ".hb", ".sd-text", ".tr-text", ".pt-line", ".ts-head", ".install-hint", ".reminder-toast"
 ].join(",");
@@ -60,14 +60,16 @@ function glLocalize() {
   if (glLocalized) return;
   glLocalized = true;
   if (typeof LANG === "undefined" || LANG === "en" || typeof GLOSSARY === "undefined") return;
-  const tr = typeof GLOSSARY_ES !== "undefined" && LANG === "es" ? GLOSSARY_ES : null;
+  const tr = typeof i18nTable === "function" ? i18nTable("GLOSSARY") : null; // GLOSSARY_ES, GLOSSARY_HE…
+  const heb = LANG === "he"; // the words are already Hebrew: no separate Hebrew line, no "how to say it"
   for (let i = GLOSSARY.length - 1; i >= 0; i--) {
     const e = GLOSSARY[i];
     const x = tr && tr[e.id];
     if (!x) { GLOSSARY.splice(i, 1); continue; }
     e.tEn = e.t;
     e.t = x.t.split("|");
-    e.say = x.say || "";
+    e.say = heb ? "" : x.say || "";
+    if (heb) { e.heWord = e.he; e.he = ""; }
     e.def = x.def;
     e.why = x.why || "";
     e.cust = x.cust || undefined;
@@ -93,7 +95,13 @@ function glBuild() {
   // Letters include accented ones, so "Shabat" isn't found inside "Shabatón" and "Torá" ends cleanly.
   // No words (a language whose glossary isn't translated yet): a pattern that never
   // matches — an empty one would match the empty string, and the exec() loops never end.
-  GL_RE = all.length ? new RegExp(`(^|[^A-Za-zÀ-ÿ'’])(${all.map(esc).join("|")})(?![A-Za-zÀ-ÿ])`, "gi") : /(?!)/g;
+  // Hebrew words take prefixes (ו ה ב ל מ ש כ — "בשבת", "והשבת"): they go in the first group,
+  // so only the word itself is underlined. Prefixes come in a set order — ו, then ש (כש/מש), then
+  // one of ב ל מ כ, then ה ("ובשבת", "כשהשבת", "מהשבת") — so "בוגרים" isn't ב+ו+"גרים".
+  // Each one optional and tried without first: "המן" is Haman, not ה + "מן".
+  GL_RE = !all.length ? /(?!)/g : LANG === "he"
+    ? new RegExp(`((?:^|[^\\u05D0-\\u05EA׳״"'])ו??(?:[כמ]?ש)??[בלמכ]??ה??)(${all.map(esc).join("|")})(?![\\u05D0-\\u05EA])`, "g")
+    : new RegExp(`(^|[^A-Za-zÀ-ÿ'’])(${all.map(esc).join("|")})(?![A-Za-zÀ-ÿ])`, "gi");
 }
 
 function glEntry(id) { glBuild(); return GL_BY_ID.get(id) || null; }
@@ -242,7 +250,7 @@ function glScan(root) {
     acceptNode(n) {
       if (glDone.has(n)) return NodeFilter.FILTER_REJECT;
       glDone.add(n);
-      if (!n.nodeValue || n.nodeValue.length < 2 || !/[A-Za-z]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (!n.nodeValue || n.nodeValue.length < 2 || !(LANG === "he" ? /[א-ת]/ : /[A-Za-z]/).test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
       const p = n.parentElement;
       if (!p || glSkipped(p)) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;

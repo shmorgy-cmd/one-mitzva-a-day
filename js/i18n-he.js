@@ -43,6 +43,14 @@ function heHebDate(day, month, year) {
   return `${heNum(day)} ב${HE_MONTHS[month] || HE_MONTHS[month.replace("’", "'")] || month}${year ? " " + heNum(year) : ""}`;
 }
 
+/** Hebcal's Roman numerals ("Pesach III", "Adar I") → a number, then written in Hebrew letters (פסח ג׳). */
+function heRoman(r) {
+  const v = { I: 1, V: 5, X: 10 };
+  let n = 0;
+  for (let i = 0; i < r.length; i++) n += v[r[i]] < (v[r[i + 1]] || 0) ? -v[r[i]] : v[r[i]];
+  return n;
+}
+
 /** English ordinal ("3rd") → Hebrew ordinal word, for aliyot (1–7) and other small counts. */
 function heOrd(n) {
   return ["", "ראשונה", "שנייה", "שלישית", "רביעית", "חמישית", "שישית", "שביעית", "שמינית"][Number(n)] || String(n);
@@ -115,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: [],
+  __sections: ["glossary"],
 
   __html: {},
 
@@ -149,7 +157,7 @@ I18N.he = {
     "Yom Tov Sheni": "יום טוב שני", "Isru Chag": "אסרו חג",
     "Yom HaShoah": "יום השואה", "Yom HaZikaron": "יום הזיכרון", "Yom HaAtzma’ut": "יום העצמאות",
     "Yom HaAtzma'ut": "יום העצמאות", "Yom Yerushalayim": "יום ירושלים", "Yom HaAliyah": "יום העלייה",
-    "Yom HaAliyah School Observance": "יום העלייה (בבתי הספר)", "Chag HaBanot": "חג הבנות",
+    "Yom HaAliyah School Observance": "יום העלייה (במוסדות החינוך)", "Chag HaBanot": "חג הבנות",
     "Hebrew Language Day": "יום השפה העברית", "Herzl Day": "יום הרצל", "Jabotinsky Day": "יום ז׳בוטינסקי",
     "Ben-Gurion Day": "יום בן־גוריון", "Yitzhak Rabin Memorial Day": "יום הזיכרון ליצחק רבין",
     "Swords of Iron War Memorial Day": "יום הזיכרון לחללי מלחמת חרבות ברזל",
@@ -209,6 +217,8 @@ I18N.he = {
   __patterns: [
     // Sources and Bible references ("Leviticus 3:1–17", "Talmud, Berakhot 60b")
     [/^.+\d.*$/, (m) => heSource(m[0])],
+    // Several readings in one line: "Exodus 13:17-15:26; Numbers 28:19-25"
+    [/^[^;]+\d[^;]*(?:; [^;]+\d[^;]*)+$/, (m) => { const parts = m[0].split("; ").map(heSource); return parts.every(Boolean) ? parts.join("; ") : null; }],
     // Hebrew dates: "19 Kislev", "19 Kislev 5787"
     [new RegExp(`^(\\d{1,2}) ${HE_MONTH_RE}(?: (\\d{4}))?$`), (m) => heHebDate(m[1], m[2], m[3])],
     // Text the browser already wrote in Hebrew (dates) with an English frame
@@ -319,8 +329,8 @@ I18N.he = {
     [/^· day (\d+)$/, "· יום $1"], [/^day (\d+)$/, "יום $1"],
     [/^· (.+)$/, (m, p) => `· ${p(m[1])}`],
     // Hebcal's holiday names
-    [/^(.+) ([IVX]+) \(CH’’M\)$/, (m, p) => `${p(m[1])} ${m[2]} (חול המועד)`],
-    [/^(.+) ([IVX]+)$/, (m, p) => `${p(m[1])} ${m[2]}`],
+    [/^(.+) ([IVX]+) \(CH’’M\)$/, (m, p) => `${p(m[1])} ${heNum(heRoman(m[2]))} (חול המועד)`],
+    [/^(.+) ([IVX]+)$/, (m, p) => `${p(m[1])} ${heNum(heRoman(m[2]))}`],
     [/^(.+) \(Fast of the 10th of Tevet\)$/, (m, p) => `${p(m[1])} (צום עשרה בטבת)`],
     [/^(.+) \(Fast of Esther\)$/, (m, p) => `${p(m[1])} (תענית אסתר)`],
     [/^(.+) — Seder Night$/, (m, p) => `${p(m[1])} — ליל הסדר`],
@@ -602,7 +612,7 @@ Object.assign(I18N.he, {
   "Rabbi Schneur Zalman of Liadi, founder of Chabad and author of the Tanya and the Shulchan Aruch HaRav, passed away in 1812. Many learn Tanya and give extra tzedakah.": "רבי שניאור זלמן מלאדי, מייסד חב״ד ובעל התניא והשולחן ערוך הרב, נפטר בשנת 1812. רבים לומדים תניא ומוסיפים בצדקה.",
   "Rabbi Yisrael Abuhatzeira (1984), the beloved Moroccan tzaddik. A hillula celebrates a righteous person's life: many gather at his resting place in Netivot, light candles and give tzedakah.": "רבי ישראל אבוחצירא (1984), הצדיק האהוב ממרוקו. הילולא חוגגת את חייו של צדיק: רבים מתכנסים ליד קברו בנתיבות, מדליקים נרות ונותנים צדקה.",
   "Rabbi Yisrael Meir Kagan (1933), author of the Mishnah Berurah — the everyday guide to Ashkenazi halacha — and of the classic work on guarding your speech.": "רבי ישראל מאיר הכהן (1933), בעל ה״משנה ברורה״ — המדריך היומיומי להלכה האשכנזית — ובעל הספר הקלאסי על שמירת הלשון.",
-  "Rabbi Yosef Chaim of Baghdad (1909), whose Ben Ish Chai guides the customs of Iraqi and many other Sephardi families.": "רבי יוסף חיים מבגדאד (1909), שספרו ״בן איש חי״ מנחה את מנהגי יהדות עיראק ומשפחות ספרדיות רבות אחרות.",
+  "Rabbi Yosef Chaim of Baghdad (1909), whose Ben Ish Chai guides the customs of Iraqi and many other Sephardi families.": "רבי יוסף חיים מבגדאד (1909), שספרו ״בן איש חי״ מדריך את מנהגי יהדות עיראק ומשפחות ספרדיות רבות אחרות.",
   "Rabbi Eliyahu of Vilna (1797), the towering Lithuanian scholar whose customs many Ashkenazim follow — from the order of prayers to Torah learning on Chol HaMoed.": "רבי אליהו מווילנה (1797), גדול חכמי ליטא, שאשכנזים רבים נוהגים כמנהגיו — מסדר התפילה ועד לימוד תורה בחול המועד.",
   "Maimonides (1204) — doctor, philosopher and author of the Mishneh Torah, a pillar of Sephardi law and of every Jew's learning.": "הרמב״ם (1204) — רופא, פילוסוף ומחבר ״משנה תורה״, עמוד תווך של ההלכה הספרדית ושל הלימוד של כל יהודי.",
   "The Sephardi Chief Rabbi of Israel and author of Yabia Omer and Yechaveh Daat (2013), whose rulings shape Sephardi practice today. Many learn his halachot in his memory.": "הרב הראשי הספרדי לישראל, בעל ״יביע אומר״ ו״יחווה דעת״ (2013), שפסקיו מעצבים את המנהג הספרדי כיום. רבים לומדים את הלכותיו לזכרו.",
@@ -788,3 +798,22 @@ Object.assign(I18N.he, {
 I18N.he.__patterns.push([/^Step (\d) of (\d)$/, "שלב $1 מתוך $2"]);
 Object.assign(I18N.he, { "No city set — times are hidden or approximate.": "לא נבחרה עיר — הזמנים מוסתרים או משוערים." });
 Object.assign(I18N.he, { "More prayers": "תפילות נוספות" });
+// --- 6b: the glossary page and word cards ----------------------------------------------------
+Object.assign(I18N.he, {
+  "Glossary of Jewish words": "מילון המונחים היהודיים", "Close": "סגירה", "Why it matters:": "למה זה חשוב:", "Related:": "קשור:",
+  "See in glossary →": "במילון ←", "Learn more →": "לקריאה נוספת ←", "Say it:": "הגייה:", "Also: {words}": "גם: {words}",
+  "Your custom ({label}):": "המנהג שלך ({label}):", "Ashkenazi": "אשכנזי", "Chassidic (Nusach Sefard)": "חסידי (נוסח ספרד)",
+  "Sephardi / Mizrahi": "ספרדי / מזרחי", "Chabad": "חב״ד",
+  "Find a word": "חיפוש מילה", "Search the glossary": "חיפוש במילון", "Search a word — e.g. Tachanun, Kiddush, nusach": "חיפוש מילה — למשל תחנון, קידוש, נוסח",
+  "Categories": "קטגוריות", "Jump to a letter": "קפיצה לאות", "Shabbat": "שבת",
+  "Every Jewish word in the app, in plain English — what it means, how to say it, and why it matters. Anywhere in the app, tap (or hover over) an underlined word to see its card.": "כל המונחים היהודיים שבאתר, בשפה פשוטה — מה הם אומרים ולמה הם חשובים. בכל מקום באתר, הקישו על מילה מסומנת בקו (או העבירו עליה את העכבר) כדי לראות את הכרטיס שלה.",
+  "No words match — try another spelling (Shabbat, Shabbos…).": "אין מילים מתאימות — נסו כתיב אחר (שבת, שבתות…).",
+  "{n} of {total} words": "{n} מתוך {total} מילים",
+  // Not shown in Hebrew (the pronunciation key), translated for completeness
+  "How to say it:": "הגייה:", "CAPITALS show the stressed syllable.": "אותיות גדולות מסמנות את ההברה המוטעמת.",
+  "ch": "ch", "is the throaty sound in “Bach” or “loch” — never as in “church”.": "היא הצליל הגרוני כמו ח׳."
+});
+Object.assign(I18N.he, {
+  "Explain Jewish words": "הסבר מונחים יהודיים",
+  "Underline words like Tachanun or Kiddush so you can tap (or hover) for a short explanation. The full Glossary is always in the menu.": "סימון מילים כמו תחנון או קידוש בקו, כדי שאפשר יהיה להקיש עליהן (או להעביר עליהן את העכבר) ולקבל הסבר קצר. המילון המלא תמיד נמצא בתפריט."
+});

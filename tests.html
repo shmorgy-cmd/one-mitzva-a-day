@@ -47,6 +47,7 @@
 <script src="js/prayers-es.js"></script>
 <script src="js/i18n-es.js"></script>
 <script src="js/i18n-he.js"></script>
+<script src="js/glossary-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -588,6 +589,18 @@ async function run() {
       seen.set(k, id);
     }));
     return bad.join("; ");
+  }]);
+  wordChecks.push(["Glossary in Hebrew: every word is there (term and definition), no extra ids, each spelling points to one word", () => {
+    const ids = new Set(GLOSSARY.map(e => e.id));
+    const bad = GLOSSARY.filter(e => !GLOSSARY_HE[e.id] || !GLOSSARY_HE[e.id].t || !GLOSSARY_HE[e.id].def).map(e => "missing " + e.id);
+    Object.keys(GLOSSARY_HE).filter(id => !ids.has(id)).forEach(id => bad.push("unknown " + id));
+    const seen = new Map();
+    Object.entries(GLOSSARY_HE).forEach(([id, x]) => (x.t || "").split("|").forEach(t => {
+      if (/[A-Za-z]/.test(t)) bad.push(`Latin letters in ${id}: "${t}"`);
+      if (seen.has(t) && seen.get(t) !== id) bad.push(`"${t}" in ${seen.get(t)} and ${id}`);
+      seen.set(t, id);
+    }));
+    return bad.slice(0, 15).join("; ");
   }]);
   wordChecks.push(["Glossary: finds words (longest first, exact capitals for short ones)", () => {
     const got = glFindIn("On Lag BaOmer we skip Tachanun; Tisha B'Av, Rosh Chodesh and Shabbat's Kiddush. I'll go bo there.").map(e => e.id).join(",");
