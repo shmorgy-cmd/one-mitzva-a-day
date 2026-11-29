@@ -1122,3 +1122,12 @@ const PREP_EXTRAS = {
     takingOn: "Before taking on a fast, talk to your rabbi. Asking someone's forgiveness during the Ten Days is a meaningful step anyone can take."
   }
 };
+
+// In another language: the guides' notes from prep-<lang>.js (PREP_GUIDES_ES.__extras).
+(function () {
+  const tr = typeof i18nTable === "function" ? i18nTable("PREP_GUIDES") : null;
+  if (!tr || !tr.__extras) return;
+  Object.keys(PREP_EXTRAS).forEach(k => {
+    if (tr.__extras[k]) { PREP_EXTRAS[k] = tr.__extras[k]; i18nMark(tr.__extras[k]); }
+  });
+})();

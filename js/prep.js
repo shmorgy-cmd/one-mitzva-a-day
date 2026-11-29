@@ -519,6 +519,20 @@ const PREP_GUIDES = [
   }
 ];
 
+// In another language, each guide's words come from prep-<lang>.js (loaded by
+// i18n.js); keys, matching, icons, lead days and blessings stay as they are here.
+(function prepLocalize() {
+  const tr = typeof i18nTable === "function" ? i18nTable("PREP_GUIDES") : null;
+  if (!tr) return;
+  PREP_GUIDES.forEach(g => {
+    const x = tr[g.key];
+    if (!x) return;
+    ["when", "history", "meaning", "practices", "prep", "shopping", "expectNote"].forEach(f => {
+      if (x[f] !== undefined) g[f] = i18nKeep(x[f]);
+    });
+  });
+})();
+
 /** Count consecutive "offline" days (Yom Tov days plus any Shabbat that directly
  *  adjoins them) starting from a chag's first day, using this year's actual calendar. */
 function computeOfflineSpan(events, startDate) {

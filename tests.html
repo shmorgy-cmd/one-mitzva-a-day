@@ -44,6 +44,10 @@
 <script src="js/parsha-content.js"></script>
 <script src="js/content-es.js"></script>
 <script src="js/content.js"></script>
+<script src="js/prep-es.js"></script>
+<script src="js/prep.js"></script>
+<script src="js/quiz-es.js"></script>
+<script src="js/quiz.js"></script>
 <script src="js/personalize.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/settings.js"></script>
@@ -494,6 +498,28 @@ async function run() {
       if (!xk || !xk.title || !xk.story || !xk.draw || !xk.word || !xk.word.meaning || !xk.questions || xk.questions.length !== ek.questions.length) bad.push(k + ": kids");
     });
     Object.keys(PARSHA_CONTENT_ES).filter(k => !PARSHA_CONTENT[k]).forEach(k => bad.push("unknown " + k));
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Get-ready guides and quiz in Spanish: every guide, note and question, with matching lists", () => {
+    const bad = [];
+    PREP_GUIDES.forEach(g => {
+      const x = PREP_GUIDES_ES[g.key];
+      if (!x) { bad.push("guide " + g.key); return; }
+      ["history", "practices", "prep", "shopping"].forEach(f => {
+        if (Array.isArray(g[f]) && (!Array.isArray(x[f]) || x[f].length !== g[f].length)) bad.push(`${g.key}: ${f}`);
+      });
+      ["meaning", "expectNote"].forEach(f => { if (g[f] && !x[f]) bad.push(`${g.key}: ${f}`); });
+      if (typeof g.when === "function" && typeof x.when !== "function") bad.push(`${g.key}: when`);
+    });
+    Object.keys(PREP_EXTRAS).forEach(k => {
+      const x = PREP_GUIDES_ES.__extras[k], e = PREP_EXTRAS[k];
+      if (!x || (e.takingOn && !x.takingOn)) { bad.push("prep extras " + k); return; }
+      Object.keys(e.minhagim || {}).forEach(c => { if (!x.minhagim || !x.minhagim[c] || x.minhagim[c].length !== e.minhagim[c].length) bad.push(`prep extras ${k}: ${c}`); });
+    });
+    Object.keys(QUIZ_BANK).forEach(id => {
+      const x = QUIZ_BANK_ES[id];
+      if (!x || !x.question || !x.options || x.options.length !== QUIZ_BANK[id].options.length) bad.push("quiz " + id);
+    });
     return bad.join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {

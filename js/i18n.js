@@ -48,6 +48,8 @@ if (LANG !== "en") {
   document.write(`<script src="js/mitzvot-${LANG}.js"><\/script>`);  // the everyday mitzvot in LANG
   document.write(`<script src="js/content-${LANG}.js"><\/script>`);  // the day's content (occasions) in LANG
   document.write(`<script src="js/parsha-${LANG}.js"><\/script>`);   // the weekly portions' content in LANG
+  document.write(`<script src="js/prep-${LANG}.js"><\/script>`);     // the get-ready guides in LANG
+  document.write(`<script src="js/quiz-${LANG}.js"><\/script>`);     // the quiz in LANG
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG
@@ -107,7 +109,10 @@ function i18nOnlyNames(s) {
   const same = (d && d.__same) || [];
   let rest = i18nNames(s);
   // Longest first, so "Shabat Zajor" goes before "Shabat".
-  const known = same.concat(d && d.__names ? Object.values(d.__names) : []).sort((a, b) => b.length - a.length);
+  // The visitor's own city is a name too ("Horarios para Buenos Aires").
+  let city = null;
+  try { city = currentSettings && currentSettings.location && currentSettings.location.name; } catch (e) { /* not set up yet */ }
+  const known = same.concat(d && d.__names ? Object.values(d.__names) : [], city ? [city] : []).sort((a, b) => b.length - a.length);
   known.forEach(w => { rest = rest.split(w).join(" "); });
   return !/[A-Za-z]{2,}/.test(rest.replace(/\b(AM|PM)\b/g, ""));
 }
@@ -186,12 +191,12 @@ const I18N_SECTIONS = {
   "next-step": ".next-step",                           // your next step this week
   family: ".family-corner",                            // for the kids / teens
   newsletter: "#newsletter-container",
-  quiz: "#tl-quiz",
+  quiz: "#tl-quiz, details.tl-how--quiz",
   prep: ".ds-ready, .ds-sheet-overlay, .ds-sheet",      // "Get ready" guides
   print: ".ds-print",
   "mitzvah-of-day": "#tl-daily-mitzvah",
   // "How to do it" in the timeline — prayers and day guides (mitzvot: "mitzvot" below)
-  "tl-how": "details.tl-how:not(.tl-how--mitzvah):not(.tl-how--daily-mitzvah), .now-btn--primary:not(.now-btn--mitzvah)",
+  "tl-how": "details.tl-how:not(.tl-how--mitzvah):not(.tl-how--daily-mitzvah):not(.tl-how--quiz), .now-btn--primary:not(.now-btn--mitzvah)",
   mitzvot: "a[data-page='mitzvot'], details.tl-how--mitzvah, details.tl-how--daily-mitzvah, .now-btn--mitzvah",
   glossary: "a[data-page='glossary'], .sb-gloss",
   "parsha-summary": ".tr-summary, .tr-card--summary"

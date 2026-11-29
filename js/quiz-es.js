@@ -1,0 +1,47 @@
+/**
+ * quiz-es.js — the quiz bank (quiz.js) in Spanish, keyed by the same occasion ids.
+ * The options are in the same order as the English, so correctIndex stays the same.
+ * Loaded only in Spanish (i18n.js).
+ */
+var QUIZ_BANK_ES = {
+  "elul-general": { question: "¿Con qué compara Elul la enseñanza jasídica clásica?", options: ["Con un rey que camina por los campos, accesible para todos", "Con un tribunal cerrado", "Con un retiro en silencio", "Con una cuenta regresiva"] },
+  "selichot-start": { question: "Según la costumbre ashkenazí y de Jabad, ¿cuándo empiezan las Selijot?", options: ["En Rosh Jódesh Elul", "El Motzaé Shabat más cercano a Rosh Hashaná", "La noche de Yom Kipur", "La primera noche de Sucot"] },
+  "selichot-start-sephardi": { question: "Según la costumbre sefaradí, las Selijot se dicen cada noche a partir de…", options: ["Rosh Jódesh Elul", "Tishá BeAv", "Solo Érev Rosh Hashaná", "Shavuot"] },
+  "erev-rosh-hashana": { question: "¿Cuál es una costumbre común de Érev Rosh Hashaná?", options: ["Ayunar todo el día", "Hornear jalá redonda", "Fuegos artificiales", "Pintar huevos"] },
+  "rosh-hashana": { question: "¿Cuál es la mitzvá central de Rosh Hashaná?", options: ["Encender una janukiá", "Escuchar el shofar", "Comer en una sucá", "Leer la Meguilá"] },
+  "tzom-gedaliah": { question: "¿Qué recuerda el Ayuno de Guedaliá?", options: ["La partición del mar", "El asesinato de Guedaliá ben Ajikam", "La entrega de la Torá", "La inauguración del Segundo Templo"] },
+  "aseret-yemei-teshuva": { question: "¿Entre qué dos festividades van los Diez Días de Arrepentimiento?", options: ["Pésaj y Shavuot", "Rosh Hashaná y Yom Kipur", "Sucot y Janucá", "Purim y Pésaj"] },
+  "erev-yom-kippur": { question: "¿Qué dice la tradición judía sobre comer en Érev Yom Kipur?", options: ["Que se desaconseja", "Que se considera tan valioso como ayunar en Yom Kipur", "Que está prohibido después del mediodía", "Que es opcional y casi no se hace"] },
+  "yom-kippur": { question: "¿Cuántos rezos forman tradicionalmente parte de Yom Kipur?", options: ["Dos", "Tres", "Cinco", "Siete"] },
+  "erev-sukkot": { question: "¿Qué hay que revisar de las Cuatro Especies antes de Sucot?", options: ["Su precio", "Que sean aptas (kasher)", "Su edad", "Su país de origen"] },
+  "sukkot": { question: "¿Qué tiene que dejar pasar el techo de la sucá (sejaj)?", options: ["Solo la luz del sol", "La lluvia", "La vista de las estrellas", "Nada"] },
+  "hoshana-rabbah": { question: "Hoshaná Rabá se entiende tradicionalmente como el cierre final de…", options: ["La cuenta del Ómer", "El proceso de juicio que empezó en Rosh Hashaná", "Las Tres Semanas", "Los Nueve Días"] },
+  "shmini-atzeret": { question: "¿Qué dice el Midrash que expresa Sheminí Atzéret?", options: ["El pedido de quedarse un día más juntos", "Un día nacional de duelo", "Una fiesta de la cosecha solo para agricultores", "El comienzo de un nuevo ciclo de la Torá"] },
+  "simchat-torah": { question: "¿Qué pasa en Simjat Torá justo después de terminar Deuteronomio?", options: ["Un año de pausa en la lectura de la Torá", "Se vuelve a empezar enseguida desde Génesis 1:1", "Se pasa a los Profetas", "Se lee solo en traducción"] },
+  "chanukah": { question: "Según la tradición, ¿qué recuerda Janucá?", options: ["El aceite de un solo día que ardió ocho", "La entrega de la Torá", "La salida de Egipto", "La construcción de la sucá"] },
+  "tu-bishvat": { question: "¿Para qué se usaba históricamente Tu Bishvat?", options: ["Para calcular la fecha de Pésaj", "Para calcular la edad de los árboles frutales para el diezmo", "Para calcular el comienzo del mes lunar", "Para calcular la duración de un ayuno"] },
+  "taanit-esther": { question: "¿Qué recuerda Taanit Ester?", options: ["Los tres días de ayuno de Ester antes de presentarse ante el rey", "La caída de Jerusalén", "Cuando Moshé rompió las tablas", "La salida de Egipto"] },
+  "purim": { question: "¿Qué tiene de único el Libro de Ester entre los libros bíblicos?", options: ["Está escrito entero en arameo", "El nombre de Dios nunca aparece en él", "No tiene capítulos", "Lo escribió una mujer"] },
+  "erev-pesach": { question: "¿Qué se hace la noche antes de Érev Pésaj?", options: ["Bedikat Jametz, la búsqueda del jametz", "El Séder", "La cuenta del Ómer", "La Havdalá"] },
+  "pesach-seder-nights": { question: "¿Cuántas copas de vino forman parte del Séder?", options: ["Dos", "Tres", "Cuatro", "Seis"] },
+  "pesach-chol-hamoed": { question: "¿Qué describe «Jol Hamoed»?", options: ["Un día de ayuno", "Los días intermedios de una fiesta, con menos restricciones", "La primera noche de Pésaj", "Una fiesta exclusiva de Israel"] },
+  "pesach-last-days": { question: "¿Qué recuerdan los últimos días de Pésaj?", options: ["La entrega de la Torá", "La partición del Mar Rojo", "La construcción del Templo", "El comienzo de la cuenta del Ómer"] },
+  "sefirat-haomer": { question: "¿Qué dos festividades une la cuenta del Ómer?", options: ["Purim y Pésaj", "Pésaj y Shavuot", "Shavuot y Rosh Hashaná", "Sucot y Janucá"] },
+  "lag-baomer": { question: "¿El iortzait de qué sabio se recuerda en Lag Baómer?", options: ["Rabí Akiva", "Rabí Shimón bar Iojai", "Hilel", "Maimónides"] },
+  "erev-shavuot": { question: "¿Cuál es la costumbre popular la noche de Érev Shavuot?", options: ["Ayunar hasta la medianoche", "Quedarse despierto toda la noche estudiando Torá", "Construir una sucá", "Ayunar al día siguiente"] },
+  "shavuot": { question: "¿Qué libro bíblico se lee en Shavuot?", options: ["Ester", "Rut", "Jonás", "Lamentaciones"] },
+  "shiva-asar-btammuz": { question: "¿Qué período de duelo abre el 17 de Tamuz?", options: ["Los Diez Días de Arrepentimiento", "Las Tres Semanas", "El Ómer", "Jol Hamoed"] },
+  "three-weeks": { question: "Las Tres Semanas van del 17 de Tamuz hasta…", options: ["Rosh Hashaná", "Tishá BeAv", "Yom Kipur", "Sucot"] },
+  "tisha-bav": { question: "¿Qué hace a Tishá BeAv especialmente notable en la historia?", options: ["Los dos Templos fueron destruidos en esa misma fecha", "Es el único ayuno de dos días del año", "Siempre cae en Shabat", "Recuerda una victoria militar"] },
+  "asara-btevet": { question: "¿El comienzo de qué marca el Ayuno del 10 de Tevet?", options: ["El sitio babilónico de Jerusalén", "La salida de Egipto", "La construcción de la sucá", "La historia de Purim"] },
+  "pesach-sheni": { question: "¿Para qué era originalmente una fecha de recuperación Pésaj Shení?", options: ["Para quien no escuchó el shofar en Rosh Hashaná", "Para quien no trajo la ofrenda de Pésaj original", "Para quien se perdió Yom Kipur", "Para quien se perdió las Selijot"] },
+  "yom-hashoah": { question: "¿Qué recuerda Yom Hashoá?", options: ["La independencia de Israel", "A las víctimas del Holocausto", "La reunificación de Jerusalén", "La destrucción del Templo"] },
+  "yom-hazikaron": { question: "¿Justo antes de qué día está puesto a propósito Yom Hazikarón?", options: ["Yom Kipur", "Yom Haatzmaut (el Día de la Independencia de Israel)", "Tishá BeAv", "Shavuot"] },
+  "yom-haatzmaut": { question: "¿Qué marca Yom Haatzmaut?", options: ["La fundación del Estado de Israel en 1948", "La firma de la Declaración Balfour", "La Guerra de los Seis Días", "La fundación de Jerusalén"] },
+  "yom-yerushalayim": { question: "¿En qué año fue la reunificación de Jerusalén que recuerda Yom Yerushalayim?", options: ["1948", "1956", "1967", "1973"] },
+  "tu-bav": { question: "Junto con Yom Kipur, ¿qué día llama la Mishná el más feliz del año?", options: ["Tu BeAv", "Purim", "Simjat Torá", "Lag Baómer"] },
+  "erev-shabbat": { question: "¿Qué marca el comienzo real del Shabat?", options: ["La puesta del sol misma", "El encendido de velas antes de la puesta del sol", "La medianoche", "El final de la cena del viernes"] },
+  "shabbat": { question: "¿Cuántas categorías de trabajo creativo (melajá) se dejan de lado en Shabat?", options: ["10", "24", "39", "50"] },
+  "rosh-chodesh": { question: "¿Qué marca Rosh Jódesh?", options: ["El final de un ayuno", "El comienzo de un nuevo mes hebreo", "El comienzo de una nueva semana", "Una fiesta nacional"] },
+  "generic-weekday": { question: "Según la reflexión sobre los días comunes, ¿sobre qué está construida en realidad la mayor parte de la vida judía?", options: ["Solo sobre las grandes festividades", "Sobre actos pequeños, repetidos y cotidianos", "Sobre el ayuno", "Sobre ceremonias públicas"] }
+};

@@ -233,3 +233,16 @@ function buildMitzvahQuizQuestion(mitzvah, allMitzvot) {
     correctIndex: options.indexOf(mitzvah.title)
   };
 }
+
+// In another language, the questions and options come from quiz-<lang>.js (loaded by
+// i18n.js); the options keep their order, so correctIndex stays the same.
+(function quizLocalize() {
+  const tr = typeof i18nTable === "function" ? i18nTable("QUIZ_BANK") : null;
+  if (!tr) return;
+  Object.keys(QUIZ_BANK).forEach(id => {
+    const x = tr[id];
+    if (!x) return;
+    QUIZ_BANK[id] = Object.assign({}, QUIZ_BANK[id], { question: x.question, options: x.options });
+    i18nMark(x);
+  });
+})();
