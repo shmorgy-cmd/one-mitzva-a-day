@@ -46,6 +46,7 @@
 <script src="js/content.js"></script>
 <script src="js/prayers-es.js"></script>
 <script src="js/i18n-es.js"></script>
+<script src="js/i18n-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -563,6 +564,20 @@ async function run() {
       ["Finish eating chametz by 10:12.", "Termina de comer jametz antes de las 10:12."]
     ];
     return cases.filter(([a, b]) => es(a) !== b).map(([a]) => `${a} → ${es(a)}`).join("; ");
+  }]);
+  wordChecks.push(["Hebrew: numbers in letters, dates and sources as a Hebrew reader writes them", () => {
+    const d = I18N.he;
+    const part = s => { const o = he(s); return o != null ? o : s; };
+    const he = k => { if (typeof d[k] === "string") return d[k]; for (const [re, f] of d.__patterns) { const m = re.exec(k); if (!m) continue; const o = typeof f === "function" ? f(m, part, part) : f.replace(/\$(\d)/g, (x, i) => part(m[i])); if (o != null) return o; } return null; };
+    const cases = [
+      [heNum(5), "ה׳"], [heNum(15), "ט״ו"], [heNum(16), "ט״ז"], [heNum(19), "י״ט"], [heNum(30), "ל׳"], [heNum(5787), "תשפ״ז"],
+      [he("19 Kislev"), "י״ט בכסלו"], [he("1 Adar II"), "א׳ באדר ב׳"],
+      [he("Leviticus 3:1–17"), "ויקרא ג׳, א׳–י״ז"], [he("Talmud, Berakhot 60b"), "תלמוד בבלי, ברכות ס׳ ע״ב"],
+      [he("Shulchan Aruch, Orach Chaim 25–27"), "שולחן ערוך, אורח חיים כ״ה–כ״ז"],
+      [he("Wednesday: 4th aliyah (Leviticus 3:1–17)"), "יום רביעי: העלייה הרביעית (ויקרא ג׳, א׳–י״ז)"],
+      [he("in 11 days"), "בעוד 11 ימים"], [he("Until 16:36"), "עד 16:36"]
+    ];
+    return cases.filter(([a, b]) => a !== b).map(([a, b]) => `${a} ≠ ${b}`).join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {
     const seen = new Map();

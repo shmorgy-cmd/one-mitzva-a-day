@@ -15,10 +15,18 @@
  *  • The Spanish dictionary (i18n-es.js) is only loaded in Spanish.
  */
 
-const I18N_LANGS = { en: "English", es: "Español" };
+const I18N_LANGS = { en: "English", es: "Español", he: "עברית" };
 // Languages offered in Settings (and chosen automatically for a phone in that language).
+// Hebrew is in preview ("?lang=he") until it's fully translated.
 const I18N_RELEASED = ["en", "es"];
-const I18N = { es: null };
+const I18N = { es: null, he: null };
+// Right-to-left languages: the page is mirrored (css/style.css uses direction-neutral rules).
+const I18N_RTL = ["he"];
+// Each language's files (js/<name>-<lang>.js), loaded only in that language.
+const I18N_FILES = {
+  es: ["i18n", "glossary", "mitzvot", "content", "parsha", "prep", "quiz", "prayers"],
+  he: ["i18n"]
+};
 
 const LANG = (() => {
   const ok = (l) => !!I18N_LANGS[l];
@@ -41,16 +49,14 @@ const LANG = (() => {
 const LOCALE = LANG === "en" ? undefined : LANG;
 
 document.documentElement.lang = LANG;
+if (I18N_RTL.includes(LANG)) document.documentElement.dir = "rtl";
 if (LANG !== "en") {
-  // The dictionary, before the page's other scripts run (same-origin, during parsing).
-  document.write(`<script src="js/i18n-${LANG}.js"><\/script>`);
-  document.write(`<script src="js/glossary-${LANG}.js"><\/script>`); // the glossary's words in LANG
-  document.write(`<script src="js/mitzvot-${LANG}.js"><\/script>`);  // the everyday mitzvot in LANG
-  document.write(`<script src="js/content-${LANG}.js"><\/script>`);  // the day's content (occasions) in LANG
-  document.write(`<script src="js/parsha-${LANG}.js"><\/script>`);   // the weekly portions' content in LANG
-  document.write(`<script src="js/prep-${LANG}.js"><\/script>`);     // the get-ready guides in LANG
-  document.write(`<script src="js/quiz-${LANG}.js"><\/script>`);     // the quiz in LANG
-  document.write(`<script src="js/prayers-${LANG}.js"><\/script>`);  // the blessings' and prayers' words for LANG
+  // The dictionary and the content in LANG, before the page's other scripts run
+  // (same-origin, during parsing): i18n (the interface), glossary (its words),
+  // mitzvot (the everyday mitzvot), content (the day's occasions), parsha (the
+  // weekly portions), prep (the get-ready guides), quiz, prayers (the blessings'
+  // and prayers' words). A language lists only the files it has so far.
+  (I18N_FILES[LANG] || ["i18n"]).forEach(f => document.write(`<script src="js/${f}-${LANG}.js"><\/script>`));
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG
@@ -113,6 +119,9 @@ function i18nOnlyNames(s) {
   // The visitor's own city is a name too ("Horarios para Buenos Aires").
   let city = null;
   try { city = currentSettings && currentSettings.location && currentSettings.location.name; } catch (e) { /* not set up yet */ }
+  if (!city) { // pages without the settings panel: the saved city
+    try { const s = JSON.parse(localStorage.getItem("omad_settings_v1") || "{}"); city = s.location && s.location.name; } catch (e) { /* ignore */ }
+  }
   const known = same.concat(d && d.__names ? Object.values(d.__names) : [], city ? [city] : []).sort((a, b) => b.length - a.length);
   known.forEach(w => { rest = rest.split(w).join(" "); });
   return !/[A-Za-z]{2,}/.test(rest.replace(/\b(AM|PM)\b/g, ""));
@@ -244,10 +253,11 @@ if (LANG !== "en") {
 
 // --- Translating the page as it appears ---------------------------------------
 
-// Never translated: Hebrew, transliterations, user input, code.
+// Never translated: Hebrew, transliterations, user input, code. ("body [lang='he']": Hebrew
+// inside a page — a Hebrew page's own <html lang="he" dir="rtl"> is translated as usual.)
 // (.tr-en: the Torah translation, already in the reader's language from Sefaria.)
 // (.gl-term, .gl-card: glossary words and cards, already in the reader's language.)
-const I18N_SKIP = "script, style, code, pre, textarea, input, select, [lang='he'], [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes, .gl-term, .gl-card, .gl-today-chips, .gl-meaning";
+const I18N_SKIP = "script, style, code, pre, textarea, input, select, body [lang='he'], body [dir='rtl'], .hb-tr, [data-i18n-skip], .gl-pop, .tr-en, .tr-notes, .gl-term, .gl-card, .gl-today-chips, .gl-meaning";
 const I18N_SKIP_ATTRS = I18N_SKIP.replace("textarea, input, select, ", "");
 const I18N_ATTRS = ["placeholder", "aria-label", "title", "alt"];
 const i18nSeen = new WeakSet();

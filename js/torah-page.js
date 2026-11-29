@@ -203,7 +203,8 @@ async function initTorahPage() {
     if (fromClick) history.replaceState(null, "", torahPageHref(date, n === p.aliyaNum ? 0 : n));
     // On a phone the days scroll sideways: keep the chosen one in view.
     const b = buttons[n - 1];
-    days.scrollLeft = Math.max(0, b.offsetLeft - days.offsetLeft - (days.clientWidth - b.offsetWidth) / 2);
+    if (document.documentElement.dir === "rtl") b.scrollIntoView({ block: "nearest", inline: "center" });
+    else days.scrollLeft = Math.max(0, b.offsetLeft - days.offsetLeft - (days.clientWidth - b.offsetWidth) / 2);
 
     const ref = p.leyning[String(n)];
     reading.innerHTML = "";
@@ -225,12 +226,14 @@ async function initTorahPage() {
       lb.dataset.lang = v;
       langRow.appendChild(lb);
     });
+    // A Hebrew reader reads the Torah in Hebrew: no translation, no buttons.
+    const heOnly = typeof LANG !== "undefined" && LANG === "he";
     function applyLang() {
-      const lang = trGetLang();
+      const lang = heOnly ? "he" : trGetLang();
       textBox.dataset.lang = lang;
       langRow.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("lang-btn--active", b.dataset.lang === lang));
     }
-    card.appendChild(langRow);
+    if (!heOnly) card.appendChild(langRow);
     card.appendChild(textBox);
     applyLang();
     reading.appendChild(card);

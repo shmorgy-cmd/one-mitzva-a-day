@@ -237,7 +237,8 @@ async function renderDayStrip() {
 
   // On a phone the strip scrolls sideways: keep the viewed day in sight.
   const on = row.querySelector(".is-on");
-  if (on) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 8);
+  if (on && document.documentElement.dir === "rtl") on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  else if (on) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 8);
 }
 
 // ---------------------------------------------------------------------------

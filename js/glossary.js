@@ -91,7 +91,9 @@ function glBuild() {
   all.sort((a, b) => b.length - a.length); // longest first: "Lag BaOmer" before "Omer"
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]");
   // Letters include accented ones, so "Shabat" isn't found inside "Shabatón" and "Torá" ends cleanly.
-  GL_RE = new RegExp(`(^|[^A-Za-zÀ-ÿ'’])(${all.map(esc).join("|")})(?![A-Za-zÀ-ÿ])`, "gi");
+  // No words (a language whose glossary isn't translated yet): a pattern that never
+  // matches — an empty one would match the empty string, and the exec() loops never end.
+  GL_RE = all.length ? new RegExp(`(^|[^A-Za-zÀ-ÿ'’])(${all.map(esc).join("|")})(?![A-Za-zÀ-ÿ])`, "gi") : /(?!)/g;
 }
 
 function glEntry(id) { glBuild(); return GL_BY_ID.get(id) || null; }
@@ -422,7 +424,8 @@ function glPlace() {
   const vw = document.documentElement.clientWidth;
   const w = glPop.offsetWidth;
   const h = glPop.offsetHeight;
-  const left = Math.max(12, Math.min(r.left, vw - w - 12));
+  const rtl = document.documentElement.dir === "rtl"; // right-to-left: line up with the word's right edge
+  const left = Math.max(12, Math.min(rtl ? r.right - w : r.left, vw - w - 12));
   const below = window.innerHeight - r.bottom;
   const top = below < h + 16 && r.top > h + 16 ? r.top - h - 8 : r.bottom + 8;
   glPop.style.left = `${left + window.scrollX}px`;

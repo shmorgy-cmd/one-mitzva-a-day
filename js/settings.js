@@ -250,7 +250,7 @@ function languageChoice(settings) {
 }
 
 async function searchCities(query) {
-  const url = `${GEOCODE_BASE}?name=${encodeURIComponent(query)}&count=8&language=en&format=json`;
+  const url = `${GEOCODE_BASE}?name=${encodeURIComponent(query)}&count=8&language=${typeof LANG !== "undefined" ? LANG : "en"}&format=json`; // city names in the reader's language
   const res = await fetch(url);
   if (!res.ok) throw new Error("city search failed");
   const data = await res.json();
