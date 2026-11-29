@@ -16,7 +16,7 @@ const ES_ORD = (n) => `${n}.ª`;
 const ES_LIST = (s, part) => s.split(" · ").map(x => part(x)).join(" · ");
 
 I18N.es = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "parsha-summary", "prep", "quiz", "prayers", "tl-how"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "parsha-summary", "prep", "quiz", "prayers", "tl-how", "print"],
 
   // Paragraphs translated whole (data-i18n-html), because of markup mid-sentence.
   __html: {
@@ -1683,3 +1683,104 @@ Object.assign(I18N.es, { "Shabbat Machar Chodesh": "Shabat Majar Jódesh" });
 I18N.es.__patterns.push([/^(.+) occurring after 17 Tammuz$/, (m, p) => `${p(m[1])}, después del 17 de Tamuz`]);
 Object.assign(I18N.es, { "Habakkuk": "Habacuc", "Zephaniah": "Sofonías", "Haggai": "Hageo", "Nahum": "Nahúm" });
 I18N.es.__patterns.push([/^(Shabbat \S+) \(with (.+)\)$/, (m, p) => `${p(m[1])} (con ${p(m[2])})`]);
+
+// --- Phase 5c: the printable sheet for Shabbat / Yom Tov (print.js) --------------------------
+Object.assign(I18N.es, {
+  // The preview
+  "Printable sheet preview": "Vista previa de la hoja para imprimir",
+  "Printable sheet": "Hoja para imprimir",
+  "Print": "Imprimir",
+  "Close": "Cerrar",
+  "Preparing your sheet…": "Preparando tu hoja…",
+  "No Shabbat or Yom Tov found in the next two weeks.": "No hay Shabat ni Yom Tov en las próximas dos semanas.",
+  "Couldn't build the sheet right now — please check your connection and try again.": "No se pudo preparar la hoja ahora — revisa tu conexión y vuelve a intentarlo.",
+  // Page 1
+  "Shabbat Shalom ✨": "Shabat Shalom ✨",
+  "Chag Sameach ✨": "Jag Saméaj ✨",
+  "{weekday} night, {date}": "{weekday} por la noche, {date}",
+  "Set your city for times": "Elige tu ciudad para ver los horarios",
+  "Set your city in Settings to print candle-lighting and Havdalah times.": "Elige tu ciudad en Ajustes para imprimir los horarios del encendido de velas y de la Havdalá.",
+  "Shabbat candle lighting": "Encendido de velas de Shabat",
+  "Shabbat ends · Havdalah": "Termina Shabat · Havdalá",
+  "Holiday ends · Havdalah": "Termina la fiesta · Havdalá",
+  "Lighting the candles": "El encendido de las velas",
+  "Light the candles before the time above, then cover your eyes and say:": "Enciende las velas antes de la hora de arriba, después cúbrete los ojos y di:",
+  "A quiet moment to add your own prayer — for family, health and peace.": "Un momento tranquilo para agregar tu propio rezo — por la familia, la salud y la paz.",
+  "Kiddush, washing & challah": "Kidush, lavado de manos y jalá",
+  "{date} night — Shabbat Kiddush": "{date} por la noche — Kidush de Shabat",
+  "{date} night — Yom Tov Kiddush with Havdalah": "{date} por la noche — Kidush de Yom Tov con Havdalá",
+  "{date} night — Yom Tov Kiddush": "{date} por la noche — Kidush de Yom Tov",
+  "{date} night — Havdalah": "{date} por la noche — Havdalá",
+  "Vayechulu (Genesis 2:1–3)": "Vaijulú (Génesis 2:1–3)",
+  "Blessing over wine: borei pri hagafen": "Berajá sobre el vino: boré perí haguefen",
+  "Kiddush blessing: '…mekadesh haShabbat'": "Berajá del Kidush: «…mekadesh hashabat»",
+  "Wine, then the festival Kiddush": "El vino, y después el Kidush de la fiesta",
+  "Blessing over a flame (look at two candles' light — don't light a new one)": "Berajá sobre una llama (mira la luz de dos velas — no enciendas una nueva)",
+  "Havdalah blessing ending 'bein kodesh l'kodesh'": "La berajá de la Havdalá que termina «bein kódesh lekódesh»",
+  "Shehecheyanu": "Shehejeyanu",
+  "Remembered as 'YaKNeHaZ': Yayin, Kiddush, Ner, Havdalah, Zman": "Se recuerda como «Iaknehaz»: Iáin (vino), Kidush, Ner (vela), Havdalá, Zmán (Shehejeyanu)",
+  "Vayechulu, then the festival Kiddush with Shabbat added": "Vaijulú, y después el Kidush de la fiesta con los agregados de Shabat",
+  "Blessing over wine, then the festival Kiddush": "Berajá sobre el vino, y después el Kidush de la fiesta",
+  "Apple dipped in honey after HaMotzi (first night)": "Manzana con miel después de Hamotzí (la primera noche)",
+  "Daytime Kiddush (before the lunch meal)": "Kidush del día (antes del almuerzo)",
+  "Shabbat: V'shamru (Exodus 31:16–17), then borei pri hagafen": "Shabat: Veshamrú (Éxodo 31:16–17), y después boré perí haguefen",
+  "Yom Tov: a few verses about the festivals, then borei pri hagafen": "Yom Tov: unos versículos sobre las fiestas, y después boré perí haguefen",
+  "Washing the hands": "El lavado de manos",
+  "Over the challah": "Sobre la jalá",
+  "At the table": "En la mesa",
+  "At the table: {parsha} in a few lines": "En la mesa: {parsha} en pocas líneas",
+  "\"{text}\" — {ref}": "«{text}» — {ref}",
+  "A thought:": "Una idea:",
+  "What was the best moment of your week?": "¿Cuál fue el mejor momento de tu semana?",
+  "What are you grateful for at this table?": "¿Por qué estás agradecido en esta mesa?",
+  "What does this holiday mean to you?": "¿Qué significa esta fiesta para ti?",
+  "What does Shabbat mean to you?": "¿Qué significa Shabat para ti?",
+  "In the prayers": "En los rezos",
+  "Shabbat prayers — no tefillin": "Rezos de Shabat — sin tefilín",
+  "Yom Tov prayers — no tefillin": "Rezos de Yom Tov — sin tefilín",
+  "{day}: {title}": "{day}: {title}",
+  "{day} night: {title}": "{day} por la noche: {title}",
+  "Blessing over wine (borei pri hagafen)": "Berajá sobre el vino (boré perí haguefen)",
+  "Blessing over fragrant spices (borei minei v'samim)": "Berajá sobre las especias aromáticas (boré miné vesamim)",
+  "Blessing over the braided candle's flame (borei me'orei ha'esh)": "Berajá sobre la llama de la vela trenzada (boré meoré haesh)",
+  "Havdalah blessing: '…hamavdil bein kodesh l'chol'": "Berajá de la Havdalá: «…hamavdil bein kódesh lejol»",
+  "After a Yom Tov that ends on a weekday: wine and the Havdalah blessing only — no spices or candle": "Después de un Yom Tov que termina en día de semana: solo el vino y la berajá de la Havdalá — sin especias ni vela",
+  "No Shehecheyanu on the last days of Pesach": "En los últimos días de Pésaj no se dice Shehejeyanu",
+  "a starting point for learning — ask your rabbi": "un punto de partida para aprender — pregúntale a tu rabino",
+  "Page {n} of 2": "Página {n} de 2",
+  // Page 2: kids
+  "Kids' corner 🎈": "El rincón de los chicos 🎈",
+  "Shabbat is here!": "¡Llegó Shabat!",
+  "For the Shabbat table": "Para la mesa de Shabat",
+  "For the holiday table": "Para la mesa de la fiesta",
+  "This week's word": "La palabra de la semana",
+  "The story": "La historia",
+  "Can you answer?": "¿Puedes responder?",
+  "What was your favorite part of this week?": "¿Qué fue lo que más te gustó de esta semana?",
+  "My Shabbat checklist": "Mi lista para Shabat",
+  "My holiday checklist": "Mi lista para la fiesta",
+  "🕯️ Candles": "🕯️ Velas",
+  "🍞 Challah": "🍞 Jalá",
+  "🍇 Grape juice": "🍇 Jugo de uva",
+  "🌸 Flowers": "🌸 Flores",
+  "🍽️ Set the table": "🍽️ Poner la mesa",
+  "🪙 Tzedakah": "🪙 Tzedaká",
+  "Before Shabbat, many families put a coin in the tzedakah box — a little kindness to start the day of rest.": "Antes de Shabat, muchas familias ponen una moneda en la alcancía de tzedaká — una pequeña bondad para empezar el día de descanso.",
+  "Draw it!": "¡Dibújalo!",
+  "Your drawing here": "Tu dibujo aquí",
+  "Draw your family's Shabbat table.": "Dibuja la mesa de Shabat de tu familia.",
+  "Draw your family's holiday table.": "Dibuja la mesa de la fiesta de tu familia.",
+  "This week's mitzvah: {title}": "La mitzvá de la semana: {title}",
+  "Shabbat Shalom!": "¡Shabat Shalom!",
+  "Chag Sameach!": "¡Jag Saméaj!"
+});
+
+I18N.es.__patterns.push(
+  [/^Happy (.+)!$/, (m, p) => `¡Feliz ${p(m[1])}!`],
+  [/^For the (Shabbat|holiday) table · Parshat (.+)$/, (m, p) => `Para la mesa ${m[1] === "Shabbat" ? "de Shabat" : "de la fiesta"} · Parashat ${p(m[2])}`],
+  // "Pesach · jue, 22 abr" (the print button's label: a name and a date already in Spanish)
+  [/^(.+) · ((?:lun|mar|mié|jue|vie|sáb|dom)\.?, .+)$/, (m, p) => `${p(m[1])} · ${m[2]}`],
+  // Torah references: "Exodus 13:17-15:26; Numbers 28:19-25"
+  [/^(?:I{1,2} )?[A-Z][a-z]+(?: [A-Z][a-z]+)? \d+:\d.*$/, (m, p) => m[0].split("; ").map(r => esBibleRefs(r, p)).join("; ")]
+);
+Object.assign(I18N.es, { "Happy Yom Kippur!": "¡Gmar jatimá tová!" });

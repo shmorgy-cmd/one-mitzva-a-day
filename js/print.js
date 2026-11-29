@@ -74,16 +74,16 @@ function kiddushHavdalahOutlines(events, block) {
   const isYK = events.some(e => /^Yom Kippur$/.test(e.title) && block.days.some(d => daysBetween(e.date, d) === 0));
 
   block.days.forEach((d, i) => {
-    const label = `${shortDate(addDays(d, -1))} night`;
+    const label = shortDate(addDays(d, -1));
     const prev = i > 0 ? block.days[i - 1] : null;
     if (isYK && isYT(d) && events.some(e => /^Yom Kippur$/.test(e.title) && daysBetween(e.date, d) === 0)) return; // no Kiddush on Yom Kippur
     if (d.getDay() === 6 && !isYT(d)) {
-      out.push({ label: `${label} — Shabbat Kiddush`, steps: ["Vayechulu (Genesis 2:1–3)", "Blessing over wine: borei pri hagafen", "Kiddush blessing: '…mekadesh haShabbat'"] });
+      out.push({ label: t("{date} night — Shabbat Kiddush", { date: label }), steps: ["Vayechulu (Genesis 2:1–3)", "Blessing over wine: borei pri hagafen", "Kiddush blessing: '…mekadesh haShabbat'"] });
     } else if (isYT(d) && prev && prev.getDay() === 6) {
       // Yom Tov beginning on Saturday night: Kiddush also does Havdalah for Shabbat.
-      out.push({ label: `${label} — Yom Tov Kiddush with Havdalah`, steps: ["Wine, then the festival Kiddush", "Blessing over a flame (look at two candles' light — don't light a new one)", "Havdalah blessing ending 'bein kodesh l'kodesh'", isPesachLastDays ? "No Shehecheyanu on the last days of Pesach" : "Shehecheyanu", "Remembered as 'YaKNeHaZ': Yayin, Kiddush, Ner, Havdalah, Zman"] });
+      out.push({ label: t("{date} night — Yom Tov Kiddush with Havdalah", { date: label }), steps: ["Wine, then the festival Kiddush", "Blessing over a flame (look at two candles' light — don't light a new one)", "Havdalah blessing ending 'bein kodesh l'kodesh'", isPesachLastDays ? "No Shehecheyanu on the last days of Pesach" : "Shehecheyanu", "Remembered as 'YaKNeHaZ': Yayin, Kiddush, Ner, Havdalah, Zman"] });
     } else if (isYT(d)) {
-      out.push({ label: `${label} — Yom Tov Kiddush`, steps: [
+      out.push({ label: t("{date} night — Yom Tov Kiddush", { date: label }), steps: [
         d.getDay() === 6 ? "Vayechulu, then the festival Kiddush with Shabbat added" : "Blessing over wine, then the festival Kiddush",
         isPesachLastDays ? "No Shehecheyanu on the last days of Pesach" : "Shehecheyanu",
         ...(isRH ? ["Apple dipped in honey after HaMotzi (first night)"] : [])
@@ -104,7 +104,8 @@ function kiddushHavdalahOutlines(events, block) {
   const nextIsYT = events.some(e => e.yomtov && daysBetween(e.date, addDays(last, 1)) === 0);
   if (!nextIsYT) {
     out.push({
-      label: `${shortDate(last)} night — Havdalah`,
+      havdalah: true,
+      label: t("{date} night — Havdalah", { date: shortDate(last) }),
       steps: endsSat
         ? ["Blessing over wine (borei pri hagafen)", "Blessing over fragrant spices (borei minei v'samim)", "Blessing over the braided candle's flame (borei me'orei ha'esh)", "Havdalah blessing: '…hamavdil bein kodesh l'chol'"]
         : ["After a Yom Tov that ends on a weekday: wine and the Havdalah blessing only — no spices or candle"]
@@ -122,6 +123,12 @@ function pEl(tag, cls, text) {
   return e;
 }
 
+/** A line put together from parts that are already in the reader's language (t(), dates): not to be translated again. */
+function ppDone(s) {
+  if (LANG !== "en") i18nMark(s);
+  return s;
+}
+
 /** A colored box with an icon and a title. */
 function ppBox(icon, title, tone, full) {
   const box = pEl("section", `pp-box pp-${tone}${full ? " pp-full" : ""}`);
@@ -132,9 +139,9 @@ function ppBox(icon, title, tone, full) {
   return box;
 }
 
-/** A blessing in Hebrew, transliteration and English. */
+/** A blessing in Hebrew, transliteration and its meaning (in the reader's language: localPrayer, ui.js). */
 function ppBlessing(key, label) {
-  const b = blessingText(key);
+  const b = localPrayer(blessingText(key));
   if (!b) return null;
   const wrap = pEl("div", "pp-bless");
   if (label) wrap.appendChild(pEl("div", "pp-when", label));
@@ -142,7 +149,9 @@ function ppBlessing(key, label) {
   he.lang = "he";
   he.dir = "rtl";
   wrap.appendChild(he);
-  wrap.appendChild(pEl("div", "pp-tr", b.tr));
+  const tr = pEl("div", "pp-tr", b.tr);
+  tr.setAttribute("data-i18n-skip", ""); // transliteration: already written for the reader
+  wrap.appendChild(tr);
   wrap.appendChild(pEl("div", "pp-en", b.en));
   return wrap;
 }
@@ -178,8 +187,8 @@ async function buildPrintSheet(from) {
   const hebLine = [parashatEvt && parashatEvt.hebrew, heb[1] ? `${heb[1].hebrew || ""}` : ""].filter(Boolean).join(" · ");
   if (hebLine) { const he = pEl("div", "pp-he", hebLine); he.lang = "he"; he.dir = "rtl"; hLeft.appendChild(he); }
   const last = block.days[block.days.length - 1];
-  const nightOf = (d) => `${d.toLocaleDateString(LOCALE, { weekday: "long" })} night, ${d.toLocaleDateString(LOCALE, { month: "long", day: "numeric" })}`;
-  hLeft.appendChild(pEl("div", "pp-dates", `${nightOf(block.erev)} – ${nightOf(last)}`));
+  const nightOf = (d) => t("{weekday} night, {date}", { weekday: d.toLocaleDateString(LOCALE, { weekday: "long" }), date: d.toLocaleDateString(LOCALE, { month: "long", day: "numeric" }) });
+  hLeft.appendChild(pEl("div", "pp-dates", ppDone(`${nightOf(block.erev)} – ${nightOf(last)}`)));
   head.appendChild(hLeft);
 
   const timesBox = pEl("div", "pp-times");
@@ -189,7 +198,7 @@ async function buildPrintSheet(from) {
     const row = pEl("div", "pp-trow");
     row.appendChild(pEl("span", "pp-tic", PP_TIME_ICONS[e.category] || "⏳"));
     const txt = pEl("div");
-    txt.appendChild(pEl("small", null, `${timedEventLabel(e)} · ${d.toLocaleDateString(LOCALE, { weekday: "short" })}`));
+    txt.appendChild(pEl("small", null, ppDone(`${t(timedEventLabel(e))} · ${d.toLocaleDateString(LOCALE, { weekday: "short" })}`)));
     txt.appendChild(pEl("b", null, fmtClock(e.time)));
     row.appendChild(txt);
     timesBox.appendChild(row);
@@ -215,10 +224,10 @@ async function buildPrintSheet(from) {
   // Kiddush, washing, challah
   const outlines = kiddushHavdalahOutlines(events, block);
   const meal = ppBox("🍷", "Kiddush, washing & challah", "sky");
-  outlines.filter(o => !/Havdalah$/.test(o.label)).forEach(o => {
+  outlines.filter(o => !o.havdalah).forEach(o => {
     const b = pEl("div", "pp-bless");
     b.appendChild(pEl("div", "pp-when", o.label));
-    b.appendChild(pEl("div", "pp-en", o.steps.join(" → ")));
+    b.appendChild(pEl("div", "pp-en", ppDone(o.steps.map(s => t(s)).join(" → "))));
     meal.appendChild(b);
   });
   const wash = ppBlessing("netilatYadayim", "Washing the hands");
@@ -228,21 +237,22 @@ async function buildPrintSheet(from) {
   grid1.appendChild(meal);
 
   // At the table
-  const table = ppBox("📖", parshaName ? `At the table: ${parshaName} in a few lines` : "At the table", "gold", true);
+  const table = ppBox("📖", parshaName ? t("At the table: {parsha} in a few lines", { parsha: t(parshaName) }) : "At the table", "gold", true);
   let sefaria = null;
   if (content) {
     (content.parts || [content]).forEach(c => table.appendChild(pEl("p", null, c.summary)));
-    const q = pEl("div", "pp-quote", `"${content.quote.text}" — ${content.quote.ref}`);
+    const q = pEl("div", "pp-quote", t("\"{text}\" — {ref}", { text: content.quote.text, ref: content.quote.ref }));
     table.appendChild(q);
-    const t = pEl("p");
-    t.appendChild(pEl("b", null, "A thought: "));
-    t.appendChild(document.createTextNode(content.thought));
-    table.appendChild(t);
+    const th = pEl("p");
+    th.appendChild(pEl("b", null, "A thought: "));
+    th.appendChild(document.createTextNode(content.thought));
+    table.appendChild(th);
     const ol = pEl("ol", "pp-qs");
     content.questions.forEach(x => ol.appendChild(pEl("li", null, x)));
     table.appendChild(ol);
   } else {
-    if (saturday) sefaria = await loadParshaSummary(saturday, israel);
+    // Sefaria's portion summary is English only.
+    if (saturday && LANG === "en") sefaria = await loadParshaSummary(saturday, israel);
     const mitzvahT = getMitzvahForDate(block.days[0], currentProfile);
     if (sefaria && sefaria.summary) table.appendChild(pEl("p", null, sefaria.summary));
     table.appendChild(pEl("p", "pp-quote", mitzvahT.inspiration));
@@ -261,8 +271,8 @@ async function buildPrintSheet(from) {
     if (!heb[i]) continue;
     const r = getPrayerChanges({ date: allDays[i], heb: heb[i], hebTomorrow: heb[i + 1] || null, israel, events, community });
     const day = allDays[i].toLocaleDateString(LOCALE, { weekday: "short" });
-    if (i > 0) r.today.forEach(it => plist.appendChild(pEl("li", null, `${day}: ${it.title}`)));
-    r.tonight.forEach(it => plist.appendChild(pEl("li", null, `${day} night: ${it.title}`)));
+    if (i > 0) r.today.forEach(it => plist.appendChild(pEl("li", null, t("{day}: {title}", { day, title: t(it.title) }))));
+    r.tonight.forEach(it => plist.appendChild(pEl("li", null, t("{day} night: {title}", { day, title: t(it.title) }))));
   }
   if (!block.days.some(d => d.getDay() !== 6 && !events.some(e => e.yomtov && daysBetween(e.date, d) === 0))) {
     plist.insertBefore(pEl("li", null, `${isYomTov ? "Yom Tov" : "Shabbat"} prayers — no tefillin`), plist.firstChild);
@@ -270,17 +280,17 @@ async function buildPrintSheet(from) {
   const torahRef = parashatEvt && parashatEvt.leyning && parashatEvt.leyning.torah;
   if (parshaName) plist.appendChild(pEl("li", null, `Torah reading: ${parshaName}${torahRef ? ` (${torahRef})` : ""}`));
   block.days.forEach(d => events.filter(e => e.yomtov && e.leyning && e.leyning.torah && daysBetween(e.date, d) === 0)
-    .forEach(e => plist.appendChild(pEl("li", null, `${e.title}: ${e.leyning.torah}`))));
+    .forEach(e => plist.appendChild(pEl("li", null, ppDone(`${t(e.title)}: ${t(e.leyning.torah)}`)))));
   prayers.appendChild(plist);
   grid1.appendChild(prayers);
 
   // Havdalah
-  const hav = outlines.find(o => /Havdalah$/.test(o.label));
+  const hav = outlines.find(o => o.havdalah);
   if (hav) {
     const havEvt = timed.find(t => t.e.category === "havdalah");
-    const hb = ppBox("✨", `Havdalah${havEvt ? ` · ${fmtClock(havEvt.e.time)}` : ""}`, "sky");
+    const hb = ppBox("✨", ppDone(`${t("Havdalah")}${havEvt ? ` · ${fmtClock(havEvt.e.time)}` : ""}`), "sky");
     const ol = pEl("ol");
-    hav.steps.forEach(s => ol.appendChild(pEl("li", null, s)));
+    hav.steps.forEach(s => ol.appendChild(pEl("li", null, t(s))));
     hb.appendChild(ol);
     grid1.appendChild(hb);
   }
@@ -343,7 +353,7 @@ async function buildPrintSheet(from) {
   draw.appendChild(pEl("div", "pp-draw", "Your drawing here"));
   grid2.appendChild(draw);
 
-  const mz = ppBox("🌟", `This week's mitzvah: ${mitzvah.title}`, "mint", true);
+  const mz = ppBox("🌟", t("This week's mitzvah: {title}", { title: mitzvah.title }), "mint", true);
   mz.appendChild(pEl("p", null, mitzvah.intro));
   grid2.appendChild(mz);
   p2.appendChild(ppFooter(isYomTov ? "Chag Sameach!" : "Shabbat Shalom!", 2));
@@ -358,7 +368,7 @@ function ppFooter(text, n) {
   l.appendChild(pEl("b", null, "One Mitzva a Day"));
   l.appendChild(document.createTextNode(` · ${text}`));
   f.appendChild(l);
-  f.appendChild(pEl("span", null, `Page ${n} of 2`));
+  f.appendChild(pEl("span", null, t("Page {n} of 2", { n })));
   return f;
 }
 
@@ -408,7 +418,7 @@ async function openPrintPreview(from) {
       return;
     }
     page.appendChild(built.sheet);
-    bar.firstChild.textContent = `Printable sheet · ${built.title}`;
+    bar.firstChild.textContent = ppDone(`${t("Printable sheet")} · ${t(built.title)}`);
   } catch (e) {
     console.error(e);
     page.innerHTML = "";
