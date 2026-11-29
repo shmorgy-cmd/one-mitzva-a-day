@@ -44,6 +44,7 @@
 <script src="js/parsha-content.js"></script>
 <script src="js/content-es.js"></script>
 <script src="js/content.js"></script>
+<script src="js/prayers-es.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -521,6 +522,32 @@ async function run() {
       if (!x || !x.question || !x.options || x.options.length !== QUIZ_BANK[id].options.length) bad.push("quiz " + id);
     });
     return bad.join("; ");
+  }]);
+  wordChecks.push(["Prayer words in Spanish: every blessing and prayer text (all its variants) has Spanish", () => {
+    const bad = new Set();
+    const need = (s, where) => { if (s && esPrayerText(s) == null) bad.add(`${where}: ${s.slice(0, 50)}`); };
+    Object.keys(BLESSINGS).forEach(k => { const b = blessingText(k); need(b.name, k); need(b.en, k); });
+    const comms = [null, "ashkenazi", "sefard", "sephardi", "chabad", "litvish", "other"];
+    const fests = [null, "roshChodesh", "roshHashana", "pesach", "shavuot", "sukkot", "shminiAtzeret"];
+    const variants = [{}];
+    comms.forEach(c => fests.forEach(f => [false, true].forEach(b => variants.push({ community: c, festival: f, half: b, shabbat: b, havdalah: b, afterShabbat: b, afterYomKippur: b, shehecheyanu: b, occasion: b ? "chanukah" : "purim" }))));
+    for (let d = 1; d <= 49; d++) variants.push({ day: d });
+    Object.keys(BLESSINGS).forEach(k => variants.push({ key: k }));
+    Object.keys(PRAYER_TEXTS).forEach(key => {
+      for (const o of variants) {
+        const t = getPrayerText(key, o);
+        if (!t) continue;
+        need(t.name, key); need(t.note, key); need(t.sefariaFail, key);
+        (t.sefariaLabels || []).forEach(x => need(x, key));
+        (t.lines || []).forEach(l => { if (l) { need(l.en, key); need(l.label, key); } });
+        if (typeof PRAYER_TEXTS[key] !== "function") break;
+      }
+    });
+    return [...bad].slice(0, 12).join("; ");
+  }]);
+  wordChecks.push(["Spanish transliteration: j for ch, e for the short vowel, the standard opening", () => {
+    const cases = [["Baruch atah Adonai, Eloheinu melech ha'olam,", "Baruj Atá Adonai, Elohenu Mélej haolam,"], ["l'hadlik ner shel Shabbat", "lehadlik ner shel Shabbat"], ["v'kiy'manu", "vekiyemanu"], ["Chanukah", "Janukah"], ["she'asah nisim", "sheasah nisim"], ["l'olam va'ed", "leolam vaed"]];
+    return cases.filter(([a, b]) => esTranslit(a) !== b).map(([a, b]) => `${a} → ${esTranslit(a)}`).join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {
     const seen = new Map();

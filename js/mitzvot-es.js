@@ -13,7 +13,8 @@ function MZ(id, title, subtitle, intro, steps, inspiration) {
 MZ("modeh-ani", "Modé Aní",
   "Las primeras palabras del día, dichas apenas abres los ojos",
   "Antes de poner los pies en el piso, antes de lavarte o incluso de despertarte del todo — Modé Aní está pensado para ser lo primero que sale de tu boca. No contiene el nombre de Dios, y justamente por eso se puede decir de inmediato, incluso con las manos sin lavar, antes que cualquier otra cosa.",
-  ["Se dice acostado en la cama, apenas te despiertas, antes de levantarte.",
+  ["Las palabras están abajo, en hebreo con su traducción — pasa el cursor o toca el hebreo para verlo en letras latinas.",
+   "Se dice acostado en la cama, apenas te despiertas, antes de levantarte.",
    "No hace falta ninguna postura ni preparación especial — está pensado para ser inmediato y espontáneo.",
    "Las mujeres dicen «Modá aní»."],
   "Fíjate en lo que no dice: nada sobre el día que viene, nada de planes ni preocupaciones. Solo gratitud por haberte despertado. Pase lo que pase hoy, el día empieza desde un «gracias» — pruébalo mañana a la mañana, antes de agarrar el celular.");

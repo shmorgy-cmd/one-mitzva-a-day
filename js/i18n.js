@@ -50,6 +50,7 @@ if (LANG !== "en") {
   document.write(`<script src="js/parsha-${LANG}.js"><\/script>`);   // the weekly portions' content in LANG
   document.write(`<script src="js/prep-${LANG}.js"><\/script>`);     // the get-ready guides in LANG
   document.write(`<script src="js/quiz-${LANG}.js"><\/script>`);     // the quiz in LANG
+  document.write(`<script src="js/prayers-${LANG}.js"><\/script>`);  // the blessings' and prayers' words for LANG
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG

@@ -12,7 +12,7 @@
  * Bump CACHE_VERSION whenever app files change so visitors get the update.
  */
 
-const CACHE_VERSION = "v88";
+const CACHE_VERSION = "v89";
 
 // For visitors who opted in to OneSignal messages, OneSignal registers this same
 // file with its own query parameters (appId, sdkVersion…) — only then is its
@@ -42,6 +42,7 @@ const APP_FILES = [
   "js/parsha-es.js",
   "js/prep-es.js",
   "js/quiz-es.js",
+  "js/prayers-es.js",
   "js/config.js",
   "js/integrations.js",
   "js/icons.js",

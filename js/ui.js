@@ -121,6 +121,36 @@ function transliterationHint() {
   return p;
 }
 
+/** In another language: a blessing's or prayer text's names, notes, labels and
+ *  meaning in LANG, and the transliteration written for its readers
+ *  (prayers-<lang>.js). The Hebrew never changes. English: returned as it is.
+ *  A piece with no translation stays English, so the page's check reports it. */
+function localPrayer(t) {
+  if (!t || typeof LANG === "undefined" || LANG !== "es" || typeof esPrayerText !== "function") return t;
+  const tx = (s) => {
+    if (!s) return s;
+    const r = esPrayerText(s);
+    if (r == null) return s;
+    i18nMark(r);
+    return r;
+  };
+  const line = (l) => l && Object.assign({}, l, { en: tx(l.en), label: tx(l.label), tr: l.tr ? esTranslit(l.tr) : l.tr });
+  return Object.assign({}, t, {
+    name: tx(t.name), note: tx(t.note), sefariaFail: tx(t.sefariaFail),
+    sefariaLabels: t.sefariaLabels && t.sefariaLabels.map(tx),
+    en: tx(t.en), tr: t.tr ? esTranslit(t.tr) : t.tr,
+    lines: t.lines && t.lines.map(line)
+  });
+}
+
+/** Sefaria's translation to ask for, for a Bible passage: the Spanish Tanaj in Spanish
+ *  (the siddur texts have no Spanish — they show in Hebrew). */
+function sefariaVersionParam(ref) {
+  if (typeof LANG === "undefined" || LANG !== "es") return "";
+  if (/^Siddur/.test(ref)) return "";
+  return `&ven=${encodeURIComponent("Tanaj Español, trans. Rav Yehuda Ribco, 2026 [es]")}`;
+}
+
 /** One line of a blessing or prayer: the Hebrew first; its transliteration shows
  *  on hover (computers) or when the Hebrew is tapped (phones); then the English. */
 function renderHebrewLine(line, audioId) {
@@ -136,7 +166,7 @@ function renderHebrewLine(line, audioId) {
   wrap.appendChild(row);
   if (line.tr) {
     const tr = el("p", "hb-tr", line.tr);
-    tr.lang = "en";
+    tr.lang = typeof LANG !== "undefined" ? LANG : "en";
     he.tabIndex = 0;
     he.setAttribute("role", "button");
     he.setAttribute("aria-expanded", "false");
@@ -157,7 +187,7 @@ function renderHebrewLine(line, audioId) {
 
 /** A single blessing by its BLESSINGS key (name, then the line). */
 function renderBlessing(key) {
-  const b = blessingText(key);
+  const b = localPrayer(blessingText(key));
   if (!b) return null;
   const box = el("div", "dg-blessing");
   box.appendChild(el("p", "dg-blessing-name", b.name));
@@ -191,7 +221,7 @@ function sefariaHebrew(s) {
 /** One prayer in Hebrew, transliteration and English. Short ones are shown open;
  *  long ones (and everything when `collapsed`) start closed behind "Show the words". */
 function renderPrayerText(ref, collapsed) {
-  const t = getPrayerText(ref.key, ref.opts);
+  const t = localPrayer(getPrayerText(ref.key, ref.opts));
   if (!t) return null;
   const box = el("details", "pt-box");
   if (!t.long && !collapsed) box.open = true;
@@ -209,21 +239,29 @@ function renderPrayerText(ref, collapsed) {
   });
   if (t.sefaria) {
     const holder = el("div", "pt-sefaria");
-    holder.appendChild(el("p", "pt-note", "Loading the text from Sefaria…"));
+    const say = (s) => (typeof window.t === "function" ? window.t(s) : s); // `t` here is the prayer text
+    holder.appendChild(el("p", "pt-note", say("Loading the text from Sefaria…")));
     box.appendChild(holder);
     let loaded = false;
     const load = async () => {
       if (loaded) return;
       loaded = true;
       try {
-        const parts = await Promise.all(t.sefaria.map(r => fetchJSON(`${SEFARIA_BASE}/${r}?context=0&commentary=0`)));
+        const parts = await Promise.all(t.sefaria.map(r => fetchJSON(`${SEFARIA_BASE}/${r}?context=0&commentary=0${sefariaVersionParam(r)}`)));
         holder.innerHTML = "";
+        // In Spanish the holder has Hebrew and Sefaria's Spanish (or Hebrew only):
+        // already in the reader's language.
+        if (LANG !== "en") holder.setAttribute("data-i18n-skip", "");
+        let spanish = false;
         parts.forEach((data, i) => {
           const part = el("div", "pt-line");
-          const label = t.sefariaLabels ? t.sefariaLabels[i] : t.sefaria[i].replace(/^Psalms\./, "Psalm ").replace(/\.(\d)/, ":$1");
+          const label = t.sefariaLabels ? t.sefariaLabels[i] : say(t.sefaria[i].replace(/^Psalms\./, "Psalm ").replace(/\.(\d)/, ":$1"));
           if (label) part.appendChild(el("p", "pt-label", label));
           const heParts = flattenSefaria(data.he);
-          const enParts = flattenSefaria(data.text);
+          // In Spanish: the Spanish Tanaj when Sefaria sent it, else Hebrew only (never English).
+          const isSpanish = /Tanaj Español/.test(data.versionTitle || "");
+          if (isSpanish) spanish = true;
+          const enParts = LANG === "en" || isSpanish ? flattenSefaria(data.text) : [];
           if (t.sefariaParagraphs) {
             // Paragraph by paragraph: each Hebrew paragraph, then its English.
             heParts.forEach((h, k) => {
@@ -249,7 +287,8 @@ function renderPrayerText(ref, collapsed) {
           }
           holder.appendChild(part);
         });
-        const link = el("a", "pt-source", "Text and translation from Sefaria");
+        const link = el("a", "pt-source", LANG === "en" ? "Text and translation from Sefaria"
+          : spanish ? say("Text from Sefaria · translation: Tanaj Español, Rav Yehuda Ribco (CC BY-NC-ND)") : say("Text from Sefaria"));
         link.href = t.sefariaLink || "https://www.sefaria.org/Psalms.113";
         link.target = "_blank";
         link.rel = "noopener";
@@ -257,7 +296,7 @@ function renderPrayerText(ref, collapsed) {
       } catch (e) {
         loaded = false;
         holder.innerHTML = "";
-        holder.appendChild(el("p", "pt-note", t.sefariaFail || "Couldn't load the psalms right now — they're Psalms 113–118 in any siddur or Bible."));
+        holder.appendChild(el("p", "pt-note", t.sefariaFail || say("Couldn't load the psalms right now — they're Psalms 113–118 in any siddur or Bible.")));
       }
     };
     box.addEventListener("toggle", () => { if (box.open) load(); });

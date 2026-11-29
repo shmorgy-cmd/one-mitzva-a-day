@@ -16,7 +16,7 @@ const ES_ORD = (n) => `${n}.ª`;
 const ES_LIST = (s, part) => s.split(" · ").map(x => part(x)).join(" · ");
 
 I18N.es = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "parsha-summary", "prep", "quiz"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "parsha-summary", "prep", "quiz", "prayers"],
 
   // Paragraphs translated whole (data-i18n-html), because of markup mid-sentence.
   __html: {
@@ -257,6 +257,7 @@ I18N.es = {
     [/^More in (.+)$/, (m, p) => `Más en ${p(m[1])}`],
     [/^(.+), a Chabad festive day$/, (m, p) => `${p(m[1])}, un día festivo de Jabad`],
     [/^Get ready for (.+)$/, (m, p) => `Prepárate para ${p(m[1])}`],
+    [/^(.+) — show the transliteration$/, (m) => `${m[1]} — mostrar la transliteración`],
     [/^(.+) — a few minutes with this week's portion\.$/, (m, p) => `${p(m[1])} — unos minutos con la porción de esta semana.`],
     [/^Starts (today|tomorrow|in (\d+) days)( \(as of the day you're viewing\))? · about (\d+) days? offline once it begins$/, (m) => `Empieza ${m[1] === "today" ? "hoy" : m[1] === "tomorrow" ? "mañana" : `en ${m[2]} días`}${m[3] ? " (desde el día que estás viendo)" : ""} · unos ${m[4]} ${m[4] === "1" ? "día" : "días"} sin conexión una vez que empiece`],
     [/^(In (\d+) days|Today|Tomorrow)( \(from the day you're viewing\))? · (.+)$/, (m) => `${m[2] ? `En ${m[2]} días` : m[1] === "Today" ? "Hoy" : "Mañana"}${m[3] ? " (desde el día que estás viendo)" : ""} · ${m[4]}`],
@@ -1154,6 +1155,23 @@ I18N.es = {
   "Pesach (Passover)": "Pésaj",
   "The second Seder tonight": "El segundo Séder esta noche",
   "Shopping List": "Lista de compras",
+  // The blessings' and prayers' words (ui.js) — the words themselves are in prayers-es.js
+  "Show the words — Hebrew and English": "Ver las palabras — hebreo y español",
+  "Hover over the Hebrew to see it in English letters. ": "Pasa el cursor sobre el hebreo para verlo en letras latinas. ",
+  "Hover over the Hebrew to see it in English letters.": "Pasa el cursor sobre el hebreo para verlo en letras latinas.",
+  "Tap the Hebrew to see it in English letters. ": "Toca el hebreo para verlo en letras latinas. ",
+  "Tap the Hebrew to see it in English letters.": "Toca el hebreo para verlo en letras latinas.",
+  "Always show transliteration": "Mostrar siempre la transliteración",
+  "Hide all transliterations": "Ocultar las transliteraciones",
+  "Listen": "Escuchar",
+  "Listen (read by your device's voice)": "Escuchar (con la voz de tu dispositivo)",
+  "Stop": "Detener",
+  "Loading the text from Sefaria…": "Cargando el texto desde Sefaria…",
+  "Text from Sefaria · translation: Tanaj Español, Rav Yehuda Ribco (CC BY-NC-ND)": "Texto de Sefaria · traducción: Tanaj Español, Rav Yehuda Ribco (CC BY-NC-ND)",
+  "Text from Sefaria": "Texto de Sefaria",
+  "Couldn't load the psalms right now — they're Psalms 113–118 in any siddur or Bible.": "No se pudieron cargar los salmos ahora — son los Salmos 113–118, en cualquier sidur o Biblia.",
+  "The blessings": "Las berajot",
+  "The words": "Las palabras",
   "Test Yourself": "Pon a prueba lo que aprendiste",
   "Start the quiz": "Empezar el cuestionario",
   "See what stuck — no pressure, just for fun.": "Mira qué te quedó — sin presión, solo por diversión.",
