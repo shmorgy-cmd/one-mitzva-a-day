@@ -45,6 +45,7 @@
 <script src="js/content-es.js"></script>
 <script src="js/content.js"></script>
 <script src="js/prayers-es.js"></script>
+<script src="js/i18n-es.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -548,6 +549,20 @@ async function run() {
   wordChecks.push(["Spanish transliteration: j for ch, e for the short vowel, the standard opening", () => {
     const cases = [["Baruch atah Adonai, Eloheinu melech ha'olam,", "Baruj Atá Adonai, Elohenu Mélej haolam,"], ["l'hadlik ner shel Shabbat", "lehadlik ner shel Shabbat"], ["v'kiy'manu", "vekiyemanu"], ["Chanukah", "Janukah"], ["she'asah nisim", "sheasah nisim"], ["l'olam va'ed", "leolam vaed"]];
     return cases.filter(([a, b]) => esTranslit(a) !== b).map(([a, b]) => `${a} → ${esTranslit(a)}`).join("; ");
+  }]);
+  wordChecks.push(["Spanish 'How to do it': the Omer count, Haftarah and Kiddush notes built from the day", () => {
+    const d = I18N.es;
+    const part = s => { const o = es(s); return o != null ? o : (d.__names && d.__names[s]) || s; };
+    const es = k => { if (typeof d[k] === "string") return d[k]; for (const [re, f] of d.__patterns) { const m = re.exec(k); if (!m) continue; const o = typeof f === "function" ? f(m, part, part) : f; if (o != null) return o; } return null; };
+    const cases = [
+      ["Say the blessing ('…al sefirat ha'omer'), then: 'Today is 1 day of the Omer.'", "Di la berajá («…al sefirat haómer») y después: «Hoy es 1 día del Ómer»."],
+      ["Say the blessing ('…al sefirat ha'omer'), then: 'Today is 15 days, which is 2 weeks and 1 day of the Omer.'", "Di la berajá («…al sefirat haómer») y después: «Hoy son 15 días, que son 2 semanas y 1 día del Ómer»."],
+      ["Haftarah: I Kings 7:40-50 | Chanukah Day 8 (on Shabbat)", "Haftará: 1 Reyes 7:40-50 | Janucá, día 8 (en Shabat)"],
+      ["Haftarah: Isaiah 27:6-28:13, 29:22-23", "Haftará: Isaías 27:6-28:13, 29:22-23"],
+      ["Tonight is also Shabbat: the Kiddush starts with \"Vay'chulu\" and adds Shabbat words throughout — follow your siddur. Wording differs slightly between siddurim.", "Esta noche también es Shabat: el Kidush empieza con «Vaijulú» y agrega palabras de Shabat a lo largo del texto — sigue tu sidur. Las palabras varían un poco entre sidurim."],
+      ["Finish eating chametz by 10:12.", "Termina de comer jametz antes de las 10:12."]
+    ];
+    return cases.filter(([a, b]) => es(a) !== b).map(([a]) => `${a} → ${es(a)}`).join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {
     const seen = new Map();
