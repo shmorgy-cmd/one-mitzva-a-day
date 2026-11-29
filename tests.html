@@ -40,6 +40,8 @@
 <script src="js/timeline.js"></script>
 <script src="js/mitzvot-es.js"></script>
 <script src="js/mitzvot.js"></script>
+<script src="js/parsha-es.js"></script>
+<script src="js/parsha-content.js"></script>
 <script src="js/content-es.js"></script>
 <script src="js/content.js"></script>
 <script src="js/personalize.js"></script>
@@ -478,6 +480,20 @@ async function run() {
       });
     });
     Object.keys(CONVERT_NOTES).forEach(id => { if (!OCCASIONS_ES.__convert[id]) bad.push("convert " + id); });
+    return bad.join("; ");
+  }]);
+  wordChecks.push(["Parsha content in Spanish: every portion, with the same number of questions", () => {
+    const bad = [];
+    Object.keys(PARSHA_CONTENT).forEach(k => {
+      const e = PARSHA_CONTENT[k];
+      const x = PARSHA_CONTENT_ES[k];
+      if (!x) { bad.push("missing " + k); return; }
+      if (!x.summary || !x.thought || !x.quote || !x.quote.text || !x.quote.ref) bad.push(k + ": summary/thought/quote");
+      if (!x.questions || x.questions.length !== e.questions.length) bad.push(k + ": questions");
+      const ek = e.kids, xk = x.kids;
+      if (!xk || !xk.title || !xk.story || !xk.draw || !xk.word || !xk.word.meaning || !xk.questions || xk.questions.length !== ek.questions.length) bad.push(k + ": kids");
+    });
+    Object.keys(PARSHA_CONTENT_ES).filter(k => !PARSHA_CONTENT[k]).forEach(k => bad.push("unknown " + k));
     return bad.join("; ");
   }]);
   wordChecks.push(["Glossary in Spanish: each spelling points to exactly one word", () => {

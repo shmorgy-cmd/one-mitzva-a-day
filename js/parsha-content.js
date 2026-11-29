@@ -734,6 +734,18 @@ function parshaKey(name) {
   return String(name || "").toLowerCase().replace(/[^a-z]/g, "");
 }
 
+// In another language, each portion's text comes from parsha-<lang>.js (loaded by
+// i18n.js), keyed by the same English names.
+(function parshaLocalize() {
+  const tr = typeof i18nTable === "function" ? i18nTable("PARSHA_CONTENT") : null;
+  if (!tr) return;
+  Object.keys(PARSHA_CONTENT).forEach(k => {
+    if (!tr[k]) return;
+    PARSHA_CONTENT[k] = tr[k];
+    i18nMark(tr[k]);
+  });
+})();
+
 const PARSHA_INDEX = (() => {
   const map = {};
   Object.keys(PARSHA_CONTENT).forEach(k => { map[parshaKey(k)] = PARSHA_CONTENT[k]; });

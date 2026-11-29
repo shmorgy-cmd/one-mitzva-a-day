@@ -497,8 +497,9 @@ function renderFamilyCorner(box, parashaName) {
       const w = el("p", "fc-word");
       w.appendChild(el("span", "fc-emoji", k.word.emoji || "✨"));
       const wt = el("span");
-      wt.appendChild(el("b", null, `Word of the week: ${k.word.word}`));
+      wt.appendChild(el("b", null, t("Word of the week: {word}", { word: k.word.word })));
       wt.appendChild(document.createTextNode(` — ${k.word.meaning}`));
+      if (LANG !== "en") i18nMark(`— ${k.word.meaning}`);
       w.appendChild(wt);
       body.appendChild(w);
     }
@@ -508,7 +509,7 @@ function renderFamilyCorner(box, parashaName) {
       k.questions.forEach(q => ul.appendChild(el("li", null, q)));
       body.appendChild(ul);
     }
-    if (k.draw) body.appendChild(el("p", "fc-draw", `🖍️ ${k.draw}`));
+    if (k.draw) { body.appendChild(el("p", "fc-draw", `🖍️ ${k.draw}`)); if (LANG !== "en") i18nMark(`🖍️ ${k.draw}`); }
   }
   if (teens && c.questions && c.questions.length) {
     const body = corner("family-corner--teens", "💬 Talk about it with your teens", `Parshat ${parashaName}`, "teens");

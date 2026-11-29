@@ -16,7 +16,7 @@ const ES_ORD = (n) => `${n}.ª`;
 const ES_LIST = (s, part) => s.split(" · ").map(x => part(x)).join(" · ");
 
 I18N.es = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "parsha-summary"],
 
   // Paragraphs translated whole (data-i18n-html), because of markup mid-sentence.
   __html: {
@@ -272,6 +272,7 @@ I18N.es = {
     [/^Erev Rosh Chodesh (.+): many Ashkenazim and Chassidim say special Selichot at Mincha — a "small Yom Kippur", a fresh start before the new month\. Some also fast until midday\.$/, (m, p) => `Érev Rosh Jódesh ${p(m[1])}: muchos ashkenazíes y jasídicos dicen Selijot especiales en Minjá — un «pequeño Yom Kipur», un nuevo comienzo antes del mes nuevo. Algunos también ayunan hasta el mediodía.`],
     [/^Today is Shabbat Mevarchim — the new month is blessed after the Torah reading \((.+)\)\. Chabad and many Chassidic communities say the whole book of Tehillim before Shacharit, often together in shul\.$/, (m, p) => `Hoy es Shabat Mevarjim — el mes nuevo se bendice después de la lectura de la Torá (${p(m[1])}). Jabad y muchas comunidades jasídicas dicen el libro entero de Tehilim antes de Shajarit, muchas veces juntos en la sinagoga.`],
     [/^🌇 Until sunset \((\S+)\) · then (.+)$/, (m, p) => `🌇 Hasta la puesta del sol (${m[1]}) · después ${p(m[2])}`],
+    [/^🌇 Until sunset · then (.+)$/, (m, p) => `🌇 Hasta la puesta del sol · después ${p(m[1])}`],
     [/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday): (\d+)(?:st|nd|rd|th) aliyah \((.+)\)$/, (m, p) => `${p(m[1]).replace(/^./, c => c.toUpperCase())}: ${ES_ORD(m[2])} aliá (${p(m[3])})`],
     [/^Read Parshat (.+)\. (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday): (\d+)(?:st|nd|rd|th) aliyah \((.+)\)$/, (m, p) => `Lee Parashat ${p(m[1])}. ${p(m[2]).replace(/^./, c => c.toUpperCase())}: ${ES_ORD(m[3])} aliá (${p(m[4])})`],
     [/^Times for (.+), calculated by Hebcal\. Customs differ — check the details with your rabbi\.$/, (m, p) => `Horarios para ${p(m[1])}, calculados por Hebcal. Las costumbres varían — consulta los detalles con tu rabino.`],
@@ -1134,6 +1135,25 @@ I18N.es = {
   "Israel's Declaration of Independence (1948)": "La Declaración de Independencia de Israel (1948)",
   "Independence Day Law, Israel (1949)": "Ley del Día de la Independencia, Israel (1949)",
   "Jerusalem Day Law, Israel (1998)": "Ley del Día de Jerusalén, Israel (1998)",
+  // The family corner (app.js) — the parsha content itself is in parsha-es.js
+  "Set your city to see the exact times.": "Elige tu ciudad para ver los horarios exactos.",
+  "With teens": "Con adolescentes",
+  "Until nightfall": "Hasta la salida de las estrellas",
+  "Before the Shabbat candles": "Antes de las velas de Shabat",
+  "At sunset": "A la puesta del sol",
+  "No eating or drinking from dawn until nightfall (Tisha B'Av and Yom Kippur: from the evening before). Those who are ill, pregnant or nursing should ask a rabbi.": "No se come ni se bebe del alba a la salida de las estrellas (en Tishá BeAv y Yom Kipur: desde la noche anterior). Quienes están enfermos, embarazadas o amamantando deben consultar a un rabino.",
+  "After Shabbat ends — never before": "Después de que termine Shabat — nunca antes",
+  "At nightfall (some light at sunset — follow your community)": "Al anochecer (algunos encienden a la puesta del sol — sigue a tu comunidad)",
+  "Ideally put on before Shacharit and worn during it; the latest is sunset. Traditionally a men's mitzvah; customs vary — learn with your rabbi.": "Idealmente se ponen antes de Shajarit y se usan durante el rezo; a más tardar, hasta la puesta del sol. Tradicionalmente es una mitzvá de los hombres; las costumbres varían — apréndelo con tu rabino.",
+  "Ideally put on before Shacharit and worn during it. Traditionally a men's mitzvah; customs vary — learn with your rabbi.": "Idealmente se ponen antes de Shajarit y se usan durante el rezo. Tradicionalmente es una mitzvá de los hombres; las costumbres varían — apréndelo con tu rabino.",
+  "Hamapil, the closing blessing: Ashkenazim say it with Hashem's name at any hour of the night, until dawn. After halachic midnight, many Sephardim say it without Hashem's name. After dawn, it isn't said.": "Hamapil, la bendición final: los ashkenazíes la dicen con el nombre de Dios a cualquier hora de la noche, hasta el alba. Después de la medianoche halájica, muchos sefaradíes la dicen sin el nombre de Dios. Después del alba, no se dice.",
+  "Going to sleep after halachic midnight? Many Sephardim say Hamapil without Hashem's name. After dawn, Hamapil isn't said.": "¿Te vas a dormir después de la medianoche halájica? Muchos sefaradíes dicen Hamapil sin el nombre de Dios. Después del alba, Hamapil no se dice.",
+  "From dawn until nightfall": "Desde el alba hasta la salida de las estrellas",
+  "🎈 For the kids this week": "🎈 Para los chicos esta semana",
+  "Word of the week: {word}": "La palabra de la semana: {word}",
+  "Ask them": "Pregúntales",
+  "💬 Talk about it with your teens": "💬 Habla de esto con tus adolescentes",
+  "Questions for the table": "Preguntas para la mesa",
   "🌱 Your next step this week": "🌱 Tu próximo paso esta semana",
   "Learn how →": "Aprende cómo →",
   "💭 A thought for today": "💭 Una idea para hoy",

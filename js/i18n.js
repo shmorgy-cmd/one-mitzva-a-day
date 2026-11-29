@@ -47,6 +47,7 @@ if (LANG !== "en") {
   document.write(`<script src="js/glossary-${LANG}.js"><\/script>`); // the glossary's words in LANG
   document.write(`<script src="js/mitzvot-${LANG}.js"><\/script>`);  // the everyday mitzvot in LANG
   document.write(`<script src="js/content-${LANG}.js"><\/script>`);  // the day's content (occasions) in LANG
+  document.write(`<script src="js/parsha-${LANG}.js"><\/script>`);   // the weekly portions' content in LANG
 }
 
 const I18N_DONE = new Set();          // text t() already produced in LANG
