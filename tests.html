@@ -51,6 +51,8 @@
 <script src="js/mitzvot-he.js"></script>
 <script src="js/content-he.js"></script>
 <script src="js/parsha-he.js"></script>
+<script src="js/prep-he.js"></script>
+<script src="js/quiz-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -602,6 +604,40 @@ async function run() {
       if (!x || !x.question || !x.options || x.options.length !== QUIZ_BANK[id].options.length) bad.push("quiz " + id);
     });
     return bad.join("; ");
+  }]);
+  wordChecks.push(["Get-ready guides and quiz in Hebrew: every guide, note and question, matching lists, a working date line, no Latin letters", () => {
+    const bad = [];
+    const latin = (arr, where) => arr.forEach(s => { if (typeof s === "string" && /[A-Za-z]/.test(s)) bad.push(`${where}: Latin in ${s.slice(0, 30)}`); });
+    const fmt = (d) => d.toLocaleDateString("he-IL", { weekday: "short", month: "short", day: "numeric" });
+    if (typeof addDays !== "function") window.addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; }; // app.js has it; this page doesn't
+    PREP_GUIDES.forEach(g => {
+      const x = PREP_GUIDES_HE[g.key];
+      if (!x) { bad.push("guide " + g.key); return; }
+      ["history", "practices", "prep", "shopping"].forEach(f => {
+        if (Array.isArray(g[f]) && (!Array.isArray(x[f]) || x[f].length !== g[f].length)) bad.push(`${g.key}: ${f}`);
+        if (Array.isArray(x[f])) latin(x[f], `${g.key} ${f}`);
+      });
+      ["meaning", "expectNote"].forEach(f => { if (g[f] && !x[f]) bad.push(`${g.key}: ${f}`); latin([x[f]], `${g.key} ${f}`); });
+      if (typeof g.when === "function") {
+        if (typeof x.when !== "function") bad.push(`${g.key}: when`);
+        else { const w = x.when(new Date(2027, 2, 23), fmt); if (!w || /undefined|NaN|Invalid/.test(w)) bad.push(`${g.key}: when → ${w}`); latin([w], `${g.key} when`); }
+      }
+    });
+    Object.keys(PREP_EXTRAS).forEach(k => {
+      const x = PREP_GUIDES_HE.__extras[k], e = PREP_EXTRAS[k];
+      if (!x || (e.takingOn && !x.takingOn)) { bad.push("prep extras " + k); return; }
+      latin([x.takingOn], `extras ${k}`);
+      Object.keys(e.minhagim || {}).forEach(c => {
+        if (!x.minhagim || !x.minhagim[c] || x.minhagim[c].length !== e.minhagim[c].length) bad.push(`prep extras ${k}: ${c}`);
+        else latin(x.minhagim[c], `extras ${k} ${c}`);
+      });
+    });
+    Object.keys(QUIZ_BANK).forEach(id => {
+      const x = QUIZ_BANK_HE[id];
+      if (!x || !x.question || !x.options || x.options.length !== QUIZ_BANK[id].options.length) { bad.push("quiz " + id); return; }
+      latin([x.question, ...x.options], "quiz " + id);
+    });
+    return bad.slice(0, 12).join("; ");
   }]);
   wordChecks.push(["Prayer words in Spanish: every blessing and prayer text (all its variants) has Spanish", () => {
     const bad = new Set();

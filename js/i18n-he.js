@@ -123,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "prep", "quiz"],
 
   __html: {},
 
@@ -314,6 +314,9 @@ I18N.he = {
     [/^Torah reading for (.+)$/, (m, p) => `קריאת התורה ל${p(m[1])}`],
     [/^Torah reading: (.+)$/, (m, p) => `קריאת התורה: ${HE_LIST(m[1], p)}`],
     [/^Parshat (.+)$/, (m, p) => `פרשת ${p(m[1])}`],
+    // The quiz's auto-built questions (quiz.js): the parsha's book, and today's mitzvah.
+    [/^This week's Torah portion, (.+), comes from which book\?$/, (m, p) => `פרשת השבוע, ${p(m[1])}, מאיזה ספר היא?`],
+    [/^"(.+)" describes which of today's mitzvot\?$/, (m) => `״${m[1]}״ — איזו מהמצוות של היום זו?`],
     [/^(.+) begins tonight$/, (m, p) => `${p(m[1])} מתחיל הלילה`],
     [/^Earlier today · (\d+) of (\d+) done$/, "מוקדם יותר היום · $1 מתוך $2 בוצעו"],
     [/^Step (\d) of (\d)$/, "שלב $1 מתוך $2"],
@@ -900,4 +903,59 @@ Object.assign(I18N.he, {
   "💬 Talk about it with your teens": "💬 דברו על זה עם בני הנוער",
   "Questions for the table": "שאלות לשולחן",
   "The Mitteler Rebbe (Rabbi DovBer, the second Chabad Rebbe) was freed from prison on this day in 1826. Marked with a farbrengen — a joyful gathering with stories, songs and resolutions.": "האדמו״ר האמצעי (רבי דובער, האדמו״ר השני של חב״ד) שוחרר מהכלא ביום הזה בשנת 1826. מציינים אותו בהתוועדות — מפגש שמח של סיפורים, ניגונים והחלטות טובות."
+});
+
+// --- 6c-4: the get-ready guides and the quiz (their text is in prep-he.js / quiz-he.js) ---
+I18N.he.__patterns.push(
+  [/^Starts (today|tomorrow|in (\d+) days)( \(as of the day you're viewing\))? · about (\d+) days? offline once it begins$/, (m) => `${m[1] === "today" ? "מתחיל היום" : m[1] === "tomorrow" ? "מתחיל מחר" : `מתחיל בעוד ${m[2]} ימים`}${m[3] ? " (מהיום שאתם צופים בו)" : ""} · ${m[4] === "1" ? "בערך יום אחד" : `בערך ${m[4]} ימים`} בלי טלפון כשהוא מתחיל`],
+  [/^(In (\d+) days|Today|Tomorrow)( \(from the day you're viewing\))? · (.+)$/, (m) => `${m[2] ? `בעוד ${m[2]} ימים` : m[1] === "Today" ? "היום" : "מחר"}${m[3] ? " (מהיום שאתם צופים בו)" : ""} · ${m[4]}`],
+  [/^Getting Ready for (.+)$/, (m, p) => `מתכוננים ל${p(m[1])}`],
+  [/^Let's get ready: (.+)$/, (m, p) => `בואו נתכונן: ${p(m[1])}`],
+  [/^Get ready: (.+)$/, (m, p) => `להתכונן: ${p(m[1])}`],
+  [/^Since you won't be checking this page once (.+) begins, here's what's worth handling now\.$/, (m, p) => `מפני שלא תבדקו את העמוד הזה כש${p(m[1])} מתחיל, הנה מה שכדאי לסדר עכשיו.`],
+  [/^(\d+) quick questions? on what's above$/, (m) => m[1] === "1" ? "שאלה קצרה אחת על מה שלמעלה" : `${m[1]} שאלות קצרות על מה שלמעלה`]
+);
+Object.assign(I18N.he, {
+  "Get ready →": "להתכונן ←",
+  "🏆 Test yourself": "🏆 בחנו את עצמכם",
+  "Test Yourself": "בחנו את עצמכם",
+  "A few quick questions on today's mitzvah and Torah portion — just for fun.": "כמה שאלות קצרות על המצווה של היום ועל פרשת השבוע — סתם בשביל הכיף.",
+  "Start the quiz": "להתחיל את החידון",
+  "See what stuck — no pressure, just for fun.": "בדקו מה נשאר לכם — בלי לחץ, סתם בשביל הכיף.",
+  "No questions for today yet — come back tomorrow.": "עוד אין שאלות להיום — חזרו מחר.",
+  "Perfect score! You clearly know your stuff today.": "ציון מושלם! רואים שאתם יודעים את החומר של היום.",
+  "Great job — you've nearly got today locked in.": "כל הכבוד — כמעט שלטתם בכל מה שהיה היום.",
+  "Solid! A couple worth a second look.": "יפה! כמה שאלות שכדאי להציץ בהן שוב.",
+  "A good first pass — scroll back up and try again anytime.": "ניסיון ראשון טוב — גללו למעלה ונסו שוב מתי שתרצו.",
+  "Shuffle & Try Again": "לערבב ולנסות שוב",
+  "Today in the Jewish Calendar": "היום בלוח השנה היהודי",
+  "This Week's Torah Portion": "פרשת השבוע",
+  "Today's Mitzvah": "המצווה של היום",
+  "Before It Begins": "לפני שהוא מתחיל",
+  "What to Expect": "למה לצפות",
+  "The Story": "הסיפור",
+  "Getting Ready": "ההכנות",
+  "Preparing Yourself": "הכנה פנימית",
+  "Shopping List": "רשימת קניות",
+  "The blessings to learn": "הברכות ללמוד",
+  // The guides' names (prep.js)
+  "Pesach (Passover)": "פסח",
+  "Asara B'Tevet (the Fast of the Tenth of Tevet)": "עשרה בטבת",
+  "Yom HaShoah (Holocaust Remembrance Day)": "יום השואה",
+  "Yom HaZikaron and Yom HaAtzma'ut": "יום הזיכרון ויום העצמאות",
+  "Yom Yerushalayim (Jerusalem Day)": "יום ירושלים",
+  "The 17th of Tammuz and the Three Weeks": "שבעה עשר בתמוז ושלושת השבועות",
+  "Tisha B'Av and the Nine Days": "תשעה באב ותשעת הימים",
+  "Tzom Gedaliah (the Fast of Gedaliah)": "צום גדליה",
+  // The guides' sources
+  "1 Maccabees 4": "ספר מקבים א׳, ד׳",
+  "The Book of Esther": "מגילת אסתר",
+  "Deuteronomy 25:17 (\"Remember\")": "דברים כ״ה, י״ז (״זכור״)",
+  "Knesset resolution, 1951; Yom HaShoah law, 1959": "החלטת הכנסת, תשי״א; חוק יום הזיכרון לשואה ולגבורה, תשי״ט",
+  "Yad Vashem (yadvashem.org)": "יד ושם (yadvashem.org)",
+  "Memorial Day law (1963)": "חוק יום הזיכרון לחללי מערכות ישראל (תשכ״ג)",
+  "Israel's Yizkor site (izkor.gov.il)": "אתר ״יזכור״ (izkor.gov.il)",
+  "Chief Rabbinate of Israel (1968)": "הרבנות הראשית לישראל (תשכ״ח)",
+  "Pri Etz Hadar (the Safed Tu BiShvat seder)": "פרי עץ הדר (סדר ט״ו בשבט של צפת)",
+  "The Book of Eichah (Lamentations)": "מגילת איכה"
 });
