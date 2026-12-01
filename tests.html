@@ -49,6 +49,7 @@
 <script src="js/i18n-he.js"></script>
 <script src="js/glossary-he.js"></script>
 <script src="js/mitzvot-he.js"></script>
+<script src="js/content-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -511,6 +512,38 @@ async function run() {
     });
     Object.keys(CONVERT_NOTES).forEach(id => { if (!OCCASIONS_ES.__convert[id]) bad.push("convert " + id); });
     return bad.join("; ");
+  }]);
+  wordChecks.push(["Day content in Hebrew: every occasion, its profile notes and conversion note, the same number of lines, no Latin letters", () => {
+    const bad = [];
+    const ctxs = [{ isSephardi: false, chanukahCandlesTonight: 3 }, { isSephardi: true, chanukahCandlesTonight: 1 }, { isSephardi: false, chanukahLastDay: true }];
+    const vals = v => typeof v === "function" ? ctxs.flatMap(c => [].concat(v(c))) : [].concat(v || []);
+    const strings = v => typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
+    const latin = (list, where) => { const hit = list.find(s => /[A-Za-z]{2,}/.test(s.replace(/\{\{OMER_DAY\}\}/, ""))); if (hit) bad.push(`Latin in ${where}: "${hit.slice(0, 40)}"`); };
+    OCCASIONS.forEach(o => {
+      const x = OCCASIONS_HE[o.id];
+      if (!x) { bad.push("missing " + o.id); return; }
+      ["intro", "halacha", "customs", "inspiration", "beginnerNote"].forEach(f => {
+        if (o.content[f] !== undefined && x[f] === undefined) bad.push(`${o.id}: no ${f}`);
+        if (o.content[f] === undefined && x[f] !== undefined) bad.push(`${o.id}: extra ${f}`);
+        if (x[f] !== undefined) latin(vals(x[f]), `${o.id}.${f}`);
+      });
+      ["halacha", "customs"].forEach(f => {
+        if (Array.isArray(o.content[f]) && Array.isArray(x[f]) && o.content[f].length !== x[f].length) bad.push(`${o.id}: ${f} ${x[f].length} of ${o.content[f].length}`);
+      });
+    });
+    Object.keys(OCCASION_EXTRAS).forEach(id => {
+      const x = OCCASIONS_HE.__extras[id];
+      const e = OCCASION_EXTRAS[id];
+      if (!x) { bad.push("extras " + id); return; }
+      ["why", "takingOn"].forEach(f => { if (e[f] && !x[f]) bad.push(`extras ${id}: no ${f}`); });
+      Object.keys(e.minhagim || {}).forEach(k => {
+        const a = (x.minhagim || {})[k];
+        if (!a || a.length !== e.minhagim[k].length) bad.push(`extras ${id}: ${k}`);
+      });
+      latin(strings(x), "extras " + id);
+    });
+    Object.keys(CONVERT_NOTES).forEach(id => { if (!OCCASIONS_HE.__convert[id]) bad.push("convert " + id); else latin([OCCASIONS_HE.__convert[id]], "convert " + id); });
+    return bad.slice(0, 12).join("; ");
   }]);
   wordChecks.push(["Parsha content in Spanish: every portion, with the same number of questions", () => {
     const bad = [];

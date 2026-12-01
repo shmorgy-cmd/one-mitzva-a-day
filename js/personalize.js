@@ -242,7 +242,7 @@ function renderWhyBox(text, profile, used, hebrewToday) {
   box.appendChild(pzEl("p", "why-box-label", "Why today?"));
   if (hebrewToday) {
     const dateLine = typeof t === "function"
-      ? t("On the Hebrew calendar this is <strong>{date}</strong>. Jewish days run from sundown to sundown, so each date — and each holiday — begins the evening before.", { date: escapeHtml(typeof i18nNames === "function" ? i18nNames(hebrewToday) : hebrewToday) })
+      ? t("On the Hebrew calendar this is <strong>{date}</strong>. Jewish days run from sundown to sundown, so each date — and each holiday — begins the evening before.", { date: escapeHtml(typeof i18nPart === "function" ? i18nPart(hebrewToday) : hebrewToday) })
       : `On the Hebrew calendar this is <strong>${escapeHtml(hebrewToday)}</strong>.`;
     const p = pzEl("p", "why-box-date", dateLine);
     p.setAttribute("data-i18n-skip", ""); // already in the reader's language (with the date inside)

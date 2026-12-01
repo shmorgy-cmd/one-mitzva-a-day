@@ -123,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step"],
 
   __html: {},
 
@@ -884,3 +884,15 @@ I18N.he.__patterns.push(
   [/^The best time \((\S+)\) has passed — you can still pray until (\S+)\.$/, "הזמן המובחר ($1) עבר — עדיין אפשר להתפלל עד $2."],
   [/^The best time \(before (\S+)\) has passed — you can still say Maariv until dawn\.$/, "הזמן המובחר (לפני $1) עבר — עדיין אפשר להתפלל ערבית עד עלות השחר."]
 );
+// --- 6c-2: the day's content — a thought for today, more about today, your next step ---------
+Object.assign(I18N.he, {
+  "💭 A thought for today": "💭 מחשבה להיום", "💭 A thought for this day": "💭 מחשבה ליום הזה",
+  "🌱 Your next step this week": "🌱 הצעד הבא שלכם השבוע", "Learn how →": "ללמוד איך ←",
+  "More about today": "עוד על היום", "More about this day": "עוד על היום הזה", "Why today?": "למה היום?",
+  "New to this?": "חדשים בזה?", "Halacha & Practice": "הלכה ומעשה", "If you're converting": "בתהליך גיור",
+  "There's still time — you can say it with its blessings until the latest time shown.": "עדיין יש זמן — אפשר לקרוא אותה בברכותיה עד הזמן האחרון שמוצג.",
+  "There's still time — you can pray Shacharit until midday.": "עדיין יש זמן — אפשר להתפלל שחרית עד חצות היום.",
+  "There's still time — you can say Maariv until dawn.": "עדיין יש זמן — אפשר להתפלל ערבית עד עלות השחר.",
+  "Yud Kislev": "יו״ד כסלו",
+  "The Mitteler Rebbe (Rabbi DovBer, the second Chabad Rebbe) was freed from prison on this day in 1826. Marked with a farbrengen — a joyful gathering with stories, songs and resolutions.": "האדמו״ר האמצעי (רבי דובער, האדמו״ר השני של חב״ד) שוחרר מהכלא ביום הזה בשנת 1826. מציינים אותו בהתוועדות — מפגש שמח של סיפורים, ניגונים והחלטות טובות."
+});

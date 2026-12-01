@@ -3759,6 +3759,8 @@ a.next-step .fc-kicker { color: #1f6a43; }
 .hebrew-date-en:not(:empty)::after { content: "·"; margin-inline-start: 8px; color: var(--ink-soft); font-weight: 400; }
 /* In Hebrew the date is written once, in Hebrew (the transliterated line would repeat it). */
 html[lang="he"] .hebrew-date-en, html[lang="he"] .tr-he-name, html[lang="he"] .gl-key, html[lang="he"] .torah-notes { display: none; } /* .gl-key: the pronunciation key; .torah-notes: the English translation's notes */
+/* Hebrew has no real italic (the browser would slant the letters): upright text on Hebrew pages. */
+html[lang="he"] * { font-style: normal !important; }
 @media (max-width: 600px) {
   .ts-heb { align-items: flex-start; text-align: start; flex-direction: column-reverse; }
   .ts-heb-row { justify-content: flex-start; }
