@@ -223,10 +223,25 @@ function glWrapText(node) {
     local.add(e.id);
     const start = m.index + m[1].length;
     if (!frag) frag = document.createDocumentFragment();
-    if (start > last) {
-      const t = document.createTextNode(text.slice(last, start));
+    // Hebrew prefix letters written onto the word (ה, ו, ב, ל, מ, ש, כ — "התפילות") stay
+    // on the same line as it: the term is a button, and a line may break before one.
+    const before = start > last ? text.slice(last, start) : "";
+    const glued = (before.match(/[א-ת]+$/) || [""])[0];
+    if (before.length > glued.length) {
+      const t = document.createTextNode(before.slice(0, before.length - glued.length));
       glDone.add(t);
       frag.appendChild(t);
+    }
+    if (glued) {
+      const glue = document.createElement("span");
+      glue.className = "gl-glue";
+      const t = document.createTextNode(glued);
+      glDone.add(t);
+      glue.appendChild(t);
+      glue.appendChild(glMakeTerm(e, word, inButton));
+      frag.appendChild(glue);
+      last = start + word.length;
+      continue;
     }
     frag.appendChild(glMakeTerm(e, word, inButton));
     last = start + word.length;

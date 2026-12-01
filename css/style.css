@@ -1960,6 +1960,8 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
   border-radius: 3px;
 }
 .gl-term:focus-visible { outline: 2px solid var(--flag-blue-bright); outline-offset: 2px; border-radius: 3px; }
+/* Hebrew prefix letters and the glossary word they're written onto never split across lines. */
+.gl-glue { white-space: nowrap; }
 /* A word inside a chip: the chip keeps its tap; hold (phone) or hover shows the word. */
 .gl-term--in {
   cursor: inherit;
