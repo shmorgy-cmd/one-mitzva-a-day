@@ -110,7 +110,7 @@ h1, h2, h3, h4 {
 .sb-name { font-family: var(--font-serif-g); font-weight: 700; font-size: 1.45rem; letter-spacing: 0.01em; white-space: nowrap; transition: font-size 0.2s ease; }
 .sb-tag {
   grid-area: tag;
-  margin: 4px 0 0 50px;
+  margin-block: 4px 0; margin-inline: 50px 0;
   font-family: var(--font-serif-g);
   font-style: italic;
   font-size: 0.92rem;
@@ -140,7 +140,7 @@ h1, h2, h3, h4 {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
   font: inherit;
-  padding: 5px 14px 5px 10px;
+  padding-block: 5px 5px; padding-inline: 10px 14px;
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -173,7 +173,7 @@ body.bar-compact .sb-name { font-size: 1.15rem; }
   .sb-mark { width: 30px; height: 30px; }
   .sb-name { font-size: 1.15rem; }
   .sb-tag { margin: 6px 0 0; font-size: 0.82rem; max-width: none; }
-  .sb-settings { padding: 4px 12px 4px 8px; }
+  .sb-settings { padding-block: 4px 4px; padding-inline: 8px 12px; }
   body.bar-compact .site-bar-inner { padding-top: 8px; padding-bottom: 8px; grid-template-areas: "brand settings"; }
   body.bar-compact .sb-name { font-size: 1.05rem; }
 }
@@ -638,7 +638,7 @@ button.ts-row:focus-visible {
   flex-direction: column;
   gap: 2px;
   width: min(420px, calc(100vw - 32px));
-  padding: 12px 40px 12px 16px;
+  padding-block: 12px 12px; padding-inline: 16px 40px;
   background: var(--flag-blue-deep);
   color: #fff;
   border-radius: 12px;
@@ -749,7 +749,7 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
   gap: 12px;
   width: min(420px, calc(100vw - 32px));
   box-sizing: border-box;
-  padding: 10px 10px 10px 16px;
+  padding-block: 10px 10px; padding-inline: 16px 10px;
   background: var(--flag-blue-deep);
   color: #fff;
   border-radius: 12px;
@@ -1206,7 +1206,7 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
 }
 
 .mitzvah-row .card-body-inner {
-  padding: 4px 16px 16px 62px;
+  padding-block: 4px 16px; padding-inline: 62px 16px;
 }
 
 .mitzvah-row .card-body-inner .intro {
@@ -1603,7 +1603,7 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
 }
 
 .pc-item {
-  padding: 10px 0 10px 14px;
+  padding-block: 10px 10px; padding-inline: 14px 0;
   border-inline-start: 3px solid var(--gold-light);
   margin-bottom: 10px;
 }
@@ -1807,7 +1807,7 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
 
 .settings-done {
   display: block;
-  margin: 8px 0 0 auto;
+  margin-block: 8px 0; margin-inline: auto 0;
 }
 
 .prayer-set-city { margin: 0 0 12px; }
@@ -2079,7 +2079,7 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
 @media (min-width: 701px) and (max-width: 1040px) {
   .site-bar-inner { grid-template-columns: 1fr auto; grid-template-areas: "brand settings" "tag settings" "links links"; }
   body.bar-compact .site-bar-inner { grid-template-areas: "brand settings" "links links"; }
-  .sb-links { justify-content: flex-start; flex-wrap: wrap; margin: 10px 0 0 38px; }
+  .sb-links { justify-content: flex-start; flex-wrap: wrap; margin-block: 10px 0; margin-inline: 38px 0; }
   body.bar-compact .sb-links { margin-top: 4px; }
   .sb-links a { padding: 6px 11px; }
 }
@@ -2090,7 +2090,7 @@ body:has(.update-banner) .to-top { transform: translateY(-64px); }
   .site-bar-inner { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand gloss settings" "tag tag tag"; column-gap: 8px; }
   .sb-brand { min-width: 0; gap: 8px; }
   .sb-name { overflow: hidden; text-overflow: ellipsis; }
-  .sb-settings { padding: 4px 10px 4px 7px; gap: 6px; }
+  .sb-settings { padding-block: 4px 4px; padding-inline: 7px 10px; gap: 6px; }
   .sb-set-text small { max-width: 9ch; }
   body.bar-compact .site-bar-inner { grid-template-areas: "brand gloss settings"; }
   .sb-gloss {
@@ -2591,7 +2591,7 @@ body.no-scroll { overflow: hidden; }
 }
 .tl-time { text-align: end; font-size: 0.8rem; color: var(--ink-soft); padding-top: 12px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .tl-time small { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.tl-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid #b8c2dc; margin: 15px 0 0 1px; position: relative; z-index: 1; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid #b8c2dc; margin-block: 15px 0; margin-inline: 1px 0; position: relative; z-index: 1; }
 .tl-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .tl-row { display: flex; gap: 10px; align-items: flex-start; }
 .tl-main { flex: 1; min-width: 0; }
@@ -2790,7 +2790,7 @@ body.has-he-voice .spk--tts { display: grid; }
   width: 100%;
   font: inherit;
   font-size: 1rem;
-  padding: 11px 14px 11px 40px;
+  padding-block: 11px 11px; padding-inline: 40px 14px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='6.5' fill='none' stroke='%23545b6b' stroke-width='2'/%3E%3Cpath d='M16 16l4.5 4.5' stroke='%23545b6b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 12px center / 18px;
@@ -2842,7 +2842,7 @@ body.has-he-voice .spk--tts { display: grid; }
 .mz-sec > h2 { font-family: var(--font-sans); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a5a00; margin: 0 0 6px; }
 .mz-sec > p { margin: 0; line-height: 1.65; }
 .mz-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-.mz-steps li { counter-increment: s; position: relative; padding: 6px 0 6px 36px; line-height: 1.55; }
+.mz-steps li { counter-increment: s; position: relative; padding-block: 6px 6px; padding-inline: 36px 0; line-height: 1.55; }
 .mz-steps li + li { border-top: 1px dashed var(--line); }
 .mz-steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: #eef2fc; color: var(--flag-blue); font-weight: 700; font-size: 0.85rem; display: grid; place-items: center; }
 .mz-reflect { font-family: var(--font-serif); font-style: italic; font-size: 1.08rem; line-height: 1.6; }
@@ -2975,7 +2975,7 @@ a.today-parsha {
   align-items: center;
   gap: 10px;
   margin: 0 0 10px;
-  padding: 8px 12px 8px 8px;
+  padding-block: 8px 8px; padding-inline: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fbf8f0;
@@ -3051,7 +3051,7 @@ a.tl-how-link:hover { text-decoration: underline; }
 
 #day-strip { margin: 16px 0 22px; }
 .ds-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
-.ds-title { font-family: var(--font-serif); font-weight: 700; color: var(--flag-blue-deep); font-size: 1.1rem; margin: 0 auto 0 0; }
+.ds-title { font-family: var(--font-serif); font-weight: 700; color: var(--flag-blue-deep); font-size: 1.1rem; margin-block: 0 0; margin-inline: 0 auto; }
 .ds-btn {
   position: relative;
   border: 1px solid var(--line);
@@ -3076,7 +3076,7 @@ a.tl-how-link:hover { text-decoration: underline; }
 .ds-date-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .ds-date-input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 
-.ds-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 7px 14px 2px; scroll-snap-type: x proximity; }
+.ds-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 10px 14px; padding-inline: 2px 7px; scroll-snap-type: x proximity; }
 .ds-row::-webkit-scrollbar { display: none; }
 .ds-day { position: relative; flex: 1 0 76px; scroll-snap-align: start; }
 .ds-pick {
@@ -3147,7 +3147,7 @@ a.tl-how-link:hover { text-decoration: underline; }
 .ds-ready:hover, .ds-ready:focus-visible { background: #a77a22; outline: none; }
 
 /* Further off: one line of chips */
-.ds-later { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; padding: 2px 2px 2px 0; }
+.ds-later { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; padding-block: 2px 2px; padding-inline: 0 2px; }
 .ds-later::-webkit-scrollbar { display: none; }
 .ds-later-label { flex: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
 .ds-chip {
@@ -3158,7 +3158,7 @@ a.tl-how-link:hover { text-decoration: underline; }
   border: 1px solid var(--line);
   background: var(--paper);
   border-radius: 999px;
-  padding: 3px 10px 3px 4px;
+  padding-block: 3px 3px; padding-inline: 4px 10px;
   font: inherit;
   font-size: 0.8rem;
   color: var(--ink);
@@ -3401,7 +3401,7 @@ a.tl-zmanim-link:hover { text-decoration: underline; }
 .ts-back { margin-inline-start: 10px; padding: 1px 10px; border-radius: 999px; border: 1px solid #cfdcf6; background: #eef3fd; color: var(--flag-blue); font: 700 0.72rem var(--font-sans); letter-spacing: 0; text-transform: none; cursor: pointer; vertical-align: 1px; }
 .ts-back:hover, .ts-back:focus-visible { background: var(--flag-blue); color: #fff; border-color: var(--flag-blue); outline: none; }
 .today-summary #today-line { margin-top: 8px; }
-.today-summary .today-line { display: inline-flex; margin: 0; padding: 3px 12px 3px 4px; border-radius: 999px; background: #eef2fc; gap: 8px; }
+.today-summary .today-line { display: inline-flex; margin: 0; padding-block: 3px 3px; padding-inline: 4px 12px; border-radius: 999px; background: #eef2fc; gap: 8px; }
 .today-summary .today-line .icon-badge { width: 26px; height: 26px; }
 .today-summary .today-line .icon-badge svg { width: 15px; height: 15px; }
 .today-summary .today-line-text { font-size: 0.9rem; }
@@ -3437,7 +3437,7 @@ details.today-thought[open] .today-thought-peek { display: none; }
 .day-notes { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff8ea; border: 1px solid #f0dcae; }
 .day-notes-title { margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a5a00; }
 .day-notes-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.day-note { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 8px; border-radius: 999px; background: #fff; border: 1px solid #ecd9ae; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--flag-blue-deep); text-align: start; }
+.day-note { display: inline-flex; align-items: center; gap: 6px; padding-block: 4px 4px; padding-inline: 8px 11px; border-radius: 999px; background: #fff; border: 1px solid #ecd9ae; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--flag-blue-deep); text-align: start; }
 button.day-note { cursor: pointer; }
 button.day-note:hover, button.day-note:focus-visible { border-color: var(--gold); box-shadow: 0 2px 8px rgba(185, 138, 47, 0.2); outline: none; }
 .day-note-icon { font-size: 1rem; line-height: 1; }
@@ -3674,7 +3674,7 @@ button.g-tag::after { content: " ?"; opacity: 0.6; }
 
 .g-tag--family { background: #e6f4ec; color: #1f6a43; }
 .tl-note .tl-note-family .g-tag-wrap,
-.fc-tag .g-tag-wrap { margin: 0 6px 0 0; vertical-align: 1px; }
+.fc-tag .g-tag-wrap { margin-block: 0 0; margin-inline: 0 6px; vertical-align: 1px; }
 .tl-note p.tl-note-family { font-style: normal; }
 
 .family-corner {
@@ -3758,7 +3758,7 @@ a.next-step .fc-kicker { color: #1f6a43; }
 .hebrew-date-en { font-family: var(--font-serif-g); font-weight: 700; font-size: 1.15rem; color: var(--flag-blue-deep); }
 .hebrew-date-en:not(:empty)::after { content: "·"; margin-inline-start: 8px; color: var(--ink-soft); font-weight: 400; }
 /* In Hebrew the date is written once, in Hebrew (the transliterated line would repeat it). */
-html[lang="he"] .hebrew-date-en, html[lang="he"] .tr-he-name, html[lang="he"] .gl-key { display: none; } /* .gl-key: the pronunciation key */
+html[lang="he"] .hebrew-date-en, html[lang="he"] .tr-he-name, html[lang="he"] .gl-key, html[lang="he"] .torah-notes { display: none; } /* .gl-key: the pronunciation key; .torah-notes: the English translation's notes */
 @media (max-width: 600px) {
   .ts-heb { align-items: flex-start; text-align: start; flex-direction: column-reverse; }
   .ts-heb-row { justify-content: flex-start; }
@@ -3791,7 +3791,7 @@ html[lang="he"] .hebrew-date-en, html[lang="he"] .tr-he-name, html[lang="he"] .g
 .sd-node { margin-inline-start: calc(10px * var(--depth, 0)); }
 .sd-node > summary { cursor: pointer; padding: 5px 4px; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
 .sd-from { color: #8a5a00; font-weight: 500; }
-.sd-leaf { display: block; width: 100%; text-align: start; border: 0; background: none; padding: 5px 8px 5px 18px; border-radius: 8px; font: 500 0.88rem var(--font-sans); color: var(--flag-blue); cursor: pointer; }
+.sd-leaf { display: block; width: 100%; text-align: start; border: 0; background: none; padding-block: 5px 5px; padding-inline: 18px 8px; border-radius: 8px; font: 500 0.88rem var(--font-sans); color: var(--flag-blue); cursor: pointer; }
 .sd-leaf:hover, .sd-leaf:focus-visible { background: #eef3fd; outline: none; }
 .sd-leaf.is-on { background: var(--flag-blue); color: #fff; }
 .sd-reader { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-height: 240px; }

@@ -123,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: ["glossary"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day"],
 
   __html: {},
 
@@ -817,3 +817,70 @@ Object.assign(I18N.he, {
   "Explain Jewish words": "הסבר מונחים יהודיים",
   "Underline words like Tachanun or Kiddush so you can tap (or hover) for a short explanation. The full Glossary is always in the menu.": "סימון מילים כמו תחנון או קידוש בקו, כדי שאפשר יהיה להקיש עליהן (או להעביר עליהן את העכבר) ולקבל הסבר קצר. המילון המלא תמיד נמצא בתפריט."
 });
+
+// --- 6c-1: the everyday mitzvot — the Mitzvot page, the mitzvah of the day, sources ---------
+Object.assign(I18N.he, {
+  "Everyday Mitzvot": "מצוות יומיומיות", "Mitzvah of the day": "המצווה של היום",
+  "How to do it · the words": "איך עושים", "How to do it": "איך עושים", "How It's Done": "איך עושים", "Reflection": "מחשבה",
+  "Sources:": "מקורות:", "Sources": "מקורות", "Show me how": "הראו לי איך", "More everyday mitzvot →": "עוד מצוות יומיומיות ←",
+  "Customs vary even within a community — your family's tradition and your rabbi's guidance come first.": "המנהגים שונים גם בתוך אותה קהילה — מסורת המשפחה והדרכת הרב שלכם קודמות.",
+  "Mitzvah of the day · Learn this week's Torah portion": "המצווה של היום · ללמוד את פרשת השבוע",
+  "<p>This page needs JavaScript to show the mitzvot.</p>": "<p>כדי להציג את המצוות, העמוד הזה צריך JavaScript.</p>",
+  "Small practices for every day — pick one, learn it, try it. There's no rush.": "מנהגים קטנים לכל יום — בחרו אחד, למדו אותו, נסו אותו. אין לחץ.",
+  "Search: challah, mezuzah, kindness…": "חיפוש: חלה, מזוזה, חסד…", "Search the everyday mitzvot": "חיפוש במצוות היומיומיות",
+  "Themes": "נושאים", "Today's mitzvah": "המצווה של היום", "Start here": "להתחיל כאן", "gentle first steps": "צעדים ראשונים ועדינים",
+  "Traditionally for women": "במסורת — לנשים", "Traditionally for men": "במסורת — לגברים",
+  "Previous and next mitzvah": "המצווה הקודמת והבאה", "← All everyday mitzvot": "→ כל המצוות היומיומיות",
+  "📖 I'm learning this": "📖 אני לומד/ת את זה", "✓ I do this": "✓ אני מקיים/ת את זה", "Saved only on this device — no account.": "נשמר רק במכשיר הזה — בלי חשבון.",
+  "Why it matters": "למה זה חשוב", "A thought to take with you": "מחשבה לקחת איתכם", "Your community's custom": "המנהג של הקהילה שלכם",
+  "← Previous": "→ הקודמת", "Next →": "הבא ←", "Next mitzvah →": "המצווה הבאה ←",
+  "Text from Sefaria": "הנוסח מספריא",
+  // Sources without numbers
+  "Siddur, Friday night table customs": "סידור, מנהגי שולחן ליל שבת", "Mishnah Mikvaot": "משנה, מסכת מקוואות", "Mishnah Challah": "משנה, מסכת חלה",
+  "Aleinu prayer": "תפילת עלינו", "Chafetz Chaim (Rabbi Yisrael Meir Kagan, 1873)": "חפץ חיים (רבי ישראל מאיר הכהן, 1873)",
+  "Rambam, Letter to Ovadiah the Convert": "רמב״ם, איגרת לעובדיה הגר"
+});
+// Rambam's laws, by their section names
+const HE_HILCHOT = { "Mamrim": "ממרים", "Melachim": "מלכים", "Shabbat": "שבת", "Teshuvah": "תשובה", "Matanot Aniyim": "מתנות עניים",
+  "De'ot": "דעות", "Tefillah": "תפילה", "Berachot": "ברכות", "Talmud Torah": "תלמוד תורה", "Avel": "אבל", "Chanukah": "חנוכה",
+  "Megillah": "מגילה", "Megillah v'Chanukah": "מגילה וחנוכה", "Shofar": "שופר", "Sukkah": "סוכה", "Lulav": "לולב", "Chametz u'Matzah": "חמץ ומצה",
+  "Yom Tov": "יום טוב", "Shevitat Asor": "שביתת עשור", "Ta'aniyot": "תעניות", "Tzitzit": "ציצית", "Tefillin": "תפילין", "Mezuzah": "מזוזה",
+  "Ma'achalot Asurot": "מאכלות אסורות", "Shechitah": "שחיטה", "Issurei Biah": "איסורי ביאה", "Gezelah va'Avedah": "גזלה ואבדה",
+  "Mechirah": "מכירה", "Malveh v'Loveh": "מלווה ולווה", "Sechirut": "שכירות", "Rotzeach u'Shmirat Nefesh": "רוצח ושמירת נפש",
+  "Kilayim": "כלאיים", "Mikvaot": "מקוואות", "Bikkurim": "ביכורים", "Shemitah v'Yovel": "שמיטה ויובל", "Yesodei HaTorah": "יסודי התורה" };
+I18N.he.__patterns.push(
+  [/^Rambam, Hilchot ([^\d]+?)(?: ([\d:–\-, ]+))?$/, (m) => HE_HILCHOT[m[1]] ? `רמב״ם, הלכות ${HE_HILCHOT[m[1]]}${m[2] ? " " + heNums(m[2]) : ""}` : null],
+  [/^(Rashi|Ramban|Ibn Ezra|Sforno|Or HaChaim) on (.+)$/, (m, p, strict) => { const r = heSource(m[2]); const who = { "Rashi": "רש״י", "Ramban": "רמב״ן", "Ibn Ezra": "אבן עזרא", "Sforno": "ספורנו", "Or HaChaim": "אור החיים" }[m[1]]; return r ? `${who} על ${r}` : null; }],
+  [/^Rema on Shulchan Aruch, (Orach Chaim|Yoreh De'ah|Choshen Mishpat|Even HaEzer) ([\d:–\-, ]+)$/, (m) => `רמ״א על שולחן ערוך, ${HE_BOOKS[m[1]]} ${heNums(m[2])}`],
+  [/^The best time \((\S+)\) has passed — you can still say it with its blessings until (\S+)\.$/, "הזמן המובחר ($1) עבר — עדיין אפשר לקרוא אותה בברכותיה עד $2."],
+  [/^The best time \((\S+)\) has passed — still open$/, "הזמן המובחר ($1) עבר — עדיין פתוח"],
+  [/^Also now: (.+)$/, (m, p) => `גם עכשיו: ${HE_LIST(m[1], p)}`],
+  [/^ideally before (.+)$/, (m, p) => `לכתחילה לפני ${p(m[1])}`],
+  [/^Share with your kids: tell them about (.+) in one sentence, then ask — when could we do this together tomorrow\?$/,
+    (m, p) => `לשתף את הילדים: ספרו להם על ״${p(m[1])}״ במשפט אחד, ואז שאלו — מתי נוכל לעשות את זה יחד מחר?`],
+  [/^See all (\d+) in (.+) →$/, (m, p) => `לכל ה־${m[1]} ב${p(m[2])} ←`],
+  [/^More in (.+)$/, (m, p) => `עוד ב${p(m[1])}`]
+);
+Object.assign(I18N.he, {
+  "Taking this on": "לקבל על עצמכם", "With teens": "עם בני נוער", "With young children": "עם ילדים קטנים",
+  "While converting: Shabbat is a beautiful thing to begin now. Many rabbis also ask those in the process to keep one small part of Shabbat differently until the conversion — ask yours what that should be.": "בתהליך הגיור: שבת היא דבר יפה להתחיל בו כבר עכשיו. רבנים רבים מבקשים ממי שבתהליך לשמור חלק קטן אחד מהשבת אחרת עד הגיור — שאלו את הרב שלכם מה."
+});
+I18N.he.__patterns.push(
+  [/^Talk with your teens: why might (.+) matter\? Is it easy or hard to keep — and what would make it easier\?$/,
+    (m, p) => `לדבר עם בני הנוער: למה ״${p(m[1])}״ יכול להיות חשוב? קל או קשה לקיים את זה — ומה היה עוזר?`]
+);
+Object.assign(I18N.he, {
+  "Taking it on": "לקבל על עצמכם", "How different communities do it": "איך נוהגות קהילות שונות",
+  "While converting: tefillin and tzitzit are usually begun after the conversion — ask your rabbi when to start. Learning how now is a great step.": "בתהליך הגיור: בתפילין ובציצית מתחילים בדרך כלל אחרי הגיור — שאלו את הרב מתי להתחיל. ללמוד איך כבר עכשיו זה צעד נהדר.",
+  "The best time has passed — you can still say it with its blessings until the latest time shown.": "הזמן המובחר עבר — עדיין אפשר לקרוא אותה בברכותיה עד הזמן האחרון שמוצג.",
+  "A mitzvah is a commandment — and also, people say, a good deed. Here's one to learn today.": "מצווה היא ציווי — וגם, כמו שאומרים, מעשה טוב. הנה אחת ללמוד היום."
+});
+// The best time has passed (they depend on the time of day)
+Object.assign(I18N.he, {
+  "The best time (before midnight) has passed — you can still say Maariv until dawn.": "הזמן המובחר (לפני חצות) עבר — עדיין אפשר להתפלל ערבית עד עלות השחר.",
+  "The time for the morning Shema has passed — no worries. You can still say the first verse now.": "זמן קריאת שמע של שחרית עבר — לא נורא. עדיין אפשר לומר עכשיו את הפסוק הראשון."
+});
+I18N.he.__patterns.push(
+  [/^The best time \((\S+)\) has passed — you can still pray until (\S+)\.$/, "הזמן המובחר ($1) עבר — עדיין אפשר להתפלל עד $2."],
+  [/^The best time \(before (\S+)\) has passed — you can still say Maariv until dawn\.$/, "הזמן המובחר (לפני $1) עבר — עדיין אפשר להתפלל ערבית עד עלות השחר."]
+);

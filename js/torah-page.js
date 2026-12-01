@@ -100,7 +100,8 @@ function trRenderText(box, text, ref) {
   });
   box.appendChild(list);
 
-  if (notes.length) {
+  // The translator's notes belong to the translation, which a Hebrew reader doesn't see.
+  if (notes.length && !(typeof LANG !== "undefined" && LANG === "he")) {
     const d = el("details", "torah-notes");
     d.appendChild(el("summary", null, `Translator's notes (${notes.length})`));
     const ol = el("ol");

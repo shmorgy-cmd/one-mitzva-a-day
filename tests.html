@@ -48,6 +48,7 @@
 <script src="js/i18n-es.js"></script>
 <script src="js/i18n-he.js"></script>
 <script src="js/glossary-he.js"></script>
+<script src="js/mitzvot-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -461,6 +462,27 @@ async function run() {
       Object.keys(MITZVA_EXTRAS[id].minhagim || {}).forEach(k => { if (!x || !x.minhagim || !x.minhagim[k]) bad.push(`extras ${id}: ${k}`); });
     });
     return bad.join("; ");
+  }]);
+  wordChecks.push(["Everyday mitzvot in Hebrew: every mitzvah, theme and profile note is there, with no Latin letters", () => {
+    const bad = [];
+    const strings = v => typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
+    const latin = (v, where) => { const hit = strings(v).find(s => /[A-Za-z]{2,}/.test(s)); if (hit) bad.push(`Latin letters in ${where}: "${hit.slice(0, 40)}"`); };
+    MITZVOT.forEach(m => {
+      const x = MITZVOT_HE[m.id];
+      if (!x) { bad.push("missing " + m.id); return; }
+      ["title", "subtitle", "intro", "inspiration"].forEach(f => { if (!x[f]) bad.push(`${m.id}: no ${f}`); });
+      if (!Array.isArray(x.steps) || !x.steps.length) bad.push(`${m.id}: no steps`);
+      latin(x, m.id);
+    });
+    Object.keys(MITZVOT_HE).filter(id => !id.startsWith("__") && !MITZVOT.some(m => m.id === id)).forEach(id => bad.push("unknown " + id));
+    MITZVA_CATEGORIES.forEach(c => { if (!MITZVOT_HE.__categories[c.key]) bad.push("theme " + c.key); });
+    Object.keys(MITZVA_EXTRAS).forEach(id => {
+      const x = MITZVOT_HE.__extras[id];
+      if (!x || (MITZVA_EXTRAS[id].takingOn && !x.takingOn)) bad.push("extras " + id);
+      Object.keys(MITZVA_EXTRAS[id].minhagim || {}).forEach(k => { if (!x || !x.minhagim || !x.minhagim[k]) bad.push(`extras ${id}: ${k}`); });
+      if (x) latin({ t: x.takingOn, m: Object.values(x.minhagim || {}) }, "extras " + id);
+    });
+    return bad.slice(0, 12).join("; ");
   }]);
   wordChecks.push(["Day content in Spanish: every occasion, its profile notes and conversion note are translated", () => {
     const bad = [];
