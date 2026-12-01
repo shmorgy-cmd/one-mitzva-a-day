@@ -50,6 +50,7 @@
 <script src="js/glossary-he.js"></script>
 <script src="js/mitzvot-he.js"></script>
 <script src="js/content-he.js"></script>
+<script src="js/parsha-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -558,6 +559,27 @@ async function run() {
     });
     Object.keys(PARSHA_CONTENT_ES).filter(k => !PARSHA_CONTENT[k]).forEach(k => bad.push("unknown " + k));
     return bad.join("; ");
+  }]);
+  wordChecks.push(["Parsha content in Hebrew: every portion, the same number of questions, the verse's book in Hebrew, no Latin letters", () => {
+    const bad = [];
+    const BOOKS = { Genesis: "בראשית", Exodus: "שמות", Leviticus: "ויקרא", Numbers: "במדבר", Deuteronomy: "דברים" };
+    const strings = (o) => typeof o === "string" ? [o] : Array.isArray(o) ? o.flatMap(strings)
+      : o && typeof o === "object" ? Object.entries(o).filter(([key]) => key !== "emoji").flatMap(([, v]) => strings(v)) : [];
+    Object.keys(PARSHA_CONTENT).forEach(k => {
+      const e = PARSHA_CONTENT[k];
+      const x = PARSHA_CONTENT_HE[k];
+      if (!x) { bad.push("missing " + k); return; }
+      if (!x.summary || !x.thought || !x.quote || !x.quote.text || !x.quote.ref) { bad.push(k + ": summary/thought/quote"); return; }
+      if (!x.questions || x.questions.length !== e.questions.length) bad.push(k + ": questions");
+      const ek = e.kids, xk = x.kids;
+      if (!xk || !xk.title || !xk.story || !xk.draw || !xk.word || !xk.word.word || !xk.word.meaning || !xk.questions || xk.questions.length !== ek.questions.length) bad.push(k + ": kids");
+      else if (xk.word.emoji !== ek.word.emoji) bad.push(k + ": emoji");
+      const book = BOOKS[e.quote.ref.split(" ")[0]];
+      if (!new RegExp(`^${book} [א-ת׳״]+, [א-ת׳״]+(–[א-ת׳״]+)?$`).test(x.quote.ref)) bad.push(k + ": ref " + x.quote.ref);
+      strings(x).filter(s => /[A-Za-z]/.test(s)).forEach(s => bad.push(k + ": Latin in " + s.slice(0, 30)));
+    });
+    Object.keys(PARSHA_CONTENT_HE).filter(k => !PARSHA_CONTENT[k]).forEach(k => bad.push("unknown " + k));
+    return bad.slice(0, 12).join("; ");
   }]);
   wordChecks.push(["Get-ready guides and quiz in Spanish: every guide, note and question, with matching lists", () => {
     const bad = [];

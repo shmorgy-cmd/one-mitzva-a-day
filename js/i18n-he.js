@@ -123,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family"],
 
   __html: {},
 
@@ -894,5 +894,10 @@ Object.assign(I18N.he, {
   "There's still time — you can pray Shacharit until midday.": "עדיין יש זמן — אפשר להתפלל שחרית עד חצות היום.",
   "There's still time — you can say Maariv until dawn.": "עדיין יש זמן — אפשר להתפלל ערבית עד עלות השחר.",
   "Yud Kislev": "יו״ד כסלו",
+  // 6c-3: the kids' and teens' corners under the parsha
+  "🎈 For the kids this week": "🎈 לילדים השבוע",
+  "Ask them": "שאלו אותם",
+  "💬 Talk about it with your teens": "💬 דברו על זה עם בני הנוער",
+  "Questions for the table": "שאלות לשולחן",
   "The Mitteler Rebbe (Rabbi DovBer, the second Chabad Rebbe) was freed from prison on this day in 1826. Marked with a farbrengen — a joyful gathering with stories, songs and resolutions.": "האדמו״ר האמצעי (רבי דובער, האדמו״ר השני של חב״ד) שוחרר מהכלא ביום הזה בשנת 1826. מציינים אותו בהתוועדות — מפגש שמח של סיפורים, ניגונים והחלטות טובות."
 });

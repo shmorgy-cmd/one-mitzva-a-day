@@ -25,7 +25,7 @@ const I18N_RTL = ["he"];
 // Each language's files (js/<name>-<lang>.js), loaded only in that language.
 const I18N_FILES = {
   es: ["i18n", "glossary", "mitzvot", "content", "parsha", "prep", "quiz", "prayers"],
-  he: ["i18n", "glossary", "mitzvot", "content"]
+  he: ["i18n", "glossary", "mitzvot", "content", "parsha"]
 };
 
 const LANG = (() => {
