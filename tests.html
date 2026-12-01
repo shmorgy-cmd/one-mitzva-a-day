@@ -53,6 +53,7 @@
 <script src="js/parsha-he.js"></script>
 <script src="js/prep-he.js"></script>
 <script src="js/quiz-he.js"></script>
+<script src="js/prayers-he.js"></script>
 <script src="js/prep-es.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/quiz-es.js"></script>
@@ -656,6 +657,33 @@ async function run() {
         need(t.name, key); need(t.note, key); need(t.sefariaFail, key);
         (t.sefariaLabels || []).forEach(x => need(x, key));
         (t.lines || []).forEach(l => { if (l) { need(l.en, key); need(l.label, key); } });
+        if (typeof PRAYER_TEXTS[key] !== "function") break;
+      }
+    });
+    return [...bad].slice(0, 12).join("; ");
+  }]);
+  wordChecks.push(["Prayer words in Hebrew: every blessing and prayer text (all its variants) has Hebrew names, notes and labels, no Latin letters", () => {
+    const bad = new Set();
+    const need = (s, where) => {
+      if (!s) return;
+      const r = hePrayerText(s);
+      if (r == null) bad.add(`${where}: ${s.slice(0, 50)}`);
+      else if (/[A-Za-z]/.test(r)) bad.add(`${where}: Latin in ${r.slice(0, 40)}`);
+    };
+    Object.keys(BLESSINGS).forEach(k => need(blessingText(k).name, k));
+    const comms = [null, "ashkenazi", "sefard", "sephardi", "chabad", "litvish", "other"];
+    const fests = [null, "roshChodesh", "roshHashana", "pesach", "shavuot", "sukkot", "shminiAtzeret"];
+    const variants = [{}];
+    comms.forEach(c => fests.forEach(f => [false, true].forEach(b => variants.push({ community: c, festival: f, half: b, shabbat: b, havdalah: b, afterShabbat: b, afterYomKippur: b, shehecheyanu: b, occasion: b ? "chanukah" : "purim" }))));
+    for (let d = 1; d <= 49; d++) variants.push({ day: d });
+    Object.keys(BLESSINGS).forEach(k => variants.push({ key: k }));
+    Object.keys(PRAYER_TEXTS).forEach(key => {
+      for (const o of variants) {
+        const t = getPrayerText(key, o);
+        if (!t) continue;
+        need(t.name, key); need(t.note, key); need(t.sefariaFail, key);
+        (t.sefariaLabels || []).forEach(x => need(x, key));
+        (t.lines || []).forEach(l => { if (l) need(l.label, key); });
         if (typeof PRAYER_TEXTS[key] !== "function") break;
       }
     });

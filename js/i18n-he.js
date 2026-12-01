@@ -123,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "prep", "quiz"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "prep", "quiz", "prayers"],
 
   __html: {},
 
@@ -959,3 +959,18 @@ Object.assign(I18N.he, {
   "Pri Etz Hadar (the Safed Tu BiShvat seder)": "פרי עץ הדר (סדר ט״ו בשבט של צפת)",
   "The Book of Eichah (Lamentations)": "מגילת איכה"
 });
+
+// --- 6d-1: the prayer words (their names and notes are in prayers-he.js) ---
+Object.assign(I18N.he, {
+  "Show the words": "להציג את המילים",
+  "The words": "המילים",
+  "The blessings": "הברכות",
+  "Also said now": "אומרים עכשיו גם",
+  "Listen": "להאזנה",
+  "Listen (read by your device's voice)": "להאזנה (בקול של המכשיר)",
+  "Stop": "עצירה",
+  "Loading the text from Sefaria…": "טוען את הנוסח מספריא…",
+  "Couldn't load the psalms right now — they're Psalms 113–118 in any siddur or Bible.": "לא הצלחנו לטעון את המזמורים כרגע — הם תהלים קי״ג–קי״ח, בכל סידור או תנ״ך."
+});
+// The label over each psalm loaded from Sefaria (Hallel): "Psalm 113" → "תהלים קי״ג".
+I18N.he.__patterns.push([/^Psalm (\d+)$/, (m) => `תהלים ${heNum(m[1])}`]);

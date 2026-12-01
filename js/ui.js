@@ -126,7 +126,26 @@ function transliterationHint() {
  *  (prayers-<lang>.js). The Hebrew never changes. English: returned as it is.
  *  A piece with no translation stays English, so the page's check reports it. */
 function localPrayer(t) {
-  if (!t || typeof LANG === "undefined" || LANG !== "es" || typeof esPrayerText !== "function") return t;
+  if (!t || typeof LANG === "undefined") return t;
+  // Hebrew: the words in Hebrew only — no transliteration, no translation. The names,
+  // notes and labels come from prayers-he.js.
+  if (LANG === "he" && typeof hePrayerText === "function") {
+    const tx = (s) => {
+      if (!s) return s;
+      const r = hePrayerText(s);
+      if (r == null) return s;
+      i18nMark(r);
+      return r;
+    };
+    const line = (l) => l && Object.assign({}, l, { en: null, tr: null, label: tx(l.label) });
+    return Object.assign({}, t, {
+      name: tx(t.name), note: tx(t.note), sefariaFail: tx(t.sefariaFail),
+      sefariaLabels: t.sefariaLabels && t.sefariaLabels.map(tx),
+      en: null, tr: null,
+      lines: t.lines && t.lines.map(line)
+    });
+  }
+  if (LANG !== "es" || typeof esPrayerText !== "function") return t;
   const tx = (s) => {
     if (!s) return s;
     const r = esPrayerText(s);
@@ -200,7 +219,7 @@ function renderBlessingGroup(keys) {
   const items = (keys || []).map(renderBlessing).filter(Boolean);
   if (!items.length) return null;
   const group = el("div", "bl-group");
-  group.appendChild(transliterationHint());
+  if (LANG !== "he") group.appendChild(transliterationHint()); // Hebrew readers get no transliteration
   items.forEach(b => group.appendChild(b));
   return group;
 }
@@ -227,7 +246,7 @@ function renderPrayerText(ref, collapsed) {
   if (!t.long && !collapsed) box.open = true;
   const summary = el("summary", "pt-summary");
   summary.appendChild(el("span", "pt-name", t.name));
-  summary.appendChild(el("span", "pt-hint", "Show the words — Hebrew and English"));
+  summary.appendChild(el("span", "pt-hint", LANG === "he" ? "Show the words" : "Show the words — Hebrew and English"));
   box.appendChild(summary);
   if (t.note) box.appendChild(el("p", "pt-note", t.note));
   if (t.lines.some(l => l && l.tr)) box.appendChild(transliterationHint());
@@ -280,10 +299,12 @@ function renderPrayerText(ref, collapsed) {
             row.appendChild(he);
             row.appendChild(speakerButton(null, heText));
             part.appendChild(row);
-            const notes = [];
-            const en = el("p", "hb-en");
-            renderVerses(en, enParts.map(v => cleanSefariaVerse(v, notes)));
-            part.appendChild(en);
+            if (enParts.length) { // none in Hebrew (and in Spanish when Sefaria has no Spanish)
+              const notes = [];
+              const en = el("p", "hb-en");
+              renderVerses(en, enParts.map(v => cleanSefariaVerse(v, notes)));
+              part.appendChild(en);
+            }
           }
           holder.appendChild(part);
         });
