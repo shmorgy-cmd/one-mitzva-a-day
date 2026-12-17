@@ -1790,3 +1790,12 @@ I18N.es.__patterns.push(
 );
 Object.assign(I18N.es, { "Happy Yom Kippur!": "¡Gmar jatimá tová!" });
 Object.assign(I18N.es, { "No city set — times are hidden or approximate.": "Todavía no elegiste ciudad — los horarios están ocultos o son aproximados." });
+// The waking steps on the Right now card ("First: …") and the Waking up heading's progress.
+Object.assign(I18N.es, {
+  "First:": "Primero:",
+  "{n} left": "faltan {n}",
+  "✓ Done all": "✓ Todo hecho",
+  "{done} of {total} done": "{done} de {total} hechos",
+  "Wash your hands": "Lávate las manos",
+  "Morning blessings": "Bendiciones de la mañana"
+});

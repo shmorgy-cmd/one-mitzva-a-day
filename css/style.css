@@ -2532,6 +2532,16 @@ body.no-scroll { overflow: hidden; }
 }
 .now-card--plain { background: var(--flag-blue-deep); }
 .now-label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.82; }
+/* "First: Modeh Ani · Wash your hands · …" — the waking steps still open, above Shema (timeline.js tlWakingFirst). */
+.now-first { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 6px; background: #fff; color: var(--flag-blue-deep); border-radius: 10px; padding: 8px 10px; }
+.now-first-line { flex: 1; min-width: 0; text-align: start; font: inherit; font-size: 0.86rem; line-height: 1.45; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.now-first-line b { font-weight: 700; margin-inline-end: 4px; }
+.now-first-count { margin-inline-start: 6px; opacity: 0.7; white-space: nowrap; }
+.now-first-count::before { content: "("; }
+.now-first-count::after { content: ") →"; }
+[dir="rtl"] .now-first-count::after { content: ") ←"; }
+.now-first-done { flex: none; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--flag-blue-deep); background: var(--flag-blue-light, #e8effc); border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.now-first-line:focus-visible, .now-first-done:focus-visible { outline: 2px solid var(--flag-blue-bright); outline-offset: 2px; border-radius: 6px; }
 .now-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.45rem; line-height: 1.2; margin: 4px 0 2px; }
 .now-time { font-size: 0.95rem; opacity: 0.92; }
 .now-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

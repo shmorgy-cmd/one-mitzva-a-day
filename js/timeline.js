@@ -1167,6 +1167,40 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
     li.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /**
+   * "First: Modeh Ani · Wash your hands · …" on the Right now card, in the morning.
+   * The waking steps have no deadline of their own, so they're never "Right now" —
+   * but they come before Shema and Shacharit, so the card names what's left of them.
+   * Shown from dawn until the latest time for Shacharit, while a step is still open,
+   * and until Shema or Shacharit is ticked (whoever has prayed has done them).
+   * "✓ Done all" ticks them in one tap.
+   */
+  function tlWakingFirst(now, done) {
+    const waking = all.filter(i => i.part === "waking");
+    if (!waking.length || done.shema || done.shacharit) return null;
+    const left = waking.filter(i => !done[i.id] && tlStatus(i, now) === "current");
+    if (!left.length) return null;
+    const box = el("div", "now-first");
+    const line = el("button", "now-first-line");
+    line.type = "button";
+    line.appendChild(el("b", null, "First:"));
+    left.forEach((i, n) => {
+      if (n) line.appendChild(document.createTextNode(" · "));
+      line.appendChild(el("span", null, i.title.replace(/\s*\(.*?\)\s*/g, " ").trim()));
+    });
+    line.appendChild(el("span", "now-first-count", t("{n} left", { n: left.length })));
+    line.addEventListener("click", () => showMe(left[0]));
+    box.appendChild(line);
+    const all_ = el("button", "now-first-done", "✓ Done all");
+    all_.type = "button";
+    all_.addEventListener("click", () => {
+      left.forEach(i => tlSetDone(ctx.dateISO, i.id, true));
+      paint();
+    });
+    box.appendChild(all_);
+    return box;
+  }
+
   function renderNow(now, done) {
     nowContainer.innerHTML = "";
     const card = el("div", "now-card");
@@ -1181,8 +1215,10 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
       return;
     }
     const { focus, target, next, also, nextUp } = tlFocus(all, now, done);
+    const first = focus ? tlWakingFirst(now, done) : null;
     if (focus) {
       card.appendChild(el("div", "now-label", focus.noDeadline ? (focus.nowLabel || "Before you sleep") : "Right now"));
+      if (first) card.appendChild(first);
       card.appendChild(el("div", "now-title", focus.title));
       if (!day.approx && !focus.noDeadline) card.appendChild(el("div", "now-time", `Until ${fmt(focus.end)} · ${tlLeft(focus.end - now)} left`));
       if (!day.approx && focus.due && now < focus.due) card.appendChild(el("div", "now-best", `Best by ${fmt(focus.due)}`));
@@ -1367,7 +1403,11 @@ function renderTimeline({ container, nowContainer, date, isToday, times, events,
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       const earlier = isToday && idx < nowIdx;
       sec.classList.toggle("tl-part--past", earlier && finishedCount === here.length);
-      if (open) meta.textContent = part.range || "";
+      // Waking up has no clock of its own, so in the morning its heading shows how many
+      // steps are done — it never looks like a finished, empty part.
+      if (open && isToday && part.key === "waking" && here.some(i => tlStatus(i, now) === "current"))
+        meta.textContent = t("{done} of {total} done", { done: here.filter(i => settled[i.id]).length, total: here.length });
+      else if (open) meta.textContent = part.range || "";
       else if (earlier) meta.textContent = `${finishedCount === here.length ? "Earlier today" : "Still open"} · ${here.filter(i => settled[i.id]).length} of ${here.length} done`;
       else {
         const titles = here.map(i => i.title.replace(/\s*\(.*?\)\s*/g, " ").trim());

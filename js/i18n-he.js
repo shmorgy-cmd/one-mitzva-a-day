@@ -1517,3 +1517,12 @@ Object.assign(I18N.he, {
   "In Israel, today is also Simchat Torah — hakafot (dancing with the Torah).": "בארץ ישראל היום הוא גם שמחת תורה — הקפות (ריקודים עם ספרי התורה).",
   "'Give dew and rain for a blessing' — the request for rain begins at Maariv tonight (7 Cheshvan in Israel).": "מתחילים לבקש גשמים בערבית הלילה (ז׳ בחשוון, בארץ ישראל)."
 });
+// The waking steps on the Right now card ("First: …") and the Waking up heading's progress.
+Object.assign(I18N.he, {
+  "First:": "קודם:",
+  "{n} left": "נותרו {n}",
+  "✓ Done all": "✓ הכול בוצע",
+  "{done} of {total} done": "{done} מתוך {total} בוצעו",
+  "Wash your hands": "נטילת ידיים",
+  "Morning blessings": "ברכות השחר"
+});
