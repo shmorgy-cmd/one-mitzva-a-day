@@ -838,6 +838,27 @@ async function run() {
     if (!resident.some(e => e.date.startsWith("2027-04-23") && /CH/.test(e.title))) bad.push("residents keep one day");
     return bad.join("; ");
   }]);
+  wordChecks.push(["Language choice: the phone's language (Hebrew also as 'iw'), a saved choice, and ?lang= previews", async () => {
+    // Runs i18n.js's own choosing code with a pretend phone, saved settings and address.
+    const src = await (await fetch("js/i18n.js", { cache: "no-store" })).text();
+    const head = src.slice(src.indexOf("const I18N_LANGS"), src.indexOf("const I18N = {"));
+    const start = src.indexOf("const LANG = (() => {");
+    const body = src.slice(start + "const LANG = ".length, src.indexOf("})();", start) + 4);
+    const store = (o) => ({ getItem: k => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = v; }, removeItem: k => { delete o[k]; } });
+    const choose = (phone, saved, q, preview) => new Function("location", "sessionStorage", "localStorage", "navigator", `${head}\nreturn ${body};`)(
+      { search: q ? `?lang=${q}` : "" },
+      store(preview ? { omad_lang_preview: preview } : {}),
+      store(saved ? { omad_settings_v1: JSON.stringify({ lang: saved }) } : {}),
+      { languages: [phone], language: phone });
+    const cases = [
+      ["he-IL", null, null, null, "he"], ["iw-IL", null, null, null, "he"], ["es-AR", null, null, null, "es"],
+      ["en-US", null, null, null, "en"], ["fr-FR", null, null, null, "en"],
+      ["he-IL", "en", null, null, "en"], ["he-IL", "es", null, null, "es"], ["en-US", "he", null, null, "he"],
+      ["en-US", null, "he", null, "he"], ["he-IL", null, null, "es", "es"]
+    ];
+    return cases.filter(([p, s, q, pv, want]) => choose(p, s, q, pv) !== want)
+      .map(([p, s, q, pv, want]) => `phone ${p}, saved ${s}, ?lang=${q}, preview ${pv}: ${choose(p, s, q, pv)} (want ${want})`).join("; ");
+  }]);
   for (const [name, fn] of wordChecks) {
     let problem;
     try { problem = await fn(); } catch (e) { problem = "error: " + e.message; }

@@ -869,7 +869,7 @@ I18N.es = {
 
   // --- Settings ---------------------------------------------------------------------------
   "Close settings": "Cerrar ajustes",
-  "Language / Idioma": "Idioma / Language",
+  "Language / Idioma / שפה": "Idioma / Language / שפה",
   "🔒 Saved only on this device. Only your city is sent (to Hebcal), to calculate times.": "🔒 Se guarda solo en este dispositivo. Solo se envía tu ciudad (a Hebcal), para calcular los horarios.",
   "What brings you here?": "¿Qué te trae por aquí?",
   "What brings you here": "Qué te trae por aquí",
@@ -940,7 +940,7 @@ I18N.es = {
   "About One Mitzva a Day": "Acerca de One Mitzva a Day",
   "Done": "Listo",
   "Welcome to One Mitzva a Day": "Bienvenido/a a One Mitzva a Day",
-  "Choose your language. · Elige tu idioma.": "Elige tu idioma. · Choose your language.",
+  "Choose your language. · Elige tu idioma. · בחרו שפה.": "Elige tu idioma. · Choose your language. · בחרו שפה.",
   "🔒 Saved only on this device. You can change it anytime in Settings.": "🔒 Se guarda solo en este dispositivo. Puedes cambiarlo cuando quieras en Ajustes.",
   "Skip for now": "Omitir por ahora",
   "Next →": "Siguiente →",
@@ -1789,3 +1789,4 @@ I18N.es.__patterns.push(
   [/^(?:I{1,2} )?[A-Z][a-z]+(?: [A-Z][a-z]+)? \d+:\d.*$/, (m, p) => m[0].split("; ").map(r => esBibleRefs(r, p)).join("; ")]
 );
 Object.assign(I18N.es, { "Happy Yom Kippur!": "¡Gmar jatimá tová!" });
+Object.assign(I18N.es, { "No city set — times are hidden or approximate.": "Todavía no elegiste ciudad — los horarios están ocultos o son aproximados." });

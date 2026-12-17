@@ -1,6 +1,6 @@
 /**
- * i18n.js — the app's languages. English is the source; Spanish is the first
- * translation. Loaded first on every page.
+ * i18n.js — the app's languages. English is the source; Spanish and Hebrew
+ * (right to left) are the translations. Loaded first on every page.
  *
  *  • LANG: "?lang=es" in the address (for checking — kept for this tab) → the
  *    language chosen in Settings (settings.lang) → the phone's language, if that
@@ -12,13 +12,14 @@
  *  • No mixing: a Spanish reader sees only Spanish (and Hebrew). Sections that
  *    aren't translated yet are hidden (i18nHas). In Spanish, any English left on
  *    the page is recorded in window.I18N_MISSING, for checking.
- *  • The Spanish dictionary (i18n-es.js) is only loaded in Spanish.
+ *  • Each language's dictionary and content files (i18n-es.js, i18n-he.js…) load
+ *    only in that language. A phone that reports Hebrew as "iw" gets Hebrew.
  */
 
 const I18N_LANGS = { en: "English", es: "Español", he: "עברית" };
 // Languages offered in Settings (and chosen automatically for a phone in that language).
-// Hebrew is in preview ("?lang=he") until it's fully translated.
-const I18N_RELEASED = ["en", "es"];
+// "?lang=xx" still opens any language here, for checking.
+const I18N_RELEASED = ["en", "es", "he"];
 const I18N = { es: null, he: null };
 // Right-to-left languages: the page is mirrored (css/style.css uses direction-neutral rules).
 const I18N_RTL = ["he"];
@@ -41,7 +42,8 @@ const LANG = (() => {
     if (ok(s.lang) && I18N_RELEASED.includes(s.lang)) return s.lang;
     if (s.lang === "en") return "en";
   } catch (e) { /* ignore */ }
-  const phone = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").slice(0, 2).toLowerCase();
+  let phone = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").slice(0, 2).toLowerCase();
+  if (phone === "iw") phone = "he"; // older Android phones report Hebrew by its old code
   return I18N_RELEASED.includes(phone) ? phone : "en";
 })();
 

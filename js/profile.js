@@ -234,8 +234,8 @@ function openOnboarding(onDone) {
   const STEPS = [
     // Language first (once a second language is released): the wizard reopens in it.
     ...(typeof languageChoiceShown === "function" && languageChoiceShown() && settings ? [{
-      title: "Language / Idioma",
-      lead: "Choose your language. · Elige tu idioma.",
+      title: "Language / Idioma / שפה",
+      lead: "Choose your language. · Elige tu idioma. · בחרו שפה.",
       body: () => languageChoice(settings)
     }] : []),
     {

@@ -189,6 +189,17 @@ const PRAYER_PATTERNS_HE = [
     (m) => `אומרים אותה אחרי סעודה עם לחם. כששלושה מבוגרים או יותר אכלו יחד, פותחים בזימון. הנוסח המלא נטען מספריא (${{ "Siddur Ashkenaz": "סידור אשכנז", "Siddur Sefard": "סידור ספרד", "Siddur Edot HaMizrach": "סידור עדות המזרח" }[m[1]]}), והתוספות לשבת ולחגים מסומנות.${m[2] ? " הברכון של חב״ד (מתוך סידור תהלת ה׳) שונה ממנו בכמה מילים." : ""}`]
 ];
 
+// The festival Kiddush note is put together from up to three sentences (prayer-texts.js):
+// "Tonight Shabbat ends…" + "Tonight is also Shabbat…" + the festival's own note.
+const PRAYER_NOTE_PARTS_HE = [
+  "Tonight Shabbat ends as the festival begins, so Havdalah is woven in (\"YaKNeHaZ\"): after the Kiddush, the blessing over light (\"borei m'orei ha'eish\", over the existing candles) and Havdalah ending \"hamavdil bein kodesh l'kodesh\". ",
+  "Tonight is also Shabbat: the Kiddush starts with \"Vay'chulu\" and adds Shabbat words throughout — follow your siddur. "
+];
+const PRAYER_NOTE_PARTS_HE_TEXT = [
+  "הלילה השבת יוצאת והחג נכנס, ולכן ההבדלה משולבת בקידוש (יקנה״ז): אחרי הקידוש, ברכת ״בורא מאורי האש״ (על הנרות הדולקים) והבדלה שחותמת ״המבדיל בין קודש לקודש״. ",
+  "הלילה הוא גם שבת: הקידוש פותח ב״ויכולו״ ומוסיף את אזכורי השבת לאורכו — נהגו לפי הסידור שלכם. "
+];
+
 /** A blessing's or prayer's name, note or label in Hebrew, or null. */
 function hePrayerText(s) {
   if (s == null || s === "") return s;
@@ -196,6 +207,12 @@ function hePrayerText(s) {
   for (const [re, f] of PRAYER_PATTERNS_HE) {
     const m = re.exec(s);
     if (m) return f(m);
+  }
+  for (let i = 0; i < PRAYER_NOTE_PARTS_HE.length; i++) {
+    if (s.startsWith(PRAYER_NOTE_PARTS_HE[i])) {
+      const rest = hePrayerText(s.slice(PRAYER_NOTE_PARTS_HE[i].length));
+      return rest == null ? null : PRAYER_NOTE_PARTS_HE_TEXT[i] + rest;
+    }
   }
   return null;
 }

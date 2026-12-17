@@ -368,8 +368,8 @@ Object.assign(I18N.he, {
   "Choose any date": "בחירת תאריך", "Other date": "תאריך אחר", "Later": "בהמשך", "fast": "צום",
   "Previous day": "היום הקודם", "Next day": "היום הבא", "Back to today": "חזרה להיום", "Go to Today →": "להיום ←",
   "← Back to today": "→ חזרה להיום", "← Back to Today": "→ חזרה להיום",
-  "Coming soon in your language": "בקרוב בשפה שלך",
-  "This section isn't available in your language yet. We're working on it.": "החלק הזה עדיין לא זמין בשפה שלך. אנחנו עובדים על זה.",
+  "Coming soon in your language": "בקרוב בשפה שלכם",
+  "This section isn't available in your language yet. We're working on it.": "החלק הזה עדיין לא זמין בשפה שלכם. אנחנו עובדים על זה.",
   "Sun": "א׳", "Mon": "ב׳", "Tue": "ג׳", "Wed": "ד׳", "Thu": "ה׳", "Fri": "ו׳", "Sat": "שבת",
   "Now": "עכשיו", "Right now": "עכשיו", "Also now": "גם עכשיו", "Also today": "גם היום", "Also tonight": "גם הלילה",
   "Tonight": "הלילה", "Later today": "בהמשך היום", "anytime": "בכל שעה", "on waking": "עם הקימה",
@@ -484,10 +484,10 @@ Object.assign(I18N.he, {
   "Change city": "החלפת עיר", "Loading the times…": "טוען את הזמנים…",
   "Zmanim depend on sunrise and sunset where you are, so they need your city — they're never guessed.": "הזמנים תלויים בזריחה ובשקיעה במקום שבו אתם נמצאים, ולכן צריך לבחור עיר — אנחנו אף פעם לא מנחשים אותם.",
   "Times depend on your city — set it in settings for exact times. Customs differ, so check the details with your rabbi.": "הזמנים תלויים בעיר — בחרו אותה בהגדרות כדי לקבל זמנים מדויקים. המנהגים שונים, ולכן כדאי לברר את הפרטים עם הרב.",
-  "Calculated by Hebcal for your city. Opinions differ on several of these times — ask your rabbi which ones your community follows.": "חושב על ידי Hebcal לעיר שלך. בכמה מהזמנים האלה יש דעות שונות — שאלו את הרב לפי אילו נוהגת הקהילה שלכם.",
-  "The day's halachic times (zmanim) for your city — earliest and latest for tallit and tefillin, Shacharit, the Shema, Mincha and Maariv.": "הזמנים ההלכתיים של היום לעיר שלך — הכי מוקדם והכי מאוחר לטלית ותפילין, לשחרית, לקריאת שמע, למנחה ולערבית.",
+  "Calculated by Hebcal for your city. Opinions differ on several of these times — ask your rabbi which ones your community follows.": "חושב על ידי Hebcal לעיר שלכם. בכמה מהזמנים האלה יש דעות שונות — שאלו את הרב לפי אילו נוהגת הקהילה שלכם.",
+  "The day's halachic times (zmanim) for your city — earliest and latest for tallit and tefillin, Shacharit, the Shema, Mincha and Maariv.": "הזמנים ההלכתיים של היום לעיר שלכם — הכי מוקדם והכי מאוחר לטלית ותפילין, לשחרית, לקריאת שמע, למנחה ולערבית.",
   "Times (Zmanim) — One Mitzva a Day": "זמני היום — One Mitzva a Day",
-  "Times calculated by": "הזמנים חושבו על ידי", "for your city. Ask your rabbi which opinions your community follows.": "לעיר שלך. שאלו את הרב לפי אילו דעות נוהגת הקהילה שלכם.",
+  "Times calculated by": "הזמנים חושבו על ידי", "for your city. Ask your rabbi which opinions your community follows.": "לעיר שלכם. שאלו את הרב לפי אילו דעות נוהגת הקהילה שלכם.",
   "<p>This page needs JavaScript to show the day's times.</p>": "<p>כדי להציג את זמני היום, העמוד הזה צריך JavaScript.</p>",
   // The day's guide items (titles and "when")
   "After Shabbat ends — never before": "אחרי צאת השבת — לא לפני", "After nightfall": "אחרי צאת הכוכבים",
@@ -735,12 +735,12 @@ Object.assign(I18N.he, {
 // --- Settings and the welcome wizard ---------------------------------------------------------
 Object.assign(I18N.he, {
   "Close settings": "סגירת ההגדרות", "Done": "סיום", "Remove": "הסרה",
-  "What brings you here": "מה מביא אותך לכאן", "What brings you here?": "מה מביא אותך לכאן?",
+  "What brings you here": "מה מביא אתכם לכאן", "What brings you here?": "מה מביא אתכם לכאן?",
   "Gender": "מגדר", "Children": "ילדים", "Prayer tradition": "נוסח התפילה",
   "Search for a city…": "חיפוש עיר…", "Search for a city": "חיפוש עיר", "Matching cities": "ערים מתאימות",
   "Israel or outside Israel customs": "מנהגי ארץ ישראל או חוץ לארץ",
   "🔒 Saved only on this device. Only your city is sent (to Hebcal), to calculate times.": "🔒 נשמר רק במכשיר הזה. רק העיר נשלחת (ל־Hebcal), לחישוב הזמנים.",
-  "Language / Idioma": "שפה / Language",
+  "Language / Idioma / שפה": "שפה / Language / Idioma",
   "Sets how much we explain and the kind of encouragement you'll see.": "קובע כמה נסביר ואיזה סוג של עידוד תראו.",
   "I'm Jewish — I want daily reminders": "אני יהודי/ה — רוצה תזכורות יומיות", "Concise: what to do and when": "בקצרה: מה לעשות ומתי",
   "I'm Jewish — becoming more observant": "אני יהודי/ה — מתחזק/ת", "Step by step, with the \"why\"": "צעד אחר צעד, עם ה״למה״",
@@ -748,13 +748,13 @@ Object.assign(I18N.he, {
   "I'm in the process of converting": "אני בתהליך גיור", "Notes on blessings and Shabbat for this stage": "הערות על ברכות ועל שבת לשלב הזה",
   "I recently converted": "התגיירתי לאחרונה", "Beginner-friendly explanations — you're fully Jewish": "הסברים למתחילים — את/ה יהודי/ה לכל דבר",
   "I'm curious to learn more": "אני סקרן/ית ללמוד עוד", "Everything explained, nothing assumed": "הכול מוסבר, שום דבר לא מובן מאליו",
-  "About you": "עליך", "Some mitzvot are different for men and women. We'll show the ones that are yours.": "יש מצוות ששונות לגברים ולנשים. נציג את אלה ששייכות לך.",
+  "About you": "עליכם", "Some mitzvot are different for men and women. We'll show the ones that are yours.": "יש מצוות ששונות לגברים ולנשים. נציג את אלה ששייכות לכם.",
   "Male": "גבר", "Female": "אישה", "Prefer not to say": "מעדיף/ה לא לציין",
   "Family": "משפחה", "Not married": "לא נשוי/אה", "No children": "בלי ילדים", "Young children": "ילדים קטנים", "Teens": "בני נוער",
   "With children, you'll see kids' activities and things to share with them.": "עם ילדים, תראו פעילויות לילדים ודברים לשתף איתם.",
-  "Your prayer tradition (nusach)": "נוסח התפילה שלך",
-  "Blessings and customs follow your tradition. Not sure? We'll show the common practice and the alternatives.": "הברכות והמנהגים לפי הנוסח שלך. לא בטוחים? נציג את המנהג הנפוץ ואת החלופות.",
-  "Your tradition also adds the days your community keeps to the calendar.": "הנוסח שלך מוסיף ללוח גם את הימים שהקהילה שלך מציינת.",
+  "Your prayer tradition (nusach)": "נוסח התפילה שלכם",
+  "Blessings and customs follow your tradition. Not sure? We'll show the common practice and the alternatives.": "הברכות והמנהגים לפי הנוסח שלכם. לא בטוחים? נציג את המנהג הנפוץ ואת החלופות.",
+  "Your tradition also adds the days your community keeps to the calendar.": "הנוסח שלכם מוסיף ללוח גם את הימים שהקהילה שלכם מציינת.",
   "How do I know my nusach?": "איך אדע מה הנוסח שלי?",
   "Ask where your family comes from: Central or Eastern Europe usually means Ashkenaz; North Africa, the Middle East, Spain, Iraq, Yemen or Persia usually means Sephardi / Edot HaMizrach.": "שאלו מאיפה המשפחה שלכם: מרכז או מזרח אירופה — בדרך כלל אשכנז; צפון אפריקה, המזרח התיכון, ספרד, עיראק, תימן או פרס — בדרך כלל ספרדי / עדות המזרח.",
   "A Chassidic family or shul usually prays Nusach Sefard; a Chabad family or Chabad House prays Nusach Ari.": "משפחה או בית כנסת חסידיים מתפללים בדרך כלל בנוסח ספרד; משפחת חב״ד או בית חב״ד — בנוסח האר״י.",
@@ -781,13 +781,13 @@ I18N.he.__patterns.push(
 );
 Object.assign(I18N.he, {
   "Welcome to One Mitzva a Day": "ברוכים הבאים ל־One Mitzva a Day",
-  "Choose your language. · Elige tu idioma.": "בחרו שפה. · Choose your language.",
+  "Choose your language. · Elige tu idioma. · בחרו שפה.": "בחרו שפה. · Choose your language. · Elige tu idioma.",
   "🔒 Saved only on this device. You can change it anytime in Settings.": "🔒 נשמר רק במכשיר הזה. אפשר לשנות בכל עת בהגדרות.",
   "This sets how much we explain and the kind of encouragement you'll see.": "זה קובע כמה נסביר ואיזה סוג של עידוד תראו.",
-  "A little about you": "קצת עליך",
-  "So we can show the mitzvot and reflections that fit your life. Some mitzvot are different for men and women.": "כדי שנוכל להציג את המצוות והמחשבות שמתאימות לחיים שלך. יש מצוות ששונות לגברים ולנשים.",
-  "Your prayer tradition": "נוסח התפילה שלך",
-  "Blessings and customs follow your nusach. Not sure? We'll show the common practice and the alternatives.": "הברכות והמנהגים לפי הנוסח שלך. לא בטוחים? נציג את המנהג הנפוץ ואת החלופות.",
+  "A little about you": "קצת עליכם",
+  "So we can show the mitzvot and reflections that fit your life. Some mitzvot are different for men and women.": "כדי שנוכל להציג את המצוות והמחשבות שמתאימות לחיים שלכם. יש מצוות ששונות לגברים ולנשים.",
+  "Your prayer tradition": "נוסח התפילה שלכם",
+  "Blessings and customs follow your nusach. Not sure? We'll show the common practice and the alternatives.": "הברכות והמנהגים לפי הנוסח שלכם. לא בטוחים? נציג את המנהג הנפוץ ואת החלופות.",
   "Your city sets candle-lighting and prayer times. Customs set the holiday calendar and Torah readings.": "העיר קובעת את זמני הדלקת הנרות והתפילות. המנהגים קובעים את לוח החגים ואת קריאות התורה.",
   "No city yet": "עדיין אין עיר", "Choose my city": "בחירת העיר שלי", "Visiting Israel? Keep the customs of where you live.": "מבקרים בארץ? נהגו כמנהג המקום שבו אתם גרים.",
   "All set — we'll keep it short: what to do, and when.": "הכול מוכן — נשמור על קיצור: מה לעשות ומתי.",
@@ -805,7 +805,7 @@ Object.assign(I18N.he, { "More prayers": "תפילות נוספות" });
 Object.assign(I18N.he, {
   "Glossary of Jewish words": "מילון המונחים היהודיים", "Close": "סגירה", "Why it matters:": "למה זה חשוב:", "Related:": "קשור:",
   "See in glossary →": "במילון ←", "Learn more →": "לקריאה נוספת ←", "Say it:": "הגייה:", "Also: {words}": "גם: {words}",
-  "Your custom ({label}):": "המנהג שלך ({label}):", "Ashkenazi": "אשכנזי", "Chassidic (Nusach Sefard)": "חסידי (נוסח ספרד)",
+  "Your custom ({label}):": "המנהג שלכם ({label}):", "Ashkenazi": "אשכנזי", "Chassidic (Nusach Sefard)": "חסידי (נוסח ספרד)",
   "Sephardi / Mizrahi": "ספרדי / מזרחי", "Chabad": "חב״ד",
   "Find a word": "חיפוש מילה", "Search the glossary": "חיפוש במילון", "Search a word — e.g. Tachanun, Kiddush, nusach": "חיפוש מילה — למשל תחנון, קידוש, נוסח",
   "Categories": "קטגוריות", "Jump to a letter": "קפיצה לאות", "Shabbat": "שבת",
@@ -1383,3 +1383,137 @@ Object.assign(I18N.he, {
 I18N.he.__patterns.unshift(
   [/^Torah reading: ([^()]+) \(([^()]+\d[^()]*)\)$/, (m, p) => `קריאת התורה: ${p(m[1])} (${p(m[2])})`]
 );
+
+// --- 6e: final sweep ---
+I18N.he.__patterns.push(
+  // Torah page, on a Shabbat or festival: "7th aliyah · Shabbat".
+  [/^(\d)(?:st|nd|rd|th) aliyah · (.+)$/, (m, p) => `העלייה ה${heOrd(m[1])} · ${p(m[2])}`]
+);
+Object.assign(I18N.he, {
+  "Show ▾": "להציג ▾",
+  "Hide ▴": "להסתיר ▴",
+  "Earlier today:": "מוקדם יותר היום:",
+  "Longer Tachanun": "תחנון ארוך",
+  "today": "היום"
+});
+// Why there's no Tachanun today (prayer-changes.js noTachanunReason) — for every holiday and season,
+// in a sentence ("because …") or in parentheses.
+function heTachanunReason(r, p, paren) {
+  const fixed = {
+    "the whole month of Nisan is festive": "כל חודש ניסן חגיגי",
+    "these are the festive days around Shavuot": "אלה הימים החגיגיים סביב שבועות",
+    "from Erev Yom Kippur to the end of Tishrei is a festive stretch": "מערב יום כיפור ועד סוף תשרי הם ימים חגיגיים",
+    "it's a festival": "חג",
+    "the day after Yud-Tes Kislev": "היום שאחרי י״ט כסלו",
+    "Tisha B'Av is called a 'festival' (mo'ed) in Lamentations": "במגילת איכה תשעה באב נקרא ״מועד״"
+  };
+  let he = fixed[r];
+  let m;
+  if (!he && (m = /^it's (.+), a (Chabad|Chassidic) festive day \((?:Chabad|Chassidic) custom\)$/.exec(r))) he = `${p(m[1])}, יום חגיגי ${m[2] === "Chabad" ? "בחב״ד (מנהג חב״ד)" : "בחסידות (מנהג החסידים)"}`;
+  if (!he && (m = /^it's (.+)$/.exec(r))) he = p(m[1]);
+  if (!he || /[A-Za-z]/.test(he)) return null;
+  return paren ? he : `כי ${he}`;
+}
+I18N.he.__patterns.unshift(
+  [/^The short prayer of supplication is left out because (.+)\.$/, (m, p) => { const r = heTachanunReason(m[1], p, false); return r ? `לא אומרים תחנון, ${r}.` : null; }],
+  [/^No Tachanun today \((.+)\), so the longer Monday\/Thursday prayers before the reading are left out too\.$/, (m, p) => { const r = heTachanunReason(m[1], p, true); return r ? `אין היום תחנון (${r}), ולכן גם התפילות הארוכות של שני וחמישי לפני הקריאה לא נאמרות.` : null; }],
+  [/^Tonight's Ushpizin guest: (Abraham|Isaac|Jacob|Moses|Aaron|Joseph|David)\. Many say the short welcome from the siddur before the meal\.$/, (m) => `האושפיזא של הלילה: ${{ Abraham: "אברהם", Isaac: "יצחק", Jacob: "יעקב", Moses: "משה", Aaron: "אהרן", Joseph: "יוסף", David: "דוד" }[m[1]]}. רבים אומרים לפני הסעודה את נוסח ההזמנה הקצר שבסידור.`]
+);
+Object.assign(I18N.he, {
+  // Purim
+  "Hear the Megillah again this morning.": "שמעו שוב את המגילה הבוקר.",
+  "Give gifts (usually money) to at least two people in need — Matanot La'evyonim.": "תנו מתנות (בדרך כלל כסף) לשני נזקקים לפחות — מתנות לאביונים.",
+  "Send at least two ready-to-eat foods to at least one friend — Mishloach Manot.": "שלחו לפחות שני סוגים של אוכל מוכן לאכילה לחבר אחד לפחות — משלוח מנות.",
+  "Eat a festive meal in the afternoon.": "אכלו סעודה חגיגית אחר הצהריים.",
+  "Al HaNissim in the Amidah and Grace After Meals.": "״על הניסים״ בעמידה ובברכת המזון.",
+  "Shehecheyanu is said only at the night reading.": "שהחיינו מברכים רק בקריאה של הלילה.",
+  "Shehecheyanu is said again before the morning reading.": "שהחיינו מברכים שוב לפני הקריאה של הבוקר.",
+  "Reading the Megillah takes the place of Hallel on Purim.": "בפורים קריאת המגילה באה במקום ההלל.",
+  "'For the miracles' — a paragraph about the Purim story.": "קטע על סיפור פורים.",
+  "The Book of Esther is read aloud tonight and again this morning.": "מגילת אסתר נקראת בקול הלילה ושוב בבוקר.",
+  "Where: After the Amidah at Maariv and Shacharit": "איפה: אחרי העמידה, בערבית ובשחרית",
+  "Read: the Book of Esther (the Megillah)": "קוראים: מגילת אסתר",
+  "Read twice — tonight and in the morning — from a handwritten scroll.": "קוראים פעמיים — בלילה ובבוקר — מתוך מגילה כתובה ביד.",
+  // The chametz search
+  "Say the blessing, then search the home by the light of a candle or flashlight for any leftover chametz.": "ברכו, ואז חפשו בבית חמץ שנשאר, לאור נר או פנס.",
+  "Many hide ten small wrapped pieces of bread beforehand so the search finds something.": "רבים מחביאים מראש עשר פתיתים קטנים של לחם עטופים, כדי שהבדיקה תמצא משהו.",
+  "Afterwards, say the \"Kol Chamira\" declaration (in the Haggadah or siddur), and put aside what you found to burn in the morning.": "אחר כך אמרו ״כל חמירא״ (בהגדה או בסידור), והניחו בצד את מה שמצאתם כדי לשרוף בבוקר.",
+  // Rosh Hashanah and Sukkot
+  "Rosh Hashanah night: dip the challah in honey, and eat an apple dipped in honey with \"Yehi ratzon…\" — may it be a good and sweet year.": "בליל ראש השנה: טבלו את החלה בדבש, ואכלו תפוח בדבש עם ״יהי רצון…״ — שתהיה שנה טובה ומתוקה.",
+  "Take the lulav and etrog — the first time this Sukkot": "נוטלים לולב ואתרוג — בפעם הראשונה בסוכות הזה",
+  "Take the lulav and etrog": "נוטלים לולב ואתרוג",
+  "Add Shehecheyanu, since it's the first time this year.": "הוסיפו שהחיינו, כי זו הפעם הראשונה השנה.",
+  // Shabbat candles (a note for women)
+  "A special mitzvah given to women — bringing light and peace (shalom bayit) into the home. Many add a personal prayer for their family right after lighting.": "מצווה מיוחדת שניתנה לנשים — להכניס לבית אור ושלום בית. רבות מוסיפות מיד אחרי ההדלקה תפילה אישית על המשפחה."
+});
+// Days the daily sweep reached: Tu BiShvat, Pesach, Yom HaShoah, Tisha B'Av, Selichot, the High Holidays, Sukkot.
+Object.assign(I18N.he, {
+  "Try the Seven Species: wheat, barley, grapes, figs, pomegranates, olives and dates.": "טעמו משבעת המינים: חיטה, שעורה, ענבים, תאנים, רימונים, זיתים ותמרים.",
+  "Say \"borei p'ri ha'etz\" before tree fruit — and Shehecheyanu on a fruit you haven't eaten yet this season.": "ברכו ״בורא פרי העץ״ לפני פירות האילן — ושהחיינו על פרי שעוד לא אכלתם העונה.",
+  "From Musaf today (after the prayer for dew), the rain phrase is dropped until Shmini Atzeret.": "ממוסף היום (אחרי תפילת הטל) מפסיקים להזכיר גשם עד שמיני עצרת.",
+  "Wait until after nightfall, then light from a flame that has been burning since before the holiday began (like a memorial candle) — don't strike a new match.": "חכו עד צאת הכוכבים, ואז הדליקו מאש שדולקת מלפני החג (כמו נר נשמה) — אל תדליקו גפרור חדש.",
+  "After the second Seder begins, count the first night of the Omer (see below).": "אחרי שהסדר השני מתחיל, ספרו את הלילה הראשון של העומר (ראו למטה).",
+  "A memorial prayer for departed relatives, said after the Torah reading in Ashkenazi synagogues. Many give tzedakah in their memory.": "תפילת זיכרון לקרובים שנפטרו, שנאמרת אחרי קריאת התורה בבתי כנסת אשכנזיים. רבים נותנים צדקה לעילוי נשמתם.",
+  "Light a memorial candle; in Israel, a siren sounds at 10 a.m. and people stand in silence.": "הדליקו נר זיכרון; בישראל נשמעת צפירה בעשר בבוקר, וכולם עומדים בדממה.",
+  "Listen to or read a survivor's testimony.": "האזינו לעדות של ניצול או קראו אותה.",
+  "Pinchas occurring after 17 Tammuz": "פנחס שחלה אחרי י״ז בתמוז",
+  "Eat the last meal (seudah hamafseket) before sunset — traditionally simple, with a hard-boiled egg dipped in ashes.": "אכלו את הסעודה המפסקת לפני השקיעה — במסורת סעודה פשוטה, עם ביצה קשה טבולה באפר.",
+  "From sunset: no eating or drinking, washing for pleasure, leather shoes, or marital relations.": "מהשקיעה: לא אוכלים ולא שותים, לא רוחצים להנאה, לא נועלים נעלי עור ואין תשמיש המיטה.",
+  "Eichah (Lamentations) is read after Maariv, sitting on the floor or low seats.": "אחרי ערבית קוראים את מגילת איכה, בישיבה על הרצפה או על כיסאות נמוכים.",
+  "Eichah tonight": "איכה הלילה",
+  "The Book of Lamentations is read, often by dim light, sitting on low seats as mourners do.": "קוראים את מגילת איכה, לעיתים קרובות באור עמום, בישיבה נמוכה כמו אבלים.",
+  "Where: After Maariv": "איפה: אחרי ערבית",
+  "Tisha B'Av — no eating or drinking": "תשעה באב — בלי אכילה ושתייה",
+  "Also no washing for pleasure, lotions, leather shoes or marital relations.": "וגם לא רוחצים להנאה, לא סכים, לא נועלים נעלי עור ואין תשמיש המיטה.",
+  "Sit on the floor or a low seat until midday (chatzot); Kinot are said in the morning.": "שבו על הרצפה או על כיסא נמוך עד חצות היום; את הקינות אומרים בבוקר.",
+  "Tallit and tefillin are worn at Mincha, not in the morning.": "את הטלית והתפילין מניחים במנחה, לא בבוקר.",
+  "In the morning, Deuteronomy 4:25–40; at Mincha, Vayechal (Exodus 32 and 34) with a Haftarah.": "בבוקר, דברים ד׳, כ״ה–מ׳; במנחה, ״ויחל״ (שמות ל״ב ול״ד) עם הפטרה.",
+  "Kinot (elegies) after Shacharit; tallit and tefillin are worn at Mincha instead of Shacharit; 'Nachem' (a prayer for comfort) is added at Mincha.": "קינות אחרי שחרית; את הטלית והתפילין מניחים במנחה במקום בשחרית; במנחה מוסיפים ״נחם״.",
+  "Where: Shacharit and Mincha ('Nachem' goes in the Jerusalem blessing of the Amidah)": "איפה: שחרית ומנחה (״נחם״ נאמר בברכת ״ולירושלים״ שבעמידה)",
+  "Read: Eichah (Lamentations) and Kinot": "קוראים: מגילת איכה וקינות",
+  "Eichah was read last night; Kinot (elegies) are said this morning.": "את איכה קראו אמש; את הקינות אומרים הבוקר.",
+  "The first Ashkenazi Selichot service, usually after midnight.": "הסליחות הראשונות של האשכנזים, בדרך כלל אחרי חצות.",
+  "Where: Late tonight, after Shabbat ends": "איפה: מאוחר הלילה, אחרי צאת השבת",
+  "When the first day of Rosh Hashanah is Shabbat, the shofar is not blown; it's heard on the second day.": "כשהיום הראשון של ראש השנה חל בשבת, לא תוקעים בשופר; שומעים אותו ביום השני.",
+  "On the second night of Rosh Hashanah, have a new fruit or new clothing in mind for Shehecheyanu.": "בלילה השני של ראש השנה, כוונו בשהחיינו לפרי חדש או לבגד חדש.",
+  "Shabbat ends and the festival begins tonight, so Kiddush also does Havdalah: wine, Kiddush, the blessing over light (looking at existing candles), Havdalah ending \"bein kodesh l'kodesh\", and Shehecheyanu.": "הלילה השבת יוצאת והחג נכנס, ולכן הקידוש כולל הבדלה: יין, קידוש, ברכת ״מאורי האש״ (מסתכלים בנרות הדולקים), הבדלה שחותמת ״בין קודש לקודש״, ושהחיינו.",
+  "No spices, and don't light a new flame.": "בלי בשמים, ואל תדליקו אש חדשה.",
+  "Then wash hands and say HaMotzi over two loaves.": "ואחר כך טלו ידיים וברכו ״המוציא״ על שתי חלות.",
+  "Usually left out today because the day is festive — unless Erev Yom Kippur falls on Friday.": "בדרך כלל לא אומרים אותו היום, כי היום חגיגי — אלא אם ערב יום כיפור חל ביום שישי.",
+  "Finish the pre-fast meal first — the fast begins with candle lighting.": "סיימו קודם את הסעודה המפסקת — הצום מתחיל עם הדלקת הנרות.",
+  "Yom Kippur — the fast continues all day": "יום כיפור — הצום נמשך כל היום",
+  "No eating or drinking, washing for pleasure, lotions, leather shoes, or marital relations.": "לא אוכלים ולא שותים, לא רוחצים להנאה, לא סכים, לא נועלים נעלי עור ואין תשמיש המיטה.",
+  "Prayers: Shacharit, Yizkor (in Ashkenazi communities), Musaf, Mincha and Ne'ilah, ending with one long shofar blast.": "התפילות: שחרית, יזכור (בקהילות אשכנז), מוסף, מנחה ונעילה, שמסתיימת בתקיעת שופר ארוכה אחת.",
+  "If you need to eat for health reasons, that's what Jewish law requires — ask your rabbi beforehand.": "אם אתם צריכים לאכול מסיבות בריאותיות — זה מה שההלכה מחייבת. שאלו את הרב מראש.",
+  "Five services — Maariv with Kol Nidrei, Shacharit, Musaf, Mincha and Ne'ilah — each with the Vidui (confession) and the High Holiday additions.": "חמש תפילות — ערבית עם כל נדרי, שחרית, מוסף, מנחה ונעילה — בכל אחת הווידוי ותוספות הימים הנוראים.",
+  "Where: The whole day, from a Yom Kippur machzor": "איפה: כל היום, מתוך מחזור ליום כיפור",
+  "After Yom Kippur, the Havdalah candle is lit from a flame that burned all through the fast; there are no spices (unless it's also Shabbat).": "במוצאי יום כיפור מדליקים את נר ההבדלה מאש שדלקה כל הצום; אין בשמים (אלא אם זו גם שבת).",
+  "After Yom Kippur, the blessing over a flame (lit before the fast) is added, but no spices.": "במוצאי יום כיפור מוסיפים את ברכת האש (על אש שהודלקה לפני הצום), אבל בלי בשמים.",
+  "The lulav and etrog aren't taken on Shabbat.": "בשבת לא נוטלים לולב ואתרוג.",
+  "The congregation circles the synagogue seven times with the lulav, saying Hoshanot.": "הקהל מקיף את בית הכנסת שבע פעמים עם הלולב ואומר הושענות.",
+  "Afterwards, a bundle of five willow branches is beaten on the ground.": "אחר כך חובטים בקרקע אגודה של חמש ערבות.",
+  "The prayer for rain (Geshem) is said at Musaf; from today, add \"Mashiv haruach u'morid hageshem\".": "במוסף אומרים את תפילת הגשם; מהיום מוסיפים ״משיב הרוח ומוריד הגשם״.",
+  "Outside Israel, many still eat in the sukkah today, without its blessing.": "בחוץ לארץ רבים עדיין אוכלים היום בסוכה, בלי ברכה.",
+  "Yizkor is said after the Torah reading (in Ashkenazi communities).": "אחרי קריאת התורה אומרים יזכור (בקהילות אשכנז).",
+  "'Who makes the wind blow and the rain fall' — from Musaf today (after the prayer for rain) until Pesach.": "״משיב הרוח ומוריד הגשם״ — ממוסף היום (אחרי תפילת הגשם) ועד פסח.",
+  "Hakafot — seven joyful circuits with the Torah scrolls.": "הקפות — שבעה סיבובים שמחים עם ספרי התורה.",
+  "The Torah is finished and started again; everyone is called up for an aliyah.": "מסיימים את התורה ומתחילים אותה מחדש; כולם עולים לתורה."
+});
+// A new visitor (no profile: every community side by side; no city: times in words).
+I18N.he.__patterns.push(
+  [/^Today is (.+)\. (Chabad and many Chassidim leave|Chabad leaves) out Tachanun; other communities say it as usual\.$/, (m, p) => `היום ${p(m[1])}. ${m[2] === "Chabad leaves" ? "בחב״ד לא אומרים" : "בחב״ד וחסידים רבים לא אומרים"} תחנון; שאר הקהילות אומרות אותו כרגיל.`]
+);
+Object.assign(I18N.he, {
+  "On Shushan Purim it's said only in Jerusalem (and other ancient walled cities).": "בשושן פורים אומרים אותו רק בירושלים (ובשאר הערים העתיקות המוקפות חומה).",
+  "mid-morning (set your city for the exact time)": "באמצע הבוקר (בחרו עיר כדי לראות את השעה המדויקת)",
+  "late morning (set your city for the exact time)": "בסוף הבוקר (בחרו עיר כדי לראות את השעה המדויקת)",
+  "In Israel, say 'morid hatal' instead.": "בארץ ישראל אומרים במקום זה ״מוריד הטל״.",
+  "'Give a blessing' — the request for rain isn't said yet; it starts on 7 Cheshvan.": "עוד לא מבקשים גשם; מתחילים בז׳ בחשוון.",
+  "In Israel, say 'morid hatal'.": "בארץ ישראל אומרים ״מוריד הטל״.",
+  "Hashkavah prayers are said for the departed instead.": "במקום זה אומרים השכבה לעילוי נשמת הנפטרים.",
+  "Said as usual.": "אומרים כרגיל.",
+  "Not said — a Chabad festive day.": "לא אומרים — יום חגיגי בחב״ד.",
+  "Through Hoshana Rabbah.": "עד הושענא רבה.",
+  "In Israel, today is also Simchat Torah — hakafot (dancing with the Torah).": "בארץ ישראל היום הוא גם שמחת תורה — הקפות (ריקודים עם ספרי התורה).",
+  "'Give dew and rain for a blessing' — the request for rain begins at Maariv tonight (7 Cheshvan in Israel).": "מתחילים לבקש גשמים בערבית הלילה (ז׳ בחשוון, בארץ ישראל)."
+});
