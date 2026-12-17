@@ -377,6 +377,49 @@ function ppFooter(text, n) {
 
 // --- Preview + print ------------------------------------------------------------
 
+/** The tightest a page may get (fit step 5 ≈ 8.5pt text, from 10pt). */
+const PP_FIT_MAX = 5;
+
+/**
+ * Keeps every page on one A4 sheet. A page that would be taller than A4 (a long
+ * Yom Tov stretch, or several blessings each with transliteration and meaning) is
+ * tightened step by step — less spacing, then slightly smaller text — until it fits.
+ * Pages that already fit stay exactly as they are. Measured on a hidden copy laid
+ * out as it prints (210mm wide, two columns), so it works the same on a phone.
+ */
+async function ppFitPages(sheet) {
+  const probe = document.createElement("div");
+  probe.className = "print-page pp-measure";
+  probe.setAttribute("aria-hidden", "true");
+  document.body.appendChild(probe);
+  const ruler = document.createElement("div");
+  ruler.style.height = "297mm";
+  probe.appendChild(ruler);
+  const a4 = ruler.getBoundingClientRect().height;
+  ruler.remove();
+  const pages = [...sheet.querySelectorAll(".pp-page")];
+  const copies = pages.map(page => probe.appendChild(page.cloneNode(true)));
+  // Lay the copies out first, so the sheet's fonts start loading — then wait for them:
+  // measured in a fallback font, a page can look shorter than it will print.
+  probe.getBoundingClientRect();
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { /* measure anyway */ }
+  pages.forEach((page, i) => {
+    const copy = copies[i];
+    let fit = 0;
+    while (copy.scrollHeight > a4 + 1 && fit < PP_FIT_MAX) {
+      fit++;
+      copy.dataset.fit = fit;
+      copy.style.setProperty("--fit", fit);
+    }
+    copy.remove();
+    if (fit) {
+      page.dataset.fit = fit;
+      page.style.setProperty("--fit", fit);
+    }
+  });
+  probe.remove();
+}
+
 async function openPrintPreview(from) {
   const existing = document.getElementById("print-sheet");
   if (existing) existing.remove();
@@ -421,6 +464,7 @@ async function openPrintPreview(from) {
       return;
     }
     page.appendChild(built.sheet);
+    await ppFitPages(page); // the pages now in the preview (built.sheet may be an emptied fragment)
     bar.firstChild.textContent = ppDone(`${t("Printable sheet")} · ${t(built.title)}`);
   } catch (e) {
     console.error(e);

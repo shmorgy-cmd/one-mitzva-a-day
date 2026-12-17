@@ -432,6 +432,23 @@ button.ts-row:focus-visible {
 .pp-draw { margin-top: 6px; border: 2px dashed #e7a9b3; border-radius: 12px; height: 62mm; display: grid; place-items: center; color: #c47783; font-weight: 600; background: #fff; }
 .pp-ft { position: absolute; inset-inline-start: 13mm; inset-inline-end: 13mm; bottom: 7mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--pp-soft); border-top: 1px solid var(--pp-line); padding-top: 5px; }
 .pp-ft b { color: var(--pp-gold); }
+/* A page too tall for A4 is tightened step by step (print.js ppFitPages sets --fit 1–5):
+   less spacing first, then slightly smaller text — down to about 8.5pt at step 5. */
+.pp-page[data-fit] { font-size: calc(10pt - var(--fit) * 0.3pt); line-height: calc(1.42 - var(--fit) * 0.02); }
+.pp-page[data-fit] .pp-hd { padding-bottom: calc(12px - var(--fit) * 1.2px); margin-bottom: calc(14px - var(--fit) * 1.4px); }
+.pp-page[data-fit] .pp-grid { gap: calc(10px - var(--fit) * 0.8px); }
+.pp-page[data-fit] .pp-box { padding: calc(9px - var(--fit) * 0.8px) calc(12px - var(--fit) * 0.8px); }
+.pp-page[data-fit] .pp-box h2 { font-size: calc(12pt - var(--fit) * 0.25pt); margin-bottom: calc(5px - var(--fit) * 0.6px); }
+.pp-page[data-fit] .pp-bless { padding-top: calc(5px - var(--fit) * 0.6px); margin-top: calc(5px - var(--fit) * 0.6px); }
+.pp-page[data-fit] .pp-heb { font-size: calc(11.5pt - var(--fit) * 0.3pt); line-height: calc(1.6 - var(--fit) * 0.05); }
+.pp-page[data-fit] .pp-tr { font-size: calc(8.5pt - var(--fit) * 0.15pt); }
+.pp-page[data-fit] .pp-en { font-size: calc(8.8pt - var(--fit) * 0.15pt); }
+.pp-page[data-fit] p { margin-bottom: calc(5px - var(--fit) * 0.6px); }
+/* The hidden copy ppFitPages measures: laid out as it prints, whatever the screen width. */
+.pp-measure { position: fixed; inset-inline-start: -10000px; top: 0; width: 210mm; max-width: none; margin: 0; visibility: hidden; pointer-events: none; }
+.pp-measure .pp-page { min-height: 0 !important; margin: 0 !important; padding: 12mm 13mm 16mm !important; box-shadow: none; }
+.pp-measure .pp-hd { flex-direction: row !important; }
+.pp-measure .pp-grid { grid-template-columns: 1fr 1fr !important; }
 @media (max-width: 700px) {
   .print-page { margin: 12px 8px 0; }
   .pp-page { padding: 16px 14px 40px; min-height: 0; }
