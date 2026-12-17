@@ -149,10 +149,13 @@ function ppBlessing(key, label) {
   he.lang = "he";
   he.dir = "rtl";
   wrap.appendChild(he);
-  const tr = pEl("div", "pp-tr", b.tr);
-  tr.setAttribute("data-i18n-skip", ""); // transliteration: already written for the reader
-  wrap.appendChild(tr);
-  wrap.appendChild(pEl("div", "pp-en", b.en));
+  // In Hebrew there's no transliteration or translation (localPrayer): the Hebrew alone.
+  if (b.tr) {
+    const tr = pEl("div", "pp-tr", b.tr);
+    tr.setAttribute("data-i18n-skip", ""); // transliteration: already written for the reader
+    wrap.appendChild(tr);
+  }
+  if (b.en) wrap.appendChild(pEl("div", "pp-en", b.en));
   return wrap;
 }
 

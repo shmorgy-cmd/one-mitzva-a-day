@@ -123,7 +123,7 @@ function heSource(s) {
 }
 
 I18N.he = {
-  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "prep", "quiz", "prayers", "tl-how"],
+  __sections: ["glossary", "mitzvot", "mitzvah-of-day", "today-more", "next-step", "family", "prep", "quiz", "prayers", "tl-how", "print"],
 
   __html: {},
 
@@ -1284,3 +1284,102 @@ Object.assign(I18N.he, {
   "{weekday} evening, {date}": "{weekday} בערב, {date}",
   "Nothing due right now": "אין כרגע משהו לעשות"
 });
+
+// --- 6d-3: the Shabbat / Yom Tov print sheet (print.js) ---
+// The kids' page header and the greetings go first, before the general "For …" patterns.
+I18N.he.__patterns.unshift(
+  [/^For the (Shabbat|holiday) table · Parshat (.+)$/, (m, p) => `לשולחן ${m[1] === "Shabbat" ? "השבת" : "החג"} · פרשת ${p(m[2])}`],
+  [/^the (Shabbat|holiday) table · Parshat (.+)$/, (m, p) => `לשולחן ${m[1] === "Shabbat" ? "השבת" : "החג"} · פרשת ${p(m[2])}`],
+  [/^Happy (.+)!$/, (m, p) => m[1] === "Rosh Hashanah" ? "שנה טובה!" : `${p(m[1])} שמח!`]
+);
+Object.assign(I18N.he, {
+  "Printable sheet preview": "תצוגה מקדימה של הדף להדפסה",
+  "Printable sheet": "דף להדפסה",
+  "Print": "הדפסה",
+  "Preparing your sheet…": "מכינים את הדף…",
+  "No Shabbat or Yom Tov found in the next two weeks.": "לא נמצאו שבת או יום טוב בשבועיים הקרובים.",
+  "{date} night — Shabbat Kiddush": "{date}, בערב — קידוש של שבת",
+  "{date} night — Havdalah": "{date}, בערב — הבדלה",
+  "{date} night — Yom Tov Kiddush": "{date}, בערב — קידוש של יום טוב",
+  "{date} night — Yom Tov Kiddush with Havdalah": "{date}, בערב — קידוש של יום טוב עם הבדלה (יקנה״ז)",
+  "Vayechulu (Genesis 2:1–3)": "ויכולו (בראשית ב׳, א׳–ג׳)",
+  "Blessing over wine: borei pri hagafen": "ברכת היין: בורא פרי הגפן",
+  "Kiddush blessing: '…mekadesh haShabbat'": "ברכת הקידוש: ״…מקדש השבת״",
+  "Shabbat: V'shamru (Exodus 31:16–17), then borei pri hagafen": "שבת: ״ושמרו״ (שמות ל״א, ט״ז–י״ז), ואחר כך בורא פרי הגפן",
+  "Yom Tov: a few verses about the festivals, then borei pri hagafen": "יום טוב: כמה פסוקים על המועדים, ואחר כך בורא פרי הגפן",
+  "At the table: {parsha} in a few lines": "ליד השולחן: {parsha} בכמה שורות",
+  "At the table": "ליד השולחן",
+  "\"{text}\" — {ref}": "״{text}״ — {ref}",
+  "{day} night: {title}": "{day} בערב: {title}",
+  "{day}: {title}": "{day}: {title}",
+  "Blessing over wine (borei pri hagafen)": "ברכת היין (בורא פרי הגפן)",
+  "Blessing over fragrant spices (borei minei v'samim)": "ברכת הבשמים (בורא מיני בשמים)",
+  "Blessing over the braided candle's flame (borei me'orei ha'esh)": "ברכת האש על נר קלוע (בורא מאורי האש)",
+  "Havdalah blessing: '…hamavdil bein kodesh l'chol'": "ברכת ההבדלה: ״…המבדיל בין קודש לחול״",
+  "After a Yom Tov that ends on a weekday: wine and the Havdalah blessing only — no spices or candle": "במוצאי יום טוב שיוצא לימות החול: יין וברכת ההבדלה בלבד — בלי בשמים ובלי נר",
+  "Blessing over wine, then the festival Kiddush": "ברכת היין, ואחר כך הקידוש של החג",
+  "Vayechulu, then the festival Kiddush with Shabbat added": "ויכולו, ואחר כך הקידוש של החג עם תוספות השבת",
+  "Apple dipped in honey after HaMotzi (first night)": "תפוח בדבש אחרי ״המוציא״ (בלילה הראשון)",
+  "Wine, then the festival Kiddush": "יין, ואחר כך הקידוש של החג",
+  "Blessing over a flame (look at two candles' light — don't light a new one)": "ברכת ״מאורי האש״ (מסתכלים באור של שני נרות — לא מדליקים אש חדשה)",
+  "Havdalah blessing ending 'bein kodesh l'kodesh'": "ברכת ההבדלה שחותמת ״בין קודש לקודש״",
+  "Remembered as 'YaKNeHaZ': Yayin, Kiddush, Ner, Havdalah, Zman": "הסימן: יקנה״ז — יין, קידוש, נר, הבדלה, זמן",
+  "Page {n} of 2": "עמוד {n} מתוך 2",
+  "This week's mitzvah: {title}": "המצווה של השבוע: {title}",
+  "Shabbat Shalom ✨": "שבת שלום ✨",
+  "Chag Sameach ✨": "חג שמח ✨",
+  "Set your city for times": "בחרו עיר כדי לראות זמנים",
+  "Set your city in Settings to print candle-lighting and Havdalah times.": "בחרו עיר בהגדרות כדי להדפיס את זמני הדלקת הנרות וההבדלה.",
+  "Lighting the candles": "הדלקת הנרות",
+  "Light the candles before the time above, then cover your eyes and say:": "הדליקו את הנרות לפני השעה שלמעלה, כסו את העיניים ואמרו:",
+  "A quiet moment to add your own prayer — for family, health and peace.": "רגע שקט להוסיף תפילה משלכם — על המשפחה, על הבריאות ועל השלום.",
+  "Kiddush, washing & challah": "קידוש, נטילת ידיים וחלה",
+  "Daytime Kiddush (before the lunch meal)": "קידוש של היום (לפני סעודת הצהריים)",
+  "Washing the hands": "נטילת ידיים",
+  "Over the challah": "על החלה",
+  "A thought:": "מחשבה:",
+  "In the prayers": "בתפילה",
+  "Shabbat prayers — no tefillin": "תפילות שבת — בלי תפילין",
+  "Yom Tov prayers — no tefillin": "תפילות יום טוב — בלי תפילין",
+  "a starting point for learning — ask your rabbi": "נקודת התחלה ללימוד — שאלו את הרב",
+  "Kids' corner 🎈": "פינת הילדים 🎈",
+  "Shabbat is here!": "שבת הגיעה!",
+  "This week's word": "המילה של השבוע",
+  "The story": "הסיפור",
+  "Can you answer?": "אתם יודעים לענות?",
+  "What was your favorite part of this week?": "מה היה החלק האהוב עליכם השבוע?",
+  "What was the best moment of your week?": "מה היה הרגע הכי טוב שלכם השבוע?",
+  "What are you grateful for at this table?": "על מה אתם מודים ליד השולחן הזה?",
+  "What does this holiday mean to you?": "מה החג הזה אומר לכם?",
+  "My Shabbat checklist": "רשימת השבת שלי",
+  "My holiday checklist": "רשימת החג שלי",
+  "🕯️ Candles": "🕯️ נרות",
+  "🍞 Challah": "🍞 חלה",
+  "🍇 Grape juice": "🍇 מיץ ענבים",
+  "🌸 Flowers": "🌸 פרחים",
+  "🍽️ Set the table": "🍽️ לערוך את השולחן",
+  "🪙 Tzedakah": "🪙 צדקה",
+  "Before Shabbat, many families put a coin in the tzedakah box — a little kindness to start the day of rest.": "לפני שבת משפחות רבות שמות מטבע בקופת הצדקה — קצת חסד כדי לפתוח את יום המנוחה.",
+  "Draw it!": "ציירו!",
+  "Your drawing here": "כאן הציור שלכם",
+  "Draw your family's holiday table.": "ציירו את שולחן החג של המשפחה שלכם.",
+  "Shabbat Shalom!": "שבת שלום!",
+  "Chag Sameach!": "חג שמח!",
+  "the Shabbat table": "לשולחן השבת",
+  "the holiday table": "לשולחן החג",
+  "First Selichot tonight": "הלילה הסליחות הראשונות",
+  "Shehecheyanu": "שהחיינו"
+});
+// The sheet's times box (with a city set): Hebcal's timed events.
+Object.assign(I18N.he, {
+  "Shabbat candle lighting": "הדלקת נרות שבת",
+  "Candle lighting": "הדלקת נרות",
+  "Shabbat ends": "צאת השבת",
+  "Holiday ends": "צאת החג",
+  "Fast begins": "תחילת הצום",
+  "No Shehecheyanu on the last days of Pesach": "בימים האחרונים של פסח לא מברכים שהחיינו"
+});
+// The sheet's Torah reading line: "Torah reading: Vayigash (Genesis 44:18-47:27)" — the reference in Hebrew too.
+I18N.he.__patterns.unshift(
+  [/^Torah reading: ([^()]+) \(([^()]+\d[^()]*)\)$/, (m, p) => `קריאת התורה: ${p(m[1])} (${p(m[2])})`]
+);
